@@ -1,5 +1,5 @@
 -- Vector store de produção do Aula Viva (R20) — Supabase + pgvector.
--- Rodar no SQL Editor do projeto Supabase; depois: uv run --with "psycopg[binary]" python scripts/indexar_supabase.py
+-- Rodar no SQL Editor do projeto Supabase; depois: uv run python scripts/indexar_supabase.py
 create extension if not exists vector;
 
 create table if not exists bncc_habilidades (

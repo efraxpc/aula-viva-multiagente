@@ -1,7 +1,7 @@
 """Indexa as 1.303 habilidades BNCC + grade INEP no Supabase/pgvector (R20).
-Requer SUPABASE_DB_URL (postgresql://postgres:...@db.<ref>.supabase.co:5432/postgres) e GOOGLE_API_KEY.
+Requer SUPABASE_DB_URL (Session pooler: postgresql://postgres.<ref>:***@aws-N-<regiao>.pooler.supabase.com:5432/postgres)
 
-    uv run --with "psycopg[binary]" python scripts/indexar_supabase.py
+    uv run python scripts/indexar_supabase.py
 Depois, com SUPABASE_DB_URL no .env, `aula_viva.dados.obter_store()` passa a usar o PGVector automaticamente.
 """
 import os

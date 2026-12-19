@@ -1,0 +1,31 @@
+# Evidência R20 — Supabase + pgvector (2026-12-19 13:45 BRT)
+Host (Session pooler, credenciais omitidas): aws-2-us-east-1.pooler.supabase.com
+server_version: 17.12
+extensão vector: 0.8.2
+bncc_habilidades rows: 1303
+  com embedding: 1303
+  dimensão: 768
+inep_grade rows: 30
+índices: ['bncc_habilidades_pkey', 'bncc_habilidades_hnsw']
+
+obter_store().backend = supabase-pgvector
+
+> buscar('frações equivalentes', k=4, ano='06', componente='MA')
+  EF06MA07  score=0.738  p.302  Compreender, comparar e ordenar frações associadas às ideias de partes de inteiros e resultado de divisão, ide
+  EF06MA10  score=0.676  p.302  Resolver e elaborar problemas que envolvam adição ou subtração com números racionais positivos na representaçã
+  EF06MA09  score=0.674  p.302  Resolver e elaborar problemas que envolvam o cálculo da fração de uma quantidade e cujo resultado seja um núme
+  EF06MA08  score=0.672  p.302  Reconhecer que os números racionais positivos podem ser expressos nas formas fracionária e decimal, estabelece
+
+> buscar('frações 6º ano', k=4, ano=None, componente=None)
+  EF06MA09  score=0.752  p.302  Resolver e elaborar problemas que envolvam o cálculo da fração de uma quantidade e cujo resultado seja um núme
+  EF06MA10  score=0.746  p.302  Resolver e elaborar problemas que envolvam adição ou subtração com números racionais positivos na representaçã
+  EF06MA07  score=0.738  p.302  Compreender, comparar e ordenar frações associadas às ideias de partes de inteiros e resultado de divisão, ide
+  EF06MA08  score=0.719  p.302  Reconhecer que os números racionais positivos podem ser expressos nas formas fracionária e decimal, estabelece
+
+> buscar('células como unidade da vida', k=4, ano='06', componente='CI')
+  EF06CI05  score=0.740  p.346  Explicar a organização básica das células e seu papel como unidade estrutural e funcional dos seres vivos.
+  EF06CI06  score=0.629  p.346  Concluir, com base na análise de ilustrações e/ou modelos (físicos ou digitais), que os organismos são um comp
+  EF06CI07  score=0.598  p.346  Justificar o papel do sistema nervoso na coordenação das ações motoras e sensoriais do corpo, com base na anál
+  EF06CI09  score=0.593  p.346  Deduzir que a estrutura, a sustentação e a movimentação dos animais resultam da interação entre os sistemas mu
+
+> tool buscar_habilidade_bncc (ReAct) → códigos: ['EF06MA07', 'EF06MA10', 'EF06MA09', 'EF06MA08']

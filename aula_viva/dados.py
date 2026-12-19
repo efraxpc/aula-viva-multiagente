@@ -7,7 +7,8 @@
 
 Vector store (R20): `obter_store()` usa Supabase+PGVector quando `SUPABASE_DB_URL` existe
 (infra/supabase_pgvector.sql); senão cai para um índice local TF-IDF (dummy/offline),
-mesma interface `buscar(consulta, k)`. Não há credenciais Supabase neste ambiente.
+mesma interface `buscar(consulta, k, ano, componente)`. Em produção o índice está populado
+(1.303 habilidades, ver docs/evidencias/supabase_pgvector.txt); os testes forçam o fallback offline.
 """
 from __future__ import annotations
 
@@ -117,11 +118,15 @@ class SupabasePGVectorStore:
     def buscar(self, consulta: str, k: int = 4, ano: str | None = None, componente: str | None = None) -> list[dict]:
         import psycopg
         v = self.emb.embed_query(consulta)
-        sql = ("select codigo, texto, ano, componente, pagina_pdf, 1 - (embedding <=> %s::vector) as score "
-               "from bncc_habilidades where (%s::text is null or componente = %s) "
-               "order by embedding <=> %s::vector limit %s")
+        a = int(ano) if ano else None
+        # mesmo filtro de ano_compativel(): '06' casa com EF06.., EF67.., EF69.. (faixas 'ab' com a>0)
+        sql = ("select codigo, texto, ano, componente, pagina_pdf, 1 - (embedding <=> %(v)s::vector) as score "
+               "from bncc_habilidades where (%(c)s::text is null or componente = %(c)s) "
+               "and (%(a)s::int is null or (left(ano, 1) = '0' and right(ano, 1)::int = %(a)s) "
+               "or (left(ano, 1) <> '0' and left(ano, 1)::int <= %(a)s and right(ano, 1)::int >= %(a)s)) "
+               "order by embedding <=> %(v)s::vector limit %(k)s")
         with psycopg.connect(self.dsn) as con:
-            rows = con.execute(sql, (str(v), componente, componente, str(v), k)).fetchall()
+            rows = con.execute(sql, {"v": str(v), "c": componente, "a": a, "k": k}).fetchall()
         return [dict(zip(["codigo", "texto", "ano", "componente", "pagina_pdf", "score"], r)) for r in rows]
 
 

@@ -23,7 +23,7 @@ Legenda: ⬜ planejado · 🟡 parcial · ✅ demonstrado. Evidência = arquivo:
 | R17 | Guardrails + autonomia/decepção/responsabilização | ✅ | `aula_viva/guardrails.py`; `grafo.py:136` (kill switch); RELATORIO §3.5 (alto risco estilo AI Act); `test_r17_*` |
 | R18 | Deploy LangServe/LangGraph Platform | ✅ | `langgraph.json`, `aula_viva/servidor.py`; `scripts/cliente_deploy.py` → `deploy_langgraph_dev.json` (assistants/threads/runs, `langgraph dev` local) |
 | R19 | Observabilidade LangSmith | 🟡 | `aula_viva/observabilidade.py:24` (liga LangSmith com chave) + TracerLocal; **requer `LANGSMITH_API_KEY`** para capturas |
-| R20 | Supabase + PGVector | 🟡 | `infra/supabase_pgvector.sql`, `scripts/indexar_supabase.py`, `aula_viva/dados.py:105` (SupabasePGVectorStore); **requer `SUPABASE_DB_URL`**; hoje roda o fallback local explícito |
+| R20 | Supabase + PGVector | ✅ | `infra/supabase_pgvector.sql` (vector 0.8.2, HNSW, RLS), `scripts/indexar_supabase.py`, `aula_viva/dados.py:105` (SupabasePGVectorStore, filtro de ano/componente); Supabase real (Postgres 17, Session pooler): **1.303/1.303 habilidades com embedding 768d + 30 descritores INEP**; `docs/evidencias/supabase_pgvector.txt` ("frações equivalentes", 6º, MA → EF06MA07 score 0,738); `tests/test_supabase_integracao.py` (opt-in `AULA_VIVA_TESTE_SUPABASE=1`); fallback TF-IDF só sem `SUPABASE_DB_URL` (testes offline) |
 | R21 | Dataset + avaliadores multiagente | ✅ | `avaliacao/datasets.py`, `avaliacao/avaliadores.py`; `scripts/avaliar.py` (upload LangSmith com `--langsmith` quando houver chave) |
 | R22 | Resposta / passo / trajetória | ✅ | `avaliacao/avaliadores.py`; `avaliacao_gemini.json`; `figuras/f3_granularidades.png` |
 | R23 | Tracing + correção de erro real | ✅ | `docs/ERRO_PRODUCAO.md`; `corretor.py:122` (copy_context); traces ANTES/DEPOIS em `docs/evidencias/erro_producao/`; `figuras/f6_erro_producao.png` (tracer local; captura LangSmith pendente da chave) |
@@ -34,4 +34,4 @@ Legenda: ⬜ planejado · 🟡 parcial · ✅ demonstrado. Evidência = arquivo:
 | R28 | Diagnóstico + redesenho hierárquico com AgentTool | ✅ | `aula_viva/agent_tool.py`; `docs/evidencias/agenttool.json`; `figuras/f8_agenttool_frameworks.png`; `test_r28_agenttool_isola_falha` |
 | R29 | 1 componente em 2 frameworks | ✅ | `frameworks/adk_avaliador_c1.py` (Google ADK, AgentTool nativo); `docs/evidencias/adk_c1.json`, `frameworks_c1.json`; RELATORIO §3.7 |
 
-**Contagem:** ✅ 27 · 🟡 2 · ⬜ 0.
+**Contagem:** ✅ 28 · 🟡 1 · ⬜ 0.

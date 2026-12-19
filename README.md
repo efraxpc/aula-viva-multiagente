@@ -35,7 +35,7 @@ Abra o arquivo `.env` e preencha:
 |---|---|---|
 | `GOOGLE_API_KEY` | Liga os agentes (Gemini). Sem ela tudo roda em modo dummy, offline | https://aistudio.google.com/apikey |
 | `LANGSMITH_API_KEY` | Tracing e avaliação no LangSmith (opcional) | https://smith.langchain.com (Settings, API Keys) |
-| `SUPABASE_DB_URL` | Vector store Supabase + PGVector (opcional) | https://supabase.com (Project Settings, Database) |
+| `SUPABASE_DB_URL` | Vector store Supabase + PGVector (opcional; sem ela usa o fallback local TF-IDF). Use a string **Session pooler** (botão Connect → Direct → Session pooler), depois `uv run python scripts/indexar_supabase.py`. Evidência do índice real (1.303 habilidades): `docs/evidencias/supabase_pgvector.txt` | https://supabase.com (Connect, Session pooler) |
 
 **Importante:** o projeto não traz nenhuma chave. Quem for rodar (por exemplo, o professor) usa as próprias chaves; o uso da API é cobrado na conta do dono da chave.
 
