@@ -29,6 +29,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sufixo", default="")
     ap.add_argument("--so", default="")
+    ap.add_argument("--local", action="store_true", help="força o modo local (sem chave) na barra lateral")
+    ap.add_argument("--gemini", action="store_true", help="força o modo Gemini (real) na barra lateral")
     a = ap.parse_args()
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -36,6 +38,13 @@ def main():
         page.goto(URL)
         page.wait_for_selector("text=Aula Viva", timeout=60_000)
         esperar(page)
+        if a.local and page.get_by_text("Local, sem chave").count():
+            page.get_by_text("Local, sem chave").click()
+            esperar(page)
+
+        if a.gemini:
+            page.get_by_text("Gemini (real)").click()
+            esperar(page)
 
         def foto(nome):
             page.screenshot(path=str(OUT / f"ui_{nome}{a.sufixo}.png"), full_page=True)
@@ -59,6 +68,21 @@ def main():
             page.get_by_role("button", name="Gerar plano de aula").click()
             esperar(page)
             foto("copiloto")
+        if a.so == "exercicios":  # folha de exercícios do Copiloto (cards + DUA + gabarito + downloads)
+            page.set_viewport_size({"width": 1440, "height": 3400})
+            aba(page, "📚 Copiloto do professor")
+            page.get_by_role("button", name="Gerar plano de aula").click()
+            esperar(page, 300_000)
+            page.get_by_text("Ver gabarito").first.click()
+            page.wait_for_timeout(600)
+            foto("copiloto_exercicios")
+            folha = page.get_by_text("Folha de exercícios").first
+            folha.scroll_into_view_if_needed()
+            page.set_viewport_size({"width": 1440, "height": 1100})
+            folha.evaluate("e => e.scrollIntoView({block: 'start'})")
+            page.wait_for_timeout(500)
+            page.screenshot(path=str(OUT / f"ui_copiloto_exercicios_zoom{a.sufixo}.png"))
+            print("ok exercicios_zoom")
         if a.so in ("", "pedro"):
             aba(page, "🛒 Pedro Escolar")
             page.get_by_role("button", name="Cotar", exact=True).click()

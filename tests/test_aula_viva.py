@@ -200,3 +200,22 @@ def test_r22_avaliadores_tres_granularidades():
     assert A.roteamento_correto(out, {"destino": "bloqueado"})["score"] == 1.0
     assert A.trajetoria_bloqueio(out, {"destino": "bloqueado"})["score"] == 1.0
     assert ToolMessage  # import usado
+
+
+def test_exercicio_estruturado_schema_e_revisor():
+    from aula_viva.copiloto import _exercicios_dummy, checar_plano
+    from aula_viva.estado import Exercicio, Intencao
+    exs = _exercicios_dummy("plano de matemática sobre frações equivalentes", ["EF06MA07"] * 3)
+    assert [e.numero for e in exs] == [1, 2, 3]
+    assert {e.tipo for e in exs} == {"múltipla escolha", "aberta", "prática"}
+    mc = exs[0]
+    assert len(mc.alternativas) == 4 and mc.gabarito.startswith("B)") and mc.versao_dua and mc.bloom
+    assert set(Exercicio.model_fields) >= {"numero", "enunciado", "tipo", "alternativas", "gabarito", "habilidade",
+                                           "nivel", "bloom", "tempo_min", "versao_dua", "apoio_visual"}
+    rasc = {"habilidades": ["EF06MA07"], "exercicios": [e.model_dump() for e in exs], "adaptacoes_dua": ["x"]}
+    it = Intencao(acao="planejar", recurso="plano_de_aula", necessidades=["TEA"])
+    assert checar_plano(rasc, [], it) == []
+    rasc["exercicios"][0]["alternativas"] = ["a", "b"]
+    rasc["exercicios"][1]["gabarito"] = ""
+    probs = " | ".join(checar_plano(rasc, [], it))
+    assert "4 alternativas" in probs and "sem gabarito" in probs

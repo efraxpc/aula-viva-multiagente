@@ -19,6 +19,7 @@ import streamlit as st
 from langgraph.types import Command
 
 from aula_viva.dados import redacoes, temas
+from aula_viva.folha import descricao_bncc, gerar_docx, rotulo_ano
 from langgraph.checkpoint.memory import MemorySaver
 
 from aula_viva.grafo import construir_grafo, entrada
@@ -197,6 +198,33 @@ st.markdown("""
 .av-total { font-family: 'Caveat', cursive; font-size: 3rem; color: #23423A; line-height: 1; }
 .av-folha { background: #FFFFFF; border: 1px solid #D9DFD3; border-left: 4px solid #E07A6B; border-radius: 6px;
   padding: 14px 18px; white-space: pre-wrap; line-height: 1.55; }
+.av-plano { background: #FFFFFF; border: 1px solid #D9DFD3; border-top: 6px solid #23423A; border-radius: 10px;
+  padding: 14px 20px; margin-bottom: 12px; }
+.av-plano-tit { font-family: 'Caveat', cursive; font-size: 2.3rem; color: #23423A; line-height: 1.1; }
+.av-plano-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 8px; }
+.av-plano-meta span { background: #EEF2EA; border-radius: 8px; padding: 2px 10px; font-size: .88rem; color: #1E2A24; }
+.av-plano-habs { font-size: .8rem; font-weight: 700; color: #55645B; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.av-bncc { background: #E6ECF3; color: #1F3B5A; border: 1px solid #B8C7D9; border-radius: 6px; padding: 1px 8px;
+  font-family: ui-monospace, monospace; font-size: .8rem; font-weight: 700; cursor: help; }
+.av-tl { list-style: none; margin: 0; padding: 0; counter-reset: tl; }
+.av-tl li { counter-increment: tl; position: relative; padding: 4px 0 12px 40px; border-left: 2px solid #B9C7BC; margin-left: 13px; }
+.av-tl li:last-child { border-left-color: transparent; }
+.av-tl li::before { content: counter(tl); position: absolute; left: -14px; top: 0; width: 26px; height: 26px; border-radius: 50%;
+  background: #23423A; color: #FFFDF5; font-weight: 800; font-size: .85rem; display: grid; place-items: center; }
+div[class*="st-key-ex-"] { background: #FFFFFF; border-radius: 12px; box-shadow: 0 1px 3px rgba(30,42,36,.06); }
+.av-ex-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
+.av-num { width: 34px; height: 34px; border-radius: 10px; background: #23423A; color: #F2B632; font-weight: 800;
+  font-size: 1.15rem; display: grid; place-items: center; }
+.av-nivel { color: #FFF; border-radius: 999px; padding: 2px 10px; font-size: .78rem; font-weight: 700; }
+.av-meta { color: #55645B; font-size: .82rem; } .av-tempo { margin-left: auto; font-weight: 700; }
+.av-enun { font-size: 1.02rem; line-height: 1.5; margin: 6px 0; color: #1E2A24; }
+.av-alts { list-style: none; padding: 0; margin: 4px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.av-alts li { border: 1px solid #D9DFD3; border-radius: 8px; padding: 5px 10px; background: #FBFAF4; }
+.av-alts li b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #EEF2EA;
+  color: #23423A; margin-right: 6px; font-size: .8rem; }
+.av-rot { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: #8A5A35; font-weight: 800; }
+.av-dua { background: #FFF6DD; border-left: 4px solid #F2B632; border-radius: 8px; padding: 8px 12px; }
+.av-dua p { font-size: 1.05rem; line-height: 1.7; margin: 4px 0; } .av-dua small { color: #55645B; }
 .av-hitl { background: #FFF6DD; border: 1px solid #F2B632; border-radius: 10px; padding: 12px 16px; margin: 8px 0; }
 @media (max-width: 760px) { .av-notas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .av-quadro h1 { font-size: 2.6rem; } }
 </style>
@@ -415,6 +443,72 @@ with aba_corr:
             st.markdown(f'<div class="av-folha">{html.escape(corr.get("devolutiva", ""))}</div>', unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ 3. copiloto
+COR_NIVEL = {"fácil": "#2F6B4F", "médio": "#C98A12", "desafio": "#B8453A"}
+ICONE_TIPO = {"múltipla escolha": "☑", "aberta": "✎", "prática": "✋"}
+
+
+def _esc(t) -> str:
+    return html.escape(str(t or ""))
+
+
+def card_exercicio(e: dict, dua: bool) -> None:
+    nivel = e.get("nivel", "médio")
+    cab = (f'<div class="av-ex-cab"><span class="av-num">{_esc(e.get("numero"))}</span>'
+           f'<span class="av-bncc" title="{_esc(descricao_bncc(e.get("habilidade", "")))}">{_esc(e.get("habilidade"))}</span>'
+           f'<span class="av-nivel" style="background:{COR_NIVEL.get(nivel, "#55645B")}">{_esc(nivel)}'
+           + (f' · {_esc(e["bloom"])}' if e.get("bloom") else "") + '</span>'
+           f'<span class="av-meta">{ICONE_TIPO.get(e.get("tipo"), "")} {_esc(e.get("tipo"))}</span>'
+           f'<span class="av-meta av-tempo">⏱ {_esc(e.get("tempo_min"))} min</span></div>')
+    alts = "".join(f'<li><b>{"ABCDEFGH"[i]}</b> {_esc(a)}</li>' for i, a in enumerate(e.get("alternativas") or []))
+    corpo = f'<p class="av-enun">{_esc(e.get("enunciado"))}</p>' + (f'<ol class="av-alts">{alts}</ol>' if alts else "")
+    with st.container(border=True, key=f"ex-{e.get('numero')}"):
+        st.markdown(cab, unsafe_allow_html=True)
+        if dua and e.get("versao_dua"):
+            o, d = st.columns(2, gap="medium")
+            o.markdown('<div class="av-rot">Original</div>' + corpo, unsafe_allow_html=True)
+            d.markdown('<div class="av-dua"><div class="av-rot">Versão adaptada (DUA)</div>'
+                       f'<p>{_esc(e["versao_dua"]).replace(chr(10), "<br>")}</p>'
+                       + (f'<small>🖼 Apoio visual: {_esc(e["apoio_visual"])}</small>' if e.get("apoio_visual") else "")
+                       + '</div>', unsafe_allow_html=True)
+        else:
+            st.markdown(corpo, unsafe_allow_html=True)
+        with st.expander("Ver gabarito", icon=":material/key:"):
+            st.markdown(e.get("gabarito") or "—")
+
+
+def mostrar_plano(p: dict) -> None:
+    habs = "".join(f'<span class="av-bncc" title="{_esc(descricao_bncc(h))}">{_esc(h)}</span>' for h in p["habilidades"])
+    tempo_total = sum(int(e.get("tempo_min") or 0) for e in p["exercicios"])
+    st.markdown(f'''<div class="av-plano"><div class="av-plano-tit">{_esc(p["titulo"])}</div>
+<div class="av-plano-meta"><span>🏫 Turma: ____</span><span>🎓 {_esc(rotulo_ano(p["ano"]))}</span>
+<span>📘 {_esc(p["componente"])}</span><span>⏰ {_esc(p["duracao_min"])} min</span>
+<span>📝 {len(p["exercicios"])} exercícios · {tempo_total} min</span></div>
+<div class="av-plano-habs">BNCC {habs}</div></div>''', unsafe_allow_html=True)
+    a, b = st.columns([1, 1], gap="large")
+    with a:
+        st.markdown("**Objetivos**")
+        for o in p["objetivos"]:
+            st.write(f"- {o}")
+    with b:
+        st.markdown("**Sequência didática**")
+        st.markdown('<ol class="av-tl">' + "".join(f"<li>{_esc(e)}</li>" for e in p["etapas"]) + "</ol>",
+                    unsafe_allow_html=True)
+    st.markdown("#### 📄 Folha de exercícios")
+    c1, c2, c3 = st.columns([1.2, 1, 1])
+    dua = c1.toggle("Versão adaptada (DUA)", value=bool(p.get("adaptacoes_dua")), key="cop-dua")
+    c2.download_button("Baixar folha do aluno (sem gabarito)", gerar_docx(p, professor=False),
+                       file_name="folha_aluno.docx", icon=":material/download:", key="dl-aluno", width="stretch",
+                       mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+    c3.download_button("Baixar versão do professor (com gabarito)", gerar_docx(p, professor=True),
+                       file_name="folha_professor.docx", icon=":material/school:", key="dl-prof", width="stretch",
+                       mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+    for e in p["exercicios"]:
+        card_exercicio(e, dua)
+    if p.get("adaptacoes_dua"):
+        with st.expander("Adaptações DUA da turma", icon=":material/accessibility_new:"):
+            for d in p["adaptacoes_dua"]:
+                st.write(f"- {d}")
+
 COMPONENTES = ["Matemática", "Língua Portuguesa", "Ciências", "História", "Geografia", "Arte", "Educação Física", "Inglês"]
 
 with aba_cop:
@@ -433,25 +527,7 @@ with aba_cop:
         st.session_state.plano = {"pedido": ped, "plano": valores.get("plano") or {}, "resposta": valores.get("resposta", "")}
     p = st.session_state.plano.get("plano") or {}
     if p.get("titulo"):
-        st.subheader(p["titulo"])
-        st.caption(f"{p['componente']} · {p['ano']} · {p['duracao_min']} min")
-        st.markdown("**Habilidades BNCC** " + " ".join(f"`{h}`" for h in p["habilidades"]))
-        a, b = st.columns(2, gap="large")
-        with a:
-            st.markdown("**Objetivos**")
-            for o in p["objetivos"]:
-                st.write(f"- {o}")
-            st.markdown("**Sequência didática**")
-            for i, e in enumerate(p["etapas"], 1):
-                st.write(f"{i}. {e}")
-        with b:
-            st.markdown("**Exercícios**")
-            for e in p["exercicios"]:
-                st.write(f"- *{e['nivel']}* · `{e['habilidade']}` {e['enunciado']}")
-            if p.get("adaptacoes_dua"):
-                st.markdown("**Adaptações DUA**")
-                for d in p["adaptacoes_dua"]:
-                    st.write(f"- {d}")
+        mostrar_plano(p)
         if p.get("pendencias_revisor"):
             st.warning("Pendências do revisor: " + "; ".join(p["pendencias_revisor"]))
         alunos = st.number_input("Alunos na turma", 5, 60, 32, key="cop-alunos")

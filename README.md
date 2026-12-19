@@ -83,6 +83,10 @@ Interface em Streamlit (`app.py`) para professores e coordenação, sobre o MESM
 
 ![Corretor ENEM na interface](docs/evidencias/ui_corretor_gemini.png)
 
+No **Copiloto do professor**, os exercícios do plano viram uma *folha de exercícios*: cartões com código BNCC (descrição no tooltip), nível + Bloom, tempo, alternativas A–D, gabarito recolhível e a versão adaptada (DUA) lado a lado. Dois botões exportam DOCX: folha do aluno (sem gabarito) e versão do professor (com gabarito, BNCC e DUA) — exemplos em `docs/evidencias/folha_*_exemplo.docx`.
+
+![Folha de exercícios do Copiloto (Gemini)](docs/evidencias/ui_copiloto_exercicios_zoom_gemini.png)
+
 Telas em `docs/evidencias/ui_*.png` (geradas com `uv run --with playwright python scripts/capturar_ui.py`).
 
 ## Comandos do dia a dia

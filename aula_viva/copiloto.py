@@ -150,13 +150,62 @@ def coletar_habilidades(state: CopilotoState) -> dict:
 
 
 # ------------------------------------------------------------------ gerador / DUA / revisor (Reflexion)
+def _exercicios_dummy(pedido: str, cods: list[str]) -> list[Exercicio]:
+    """Exercícios determinísticos (modo sem chave): 1 múltipla escolha, 1 aberta, 1 prática."""
+    tema = re.sub(r"(?is).*\bsobre\s+", "", pedido).split(",")[0].strip() or "o tema da aula"
+    if "fra" in tema.lower():
+        mc = ("Qual fração é equivalente a 1/2?", ["1/3", "2/4", "3/5", "2/3"], "B) 2/4 — multiplicando numerador e denominador por 2.",
+              "Pinte metade da barra. Qual fração também é metade? (1/3, 2/4, 3/5 ou 2/3)", "Barras de fração lado a lado")
+        ab = ("Explique, com suas palavras, por que 2/3 e 4/6 representam a mesma quantidade.",
+              "Porque 4/6 é 2/3 com numerador e denominador multiplicados por 2; a pizza é dividida em mais partes, mas a parte pintada é a mesma.",
+              "Olhe as duas pizzas. A parte pintada é igual? Escreva sim ou não e por quê.", "Duas pizzas desenhadas: 3 e 6 fatias")
+        pr = ("Em duplas, dobre uma tira de papel em 2, 4 e 8 partes e registre três frações equivalentes a 1/2.",
+              "1/2 = 2/4 = 4/8 (aceitar outras equivalências corretas registradas com a tira).",
+              "1. Dobre a tira ao meio. 2. Dobre de novo. 3. Pinte metade. 4. Escreva as frações.", "Tiras de papel coloridas")
+    else:
+        mc = (f"Qual alternativa descreve corretamente uma ideia central sobre {tema}?",
+              ["Uma ideia sem relação com o tema", f"A ideia principal estudada em {tema}", "Um exemplo incorreto", "Nenhuma das anteriores"],
+              f"B) A ideia principal estudada em {tema}.", f"Leia as 4 frases. Marque a que fala de {tema}.", "Cartões com as 4 frases e imagens")
+        ab = (f"Explique com suas palavras um exemplo do cotidiano relacionado a {tema}.",
+              f"Resposta pessoal que relacione {tema} a uma situação real, usando o vocabulário da aula.",
+              f"Pense em um exemplo de {tema} na sua casa. Escreva ou desenhe.", "Imagem de cena do cotidiano")
+        pr = (f"Em duplas, produzam um pequeno cartaz que resuma {tema} com um exemplo e uma pergunta para a turma.",
+              "Cartaz com conceito correto, exemplo pertinente e pergunta clara (avaliar com rubrica simples).",
+              "1. Escolha um exemplo. 2. Desenhe. 3. Escreva uma pergunta.", "Modelo de cartaz com espaços marcados")
+    dados = [("múltipla escolha", mc, "fácil", "compreender", 8), ("aberta", ab, "médio", "analisar", 12),
+             ("prática", pr, "desafio", "aplicar", 15)]
+    out = []
+    for n, (tipo, d, nivel, bloom, tempo) in enumerate(dados):
+        if tipo == "múltipla escolha":
+            enun, alts, gab, dua, vis = d
+        else:
+            (enun, gab, dua, vis), alts = d, []
+        out.append(Exercicio(numero=n + 1, enunciado=enun, tipo=tipo, alternativas=alts, gabarito=gab,
+                             habilidade=cods[n], nivel=nivel, bloom=bloom, tempo_min=tempo, versao_dua=dua, apoio_visual=vis))
+    return out
+
+
+def normalizar_exercicios(rasc: dict) -> dict:
+    """Numera os exercícios e garante campos coerentes (MC sem alternativas vira 'aberta')."""
+    exs = []
+    for i, e in enumerate(rasc.get("exercicios") or [], 1):
+        e = dict(e)
+        e["numero"] = i
+        e["alternativas"] = [re.sub(r"^\s*[A-Da-d][\)\.]\s*", "", a) for a in e.get("alternativas") or []]
+        if e.get("tipo") == "múltipla escolha" and len(e["alternativas"]) < 2:
+            e["tipo"] = "aberta"
+        exs.append(e)
+    return {**rasc, "exercicios": exs}
+
+
 def _plano_dummy(state, it: Intencao) -> PlanoDeAula:
     habs = state.get("habilidades") or []
     cods = [h["codigo"] for h in habs] or ["EF69LP07"]
     comp = COMPONENTES.get((it.componente or cods[0][4:6]), "Língua Portuguesa")
-    ex = [Exercicio(enunciado=f"Atividade {n + 1}: aplique a habilidade {c} em uma situação do cotidiano.",
-                    habilidade=c, nivel=["fácil", "médio", "desafio"][n % 3]) for n, c in enumerate((cods * 3)[:3])]
-    return PlanoDeAula(titulo=f"Aula: {state['pedido'][:60]}", ano=it.ano or cods[0][2:4], componente=comp,
+    ex = _exercicios_dummy(state["pedido"], (cods * 3)[:3])
+    tema = re.sub(r"(?is).*\bsobre\s+", "", state["pedido"]).split(",")[0].strip()
+    titulo = f"Aula: {tema[:1].upper() + tema[1:]}" if tema and tema != state["pedido"] else f"Aula: {state['pedido'][:60]}"
+    return PlanoDeAula(titulo=titulo, ano=it.ano or cods[0][2:4], componente=comp,
                        habilidades=cods, objetivos=[f"Desenvolver {c}: {bncc_por_codigo()[c]['texto'][:90]}..." for c in cods if c in bncc_por_codigo()],
                        etapas=["Abertura (10 min): problematização", "Desenvolvimento (30 min): atividade guiada em duplas",
                                "Fechamento (10 min): socialização e autoavaliação"], exercicios=ex)
@@ -168,11 +217,14 @@ def gerador(state: CopilotoState) -> dict:
     criticas = "\n".join(state.get("criticas") or [])
     plano = estruturado(PlanoDeAula, [
         SystemMessage(content="Você é o Gerador de Planos de Aula. Use SOMENTE os códigos BNCC fornecidos. "
-                              "Gere 3 a 5 exercícios, cada um ligado a um desses códigos. Português do Brasil."),
+                              "Gere 3 a 5 exercícios, cada um ligado a um desses códigos, variando o tipo (múltipla escolha com 4 "
+                              "alternativas, aberta, prática) e o nível (fácil/médio/desafio + verbo de Bloom). Para CADA "
+                              "exercício preencha gabarito (MC: letra + resposta), tempo_min e versao_dua (mesma tarefa em "
+                              "linguagem simples, frases curtas, um passo por linha) com apoio_visual. Português do Brasil."),
         HumanMessage(content=f"Pedido: {state['pedido']}\nHabilidades recuperadas:\n{habs}\n"
                              + (f"Críticas do revisor a corrigir:\n{criticas}" if criticas else ""))],
         lambda: _plano_dummy(state, it))
-    rasc = plano.model_dump()
+    rasc = normalizar_exercicios(plano.model_dump())
     if state.get("rascunho", {}).get("adaptacoes_dua") and not rasc.get("adaptacoes_dua"):
         rasc["adaptacoes_dua"] = state["rascunho"]["adaptacoes_dua"]
     return {"rascunho": rasc, "trajetoria": ["copiloto.gerador"]}
@@ -213,6 +265,14 @@ def checar_plano(rasc: dict, habilidades: list[dict], it: Intencao) -> list[str]
     for e in rasc.get("exercicios", []):
         if e.get("habilidade") not in rasc.get("habilidades", []):
             probs.append(f"exercício ligado a código fora do plano ({e.get('habilidade')})")
+        if e.get("nivel") not in {"fácil", "médio", "desafio"}:
+            probs.append(f"exercício {e.get('numero')} com nível inválido ({e.get('nivel')})")
+        if e.get("tipo") == "múltipla escolha" and len(e.get("alternativas") or []) != 4:
+            probs.append(f"exercício {e.get('numero')} de múltipla escolha sem 4 alternativas")
+        if not e.get("gabarito"):
+            probs.append(f"exercício {e.get('numero')} sem gabarito")
+        if it.necessidades and not e.get("versao_dua"):
+            probs.append(f"exercício {e.get('numero')} sem versão adaptada (DUA)")
     if it.necessidades and not rasc.get("adaptacoes_dua"):
         probs.append("faltam adaptações DUA pedidas pelo professor")
     return probs

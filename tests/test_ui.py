@@ -56,3 +56,22 @@ def test_pedro_escolar_pede_aprovacao_da_coordenacao():
     assert at.session_state.pend["pedro"]["valor"]["tipo"] == "aprovacao_compra"
     at.button(key="pedro-aprovar").click().run()
     assert at.session_state.compra["status"] == "aprovada_coordenacao"
+
+
+def test_copiloto_folha_de_exercicios_e_exportacao():
+    at = abrir()
+    at.button[[b.label for b in at.button].index("Gerar plano de aula")].click().run()
+    assert not at.exception, at.exception
+    html = " ".join(m.value for m in at.markdown)
+    assert "av-num" in html and "av-bncc" in html and "av-nivel" in html and "av-tl" in html
+    assert "av-dua" in html                                        # toggle DUA ligado (turma com TEA)
+    assert any(e.label == "Ver gabarito" for e in at.expander)
+    p = at.session_state.plano["plano"]
+    from aula_viva.folha import gerar_docx
+    aluno, prof = gerar_docx(p, professor=False), gerar_docx(p, professor=True)
+    assert aluno[:2] == b"PK" and len(prof) > len(aluno) > 5000
+    from docx import Document
+    import io
+    txt_a = "\n".join(c.text for t in Document(io.BytesIO(aluno)).tables for c in t._cells)
+    txt_p = "\n".join(c.text for t in Document(io.BytesIO(prof)).tables for c in t._cells)
+    assert "Gabarito" not in txt_a and "Gabarito" in txt_p

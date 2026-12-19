@@ -56,9 +56,20 @@ class NotaCompetencia(BaseModel):
 
 
 class Exercicio(BaseModel):
+    """Exercício estruturado (R14 — saída estruturada): pronto para virar folha do aluno/professor."""
+    numero: int = Field(default=0, description="Número sequencial do exercício (1, 2, 3...).")
     enunciado: str
+    tipo: Literal["múltipla escolha", "aberta", "prática"] = Field(
+        default="aberta", description="múltipla escolha (com 4 alternativas), aberta ou prática (atividade mão na massa).")
+    alternativas: list[str] = Field(default_factory=list,
+                                    description="Só múltipla escolha: exatamente 4 alternativas, sem a letra.")
+    gabarito: str = Field(default="", description="Resposta esperada; em múltipla escolha comece pela letra (ex.: 'B) 2/4').")
     habilidade: str = Field(description="Código BNCC trabalhado (ex.: EF06MA07).")
     nivel: Literal["fácil", "médio", "desafio"] = "médio"
+    bloom: str = Field(default="", description="Nível da taxonomia de Bloom (lembrar, compreender, aplicar, analisar, avaliar, criar).")
+    tempo_min: int = Field(default=10, description="Tempo estimado em minutos.")
+    versao_dua: str = Field(default="", description="Versão adaptada (DUA): linguagem simples, frases curtas, um passo por linha.")
+    apoio_visual: str = Field(default="", description="Sugestão de apoio visual/concreto para a versão adaptada.")
 
 
 class PlanoDeAula(BaseModel):

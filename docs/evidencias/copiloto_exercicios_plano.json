@@ -1,0 +1,75 @@
+{
+ "titulo": "Explorando Frações Equivalentes no 6º Ano",
+ "ano": "6º Ano",
+ "componente": "Matemática",
+ "habilidades": [
+  "EF06MA07",
+  "EF06MA08",
+  "EF06MA09",
+  "EF06MA10"
+ ],
+ "objetivos": [
+  "Compreender o conceito de frações equivalentes através de materiais concretos e representações visuais.",
+  "Identificar e gerar frações equivalentes multiplicando ou dividindo o numerador e o denominador pelo mesmo número natural.",
+  "Resolver problemas práticos envolvendo a comparação de frações equivalentes."
+ ],
+ "etapas": [
+  "Abertura (10 min): Apresentação visual de duas pizzas de mesmo tamanho cortadas em fatias diferentes (1/2 e 2/4) para instigar a turma sobre o conceito de equivalência.",
+  "Desenvolvimento (25 min): Atividade prática com tiras de papel fracionadas (barras de frações) e resolução de exercícios em duplas de apoio.",
+  "Fechamento (15 min): Sistematização do conceito na lousa e síntese verbal/visual com checklist para os estudantes."
+ ],
+ "exercicios": [
+  {
+   "numero": 1,
+   "enunciado": "Pegue duas tiras de papel de mesmo tamanho. Dobre a primeira tira ao meio e pinte 1 parte (1/2). Dobre a segunda tira em 4 partes iguais e pinte 2 partes (2/4). Compare as partes pintadas e responda: as áreas pintadas possuem o mesmo tamanho?",
+   "tipo": "prática",
+   "alternativas": [],
+   "gabarito": "Sim, 1/2 e 2/4 representam a mesma parte do todo, portanto são frações equivalentes.",
+   "habilidade": "EF06MA07",
+   "nivel": "fácil",
+   "bloom": "compreender",
+   "tempo_min": 10,
+   "versao_dua": "Passo 1: Pegue a tira 1. Dobre no meio. Pinte 1 parte. Passo 2: Pegue a tira 2. Dobre em 4 partes. Pinte 2 partes. Passo 3: Coloque uma tira ao lado da outra. Passo 4: Veja se o tamanho pintado é igual.",
+   "apoio_visual": "Tiras de papel colorido cortadas no mesmo tamanho para dobrar e comparar."
+  },
+  {
+   "numero": 2,
+   "enunciado": "Assinale a alternativa que apresenta uma fração equivalente a 3/4:",
+   "tipo": "múltipla escolha",
+   "alternativas": [
+    "1/2",
+    "6/8",
+    "3/8",
+    "9/16"
+   ],
+   "gabarito": "B) 6/8",
+   "habilidade": "EF06MA07",
+   "nivel": "médio",
+   "bloom": "aplicar",
+   "tempo_min": 8,
+   "versao_dua": "Olhe a fração 3/4. Multiplique o número de cima por 2. Multiplique o número de baixo por 2. Qual fração você encontrou? Escolha a letra certa.",
+   "apoio_visual": "Desenho de retângulos divididos em 4 partes e 8 partes destacando as áreas equivalentes."
+  },
+  {
+   "numero": 3,
+   "enunciado": "Lucas comeu 2/5 de um chocolate. Mariana comeu 4/10 do mesmo chocolate. Eles comeram a mesma quantidade de chocolate? Explique sua resposta utilizando cálculo ou desenho.",
+   "tipo": "aberta",
+   "alternativas": [],
+   "gabarito": "Sim, eles comeram a mesma quantidade. Ao multiplicar o numerador e o denominador de 2/5 por 2, obtemos 4/10, o que prova que 2/5 e 4/10 são frações equivalentes.",
+   "habilidade": "EF06MA07",
+   "nivel": "desafio",
+   "bloom": "analisar",
+   "tempo_min": 12,
+   "versao_dua": "Lucas comeu 2/5. Mariana comeu 4/10. Passo 1: Desenhe o chocolate de Lucas com 5 pedaços e pinte 2. Passo 2: Desenhe o chocolate de Mariana com 10 pedaços e pinte 4. Passo 3: Escreva se a quantidade pintada é igual.",
+   "apoio_visual": "Esquema impresso com duas barras quadriculadas idênticas para o aluno colorir."
+  }
+ ],
+ "adaptacoes_dua": [
+  "Instruções literais e numeradas, uma ação por frase",
+  "Antecipar a rotina da aula com quadro visual",
+  "Evitar metáforas/ironia nos enunciados",
+  "1. **Exercício 1:** Forneça um passo a passo visual com pictogramas e ícones numerados para orientar a sequência de dobras e pintura das tiras de papel.\n2. **Exercício 2:** Destaque o enunciado e as alternativas em cartões separados com alto contraste e utilize setas direcionais para indicar a operação matemática a ser feita.\n3. **Exercício 3:** Substitua a pergunta aberta por uma estrutura de escolha guiada (ex: \"Sim ou Não?\") e ofereça um modelo pronto (gabarito parcial) para preenchimento."
+ ],
+ "duracao_min": 50,
+ "pendencias_revisor": []
+}
