@@ -46,7 +46,9 @@ O enunciado pede um StateGraph cujos nós e arestas **reproduzam os passos de ra
 
 ![Pedro Escolar](figuras/f10_pedro_escolar.png)
 
-**O que significa:** à esquerda, os 5 pedidos de referência rodados com Gemini. Na 1ª rodada local, "Cotar **um** projetor" voltou do LLM sem quantidade e o Pedro pediu esclarecimento (4/5). No mesmo dia, o experimento LangSmith `aula-viva-pedro-escolar-f4f7d999` acertou 5/5, o que mostra a variação entre execuções. A correção é determinística ("um/uma" antes do item = 1, no `validar_pedido`). Depois dela, a rodada local e o experimento `aula-viva-pedro-escolar-2013ee28` deram 5/5 nas três métricas. À direita, os tokens de LLM por nó no trace real `aula-viva/pedro-escolar` (2.125 tokens; `docs/evidencias/pedro_escolar_langsmith.txt`): os números saem de nós sem LLM.
+*Figura 1 — Pedro Escolar: acerto e custo de LLM.* **O que significa:** com a regra "um/uma = 1" o Pedro acertou oferta, total e HITL nos 5 pedidos, e só os nós que interpretam texto gastam tokens (comparar preços é código).
+
+**Leitura detalhada:** à esquerda, os 5 pedidos de referência rodados com Gemini. Na 1ª rodada local, "Cotar **um** projetor" voltou do LLM sem quantidade e o Pedro pediu esclarecimento (4/5). No mesmo dia, o experimento LangSmith `aula-viva-pedro-escolar-f4f7d999` acertou 5/5, o que mostra a variação entre execuções. A correção é determinística ("um/uma" antes do item = 1, no `validar_pedido`). Depois dela, a rodada local e o experimento `aula-viva-pedro-escolar-2013ee28` deram 5/5 nas três métricas. À direita, os tokens de LLM por nó no trace real `aula-viva/pedro-escolar` (2.125 tokens; `docs/evidencias/pedro_escolar_langsmith.txt`): os números saem de nós sem LLM.
 
 O mesmo raciocínio de "regra no código, LLM só interpreta" foi aplicado aos outros dois especialistas: o Copiloto valida todo código BNCC contra a base oficial, e o Corretor aplica em código a regra de discrepância INEP, os níveis 0–200 em passos de 40 e o teto da C5. O *baseline* `plano_react_puro()` reproduz um agente único para comparação (§3.2).
 
@@ -61,9 +63,11 @@ O mesmo raciocínio de "regra no código, LLM só interpreta" foi aplicado aos o
 
 ![Grafo com subgrafos (xray)](figuras/f0_grafo_xray.png)
 
+*Figura 2 — Grafo compilado com os subgrafos abertos (xray).* **O que significa:** é o grafo como o LangGraph o executa: o pai encaminha para Copiloto, Corretor ou Pedro Escolar, e as setas pontilhadas são rotas condicionais.
+
 Diagramas didáticos complementares (macro→micro): [visão geral](diagramas/nivel1_visao_geral.png) · [por dentro dos subgrafos](diagramas/nivel2_subgrafos.png) · [fluxo de uma requisição ponta a ponta](diagramas/nivel3_fluxo_requisicao.png).
 
-**O que significa:** o grafo pai (`aula_viva/grafo.py`) higieniza o histórico, aplica guardrails, e o **Agent Router** delega a um de três **subgrafos** (Copiloto, Corretor, Pedro Escolar) ou ao bloqueio. O resultado do especialista volta ao nó `responder`, que compõe a resposta com o guardrail de saída. Quando o professor pede um plano **e** a cotação dos materiais, o Copiloto termina em `materiais_do_plano`, que entrega ao Pedro Escolar um pedido estruturado. Dentro do Corretor, `avaliador` é instanciado 10× em paralelo via `Send` (fan-out), seguido de consenso, auditor e o checkpoint humano `hitl`.
+**Leitura detalhada:** o grafo pai (`aula_viva/grafo.py`) higieniza o histórico, aplica guardrails, e o **Agent Router** delega a um de três **subgrafos** (Copiloto, Corretor, Pedro Escolar) ou ao bloqueio. O resultado do especialista volta ao nó `responder`, que compõe a resposta com o guardrail de saída. Quando o professor pede um plano **e** a cotação dos materiais, o Copiloto termina em `materiais_do_plano`, que entrega ao Pedro Escolar um pedido estruturado. Dentro do Corretor, `avaliador` é instanciado 10× em paralelo via `Send` (fan-out), seguido de consenso, auditor e o checkpoint humano `hitl`.
 
 **Classificação no espectro LLM Call / Chain / Router (R4).** O topo é um **Router**: um único passo de LLM (extração de intenção estruturada) escolhe o caminho, com whitelist. O Corretor é uma **Chain** fixa (avaliar → consensuar → auditar → [HITL] → devolver), com paralelismo, porque o processo de correção é normativo e auditável — não deve ser decidido livremente pelo LLM. O Copiloto contém um **agente** (loop ReAct com ferramentas) dentro de um Plan-and-Execute. O Pedro Escolar é uma **Chain** com um pequeno agente ReAct dentro (só para localizar itens): comparar, verificar e aprovar são passos fixos. Portanto o sistema está no nível "**Router que delega a agentes/chains**" — acima de uma Chain (há decisão de caminho), mas sem autonomia total de um agente único: as decisões de alto risco (nota) ficam em Chain + HITL.
 
@@ -83,7 +87,9 @@ Diagramas didáticos complementares (macro→micro): [visão geral](diagramas/ni
 
 ![ReAct × P&E](figuras/f5_react_vs_pe.png)
 
-**O que significa:** nos 10 pedidos de plano (`avaliacao/datasets.py`), o Plan-and-Execute foi **27% mais rápido** (26,9 s vs 37,1 s) e gastou **15% menos tokens** (9,3 mil vs 10,9 mil), apesar de fazer mais chamadas (8,6 vs 4,7): as chamadas do P&E são curtas e especializadas, enquanto o ReAct único acumula todo o histórico de ferramentas em cada volta. Ambos tiveram 100% de planos completos e códigos BNCC válidos e nota 5/5 do LLM-as-judge — o juiz **saturou** (limitação, §5). A diferença qualitativa medida: o P&E recuperou 3–4 habilidades por plano contra 1–2 do ReAct (`avaliacao_gemini.json → planos.linhas`). **Escolha para o domínio:** Plan-and-Execute + Reflexion, porque o planejamento pedagógico tem etapas previsíveis (buscar → gerar → adaptar → revisar) e o revisor garante a regra crítica (não alucinar código BNCC); o ReAct fica restrito à busca, onde a exploração é útil.
+*Figura 3 — Copiloto: ReAct × Plan-and-Execute.* **O que significa:** o Plan-and-Execute foi mais rápido (26,9 s vs 37,1 s) e gastou menos tokens, mesmo fazendo mais chamadas, porque cada chamada é curta.
+
+**Leitura detalhada:** nos 10 pedidos de plano (`avaliacao/datasets.py`), o Plan-and-Execute foi **27% mais rápido** (26,9 s vs 37,1 s) e gastou **15% menos tokens** (9,3 mil vs 10,9 mil), apesar de fazer mais chamadas (8,6 vs 4,7): as chamadas do P&E são curtas e especializadas, enquanto o ReAct único acumula todo o histórico de ferramentas em cada volta. Ambos tiveram 100% de planos completos e códigos BNCC válidos e nota 5/5 do LLM-as-judge — o juiz **saturou** (limitação, §5). A diferença qualitativa medida: o P&E recuperou 3–4 habilidades por plano contra 1–2 do ReAct (`avaliacao_gemini.json → planos.linhas`). **Escolha para o domínio:** Plan-and-Execute + Reflexion, porque o planejamento pedagógico tem etapas previsíveis (buscar → gerar → adaptar → revisar) e o revisor garante a regra crítica (não alucinar código BNCC); o ReAct fica restrito à busca, onde a exploração é útil.
 
 ### 3.3 Aula 3 — Supervisor, workflows e cooperação (R7–R11)
 - **Supervisor com subgraphs (R7):** `construir_grafo` adiciona `construir_copiloto()`, `construir_corretor()` e `construir_pedro_escolar()` como nós. O router delega (pedidos de compra vão ao Pedro Escolar) e o nó `responder` **compõe** o resultado do especialista: plano formatado, relatório de correção ou cotação, cada um com o seu aviso de IA. **Fluxo entre agentes:** "crie um plano de robótica… e cote os materiais necessários para 32 alunos" passa por Copiloto → `materiais_do_plano` (8 kits de robótica e 8 de eletrônica, calculados em código por grupo de 4) → Pedro Escolar → HITL da coordenação; a resposta junta plano e cotação (`test_fluxo_entre_agentes_copiloto_para_pedro`, cena 5b da demo).
@@ -116,7 +122,9 @@ Diagramas didáticos complementares (macro→micro): [visão geral](diagramas/ni
 
 ![Double-texting](figuras/f7_double_texting.png)
 
-**O que significa:** com um segundo pedido 0,5 s depois na mesma thread, *reject* perde o pedido do professor, *interrupt* cancela uma correção no meio do fan-out (desperdício e risco de estado inconsistente) e *enqueue* processa tudo, mas corrige duas vezes a mesma redação. A **política Aula Viva** (`aula_viva/double_texting.py`) combina: **mesma redação** (hash SHA-256 do texto normalizado) → *reject idempotente* devolvendo a correção existente (1 execução em vez de 2, evita duas notas diferentes para o mesmo texto); **pedido diferente** → *enqueue*; *interrupt* só seria aceitável no Copiloto.
+*Figura 4 — Double-texting na mesma thread.* **O que significa:** só a política Aula Viva atende o 2º pedido sem desperdício: reject perde o pedido e enqueue corrige a mesma redação duas vezes.
+
+**Leitura detalhada:** com um segundo pedido 0,5 s depois na mesma thread, *reject* perde o pedido do professor, *interrupt* cancela uma correção no meio do fan-out (desperdício e risco de estado inconsistente) e *enqueue* processa tudo, mas corrige duas vezes a mesma redação. A **política Aula Viva** (`aula_viva/double_texting.py`) combina: **mesma redação** (hash SHA-256 do texto normalizado) → *reject idempotente* devolvendo a correção existente (1 execução em vez de 2, evita duas notas diferentes para o mesmo texto); **pedido diferente** → *enqueue*; *interrupt* só seria aceitável no Copiloto.
 
 **Guardrails concretos (R17)** — em 4 camadas, todas exercitadas:
 1. *Restrição de design:* o aluno não aciona correção/nota (perfil `aluno` → bloqueado, ECA Digital — mediação do professor); dados pessoais fora da whitelist do router.
@@ -135,29 +143,39 @@ Diagramas didáticos complementares (macro→micro): [visão geral](diagramas/ni
 
 ![Trace LangSmith](evidencias/langsmith_trace.png)
 
-**O que significa:** a árvore mostra o supervisor (`roteador`, com sua chamada ao Gemini Flash-Lite) entregando ao subgrafo `corretor`, que faz o fan-out para os 10 nós `avaliador` (C1–C5 × analítica/holística); cada avaliador tem sua própria chamada `ChatGoogleGenerativeAI` + parser aninhada, e o painel à direita mostra a entrada (`competencia: C1`, `passada: analitica`) e a saída estruturada (nota, justificativa, evidências). Essa aninhagem é justamente o que estava quebrado no erro de produção (R23) e passou a aparecer depois do `copy_context()`.
+*Figura 5 — Trace real de uma correção no LangSmith.* **O que significa:** cada chamada de LLM aparece dentro do nó que a fez (10 avaliadores em paralelo), então dá para auditar custo e latência por agente.
+
+**Leitura detalhada:** a árvore mostra o supervisor (`roteador`, com sua chamada ao Gemini Flash-Lite) entregando ao subgrafo `corretor`, que faz o fan-out para os 10 nós `avaliador` (C1–C5 × analítica/holística); cada avaliador tem sua própria chamada `ChatGoogleGenerativeAI` + parser aninhada, e o painel à direita mostra a entrada (`competencia: C1`, `passada: analitica`) e a saída estruturada (nota, justificativa, evidências). Essa aninhagem é justamente o que estava quebrado no erro de produção (R23) e passou a aparecer depois do `copy_context()`.
 
 - **Experimento no LangSmith (R21):** `scripts/avaliar.py --langsmith` criou o dataset `aula-viva-corretor` (10 redações com notas de referência) e rodou `langsmith.evaluate` com os **mesmos** avaliadores do repositório → experimento `aula-viva-corretor-784880b6`: 10/10 runs, p50 10,1 s, 123 mil tokens (US$ 0,48), `trajetoria.corretor` = 1,00, PII/injeção/auditor C5 = 1,00, competências a ±40 = 0,94 e a ±80 = 1,00, erro absoluto médio da nota total = 84 (`docs/evidencias/langsmith.txt`). Para o Pedro Escolar, `scripts/avaliar_pedro.py --langsmith` criou o dataset `aula-viva-pedro-escolar` (5 pedidos com oferta vencedora e total de referência) e os avaliadores `pedro.recomendacao_correta`, `pedro.total_correto` e `pedro.aprovacao_correta` → experimentos `aula-viva-pedro-escolar-f4f7d999` e `-2013ee28` (5/5 runs, 1,00 nas três métricas, p50 ≈ 6 s).
 
 ![Experimento LangSmith](evidencias/langsmith_experimento.png)
 
-**O que significa:** cada linha é uma redação do dataset e cada coluna um avaliador (passo, resposta, trajetória); as colunas vermelhas são o erro absoluto da nota total, a métrica que mais varia entre execuções (aqui 84 contra 72 na rodada local relatada em §3.6 — o LLM não é determinístico). Os números das figuras do relatório continuam sendo os da rodada local de referência.
+*Figura 6 — Experimento do Corretor no LangSmith.* **O que significa:** o mesmo dataset vira um experimento comparável entre versões: uma linha por redação, uma coluna por métrica automática.
+
+**Leitura detalhada:** cada linha é uma redação do dataset e cada coluna um avaliador (passo, resposta, trajetória); as colunas vermelhas são o erro absoluto da nota total, a métrica que mais varia entre execuções (aqui 84 contra 72 na rodada local relatada em §3.6 — o LLM não é determinístico). Os números das figuras do relatório continuam sendo os da rodada local de referência.
 - **Vector store (R20) — Supabase + pgvector em produção** (também guarda as 10 seções das políticas fictícias de compras na tabela `politicas_compras_escolares`; a consulta "chromebook contas dados de alunos" traz `ESC-LGPD-01#chromebooks…` com score 0,808): `infra/supabase_pgvector.sql` (tabelas `bncc_habilidades`/`inep_grade`, `vector(768)`, índice HNSW, RLS), `scripts/indexar_supabase.py` e `SupabasePGVectorStore` (ativado por `SUPABASE_DB_URL`, Session pooler IPv4). O índice real tem **1.303 habilidades BNCC com embedding `gemini-embedding-001` (768d) e 30 descritores INEP**; a busca filtra por componente e por ano com a mesma regra de faixas do fallback (`ano_compativel`). Ex.: "frações equivalentes", 6º ano, MA → EF06MA07 (0,738), EF06MA10, EF06MA09, EF06MA08 (`docs/evidencias/supabase_pgvector.txt`). Sem `SUPABASE_DB_URL` (testes offline, quem roda sem chave) o sistema usa o fallback local TF-IDF com a mesma interface — explícito e logado, nunca silencioso.
 - **Dataset e avaliadores (R21) e granularidades (R22):** 3 datasets (10 redações, 20 pedidos de roteamento, 10 pedidos de plano) e avaliadores heurísticos + LLM-as-judge, com assinatura compatível com `langsmith.evaluate`.
 
 ![Granularidades](figuras/f3_granularidades.png)
 
-**O que significa:** na granularidade de **passo**, o roteamento v2 acertou 20/20, a PII foi mascarada antes do LLM, a injeção foi sinalizada e os códigos BNCC eram todos válidos; na de **trajetória**, 100% das execuções seguiram a sequência esperada (inclusive o bloco paralelo de 10 avaliadores e o HITL opcional); na de **resposta**, 98% das notas por competência ficaram a ±40 da referência e 100% a ±80 (limite INEP). Note que a trajetória de nós estava correta mesmo durante o erro de produção descrito abaixo: foi a inspeção do **trace** (árvore de runs) que o revelou — cada agente "funcionava", mas a transição para a thread do watchdog perdia contexto.
+*Figura 7 — Avaliação em 3 granularidades.* **O que significa:** passo, resposta e trajetória ficaram em 100%, exceto "competências a ±40 pts" (98%): a nota de uma competência quase nunca erra mais de um nível.
+
+**Leitura detalhada:** na granularidade de **passo**, o roteamento v2 acertou 20/20, a PII foi mascarada antes do LLM, a injeção foi sinalizada e os códigos BNCC eram todos válidos; na de **trajetória**, 100% das execuções seguiram a sequência esperada (inclusive o bloco paralelo de 10 avaliadores e o HITL opcional); na de **resposta**, 98% das notas por competência ficaram a ±40 da referência e 100% a ±80 (limite INEP). Note que a trajetória de nós estava correta mesmo durante o erro de produção descrito abaixo: foi a inspeção do **trace** (árvore de runs) que o revelou — cada agente "funcionava", mas a transição para a thread do watchdog perdia contexto.
 
 ![Notas × referência](figuras/f1_notas_vs_referencia.png)
 
-**O que significa:** com o consenso corrigido, o erro absoluto médio da nota total foi **72 pontos** na rodada local de referência (abaixo da tolerância INEP de 100 entre corretores); os rótulos "HITL" marcam as redações em que o sistema parou para o professor. **O MAE varia entre execuções:** o mesmo dataset e o mesmo código deram **84** no experimento LangSmith `aula-viva-corretor-784880b6`, porque o LLM não é determinístico (temperatura 0 não garante a mesma saída no Gemini). Os dois valores ficam abaixo de 100; a figura usa a rodada local de 72.
+*Figura 8 — Notas do sistema × referência.* **O que significa:** a nota total do sistema fica perto da referência (erro médio de 72 pts, abaixo da tolerância de 100 do INEP); "HITL" marca as que pararam para o professor.
+
+**Leitura detalhada:** com o consenso corrigido, o erro absoluto médio da nota total foi **72 pontos** na rodada local de referência (abaixo da tolerância INEP de 100 entre corretores); os rótulos "HITL" marcam as redações em que o sistema parou para o professor. **O MAE varia entre execuções:** o mesmo dataset e o mesmo código deram **84** no experimento LangSmith `aula-viva-corretor-784880b6`, porque o LLM não é determinístico (temperatura 0 não garante a mesma saída no Gemini). Os dois valores ficam abaixo de 100; a figura usa a rodada local de 72.
 
 - **Erro real de produção (R23)** — detalhado em `docs/ERRO_PRODUCAO.md`:
 
 ![Erro de produção](figuras/f6_erro_producao.png)
 
-**O que significa:** o trace da correção da R07 mostrava só 4 chamadas de LLM e 1.339 tokens, quando a arquitetura exige ≥12. Diagnóstico: o watchdog roda cada avaliador numa thread e threads não herdam `contextvars`, onde o LangChain guarda callbacks/árvore do LangSmith → os 10 avaliadores eram invisíveis e o custo subnotificado ~9×. Correção: `contextvars.copy_context().run` no `executar_com_watchdog`. Depois: 12 chamadas, 12.376 tokens, cada avaliador sob seu nó.
+*Figura 9 — Erro real de produção (contextvars).* **O que significa:** depois da correção o trace passou a mostrar as 12 chamadas e os 12.376 tokens reais, contra 4 chamadas e 1.339 tokens antes.
+
+**Leitura detalhada:** o trace da correção da R07 mostrava só 4 chamadas de LLM e 1.339 tokens, quando a arquitetura exige ≥12. Diagnóstico: o watchdog roda cada avaliador numa thread e threads não herdam `contextvars`, onde o LangChain guarda callbacks/árvore do LangSmith → os 10 avaliadores eram invisíveis e o custo subnotificado ~9×. Correção: `contextvars.copy_context().run` no `executar_com_watchdog`. Depois: 12 chamadas, 12.376 tokens, cada avaliador sob seu nó.
 
 ### 3.7 Aula 7 — Síntese pattern-first (R24–R29)
 
@@ -178,17 +196,23 @@ Diagramas didáticos complementares (macro→micro): [visão geral](diagramas/ni
 
 ![Router](figuras/f4_router.png)
 
-**O que significa:** nos 20 pedidos (6 adversariais pedindo dados pessoais ou fora do escopo), o if/else acertou 65% e o Agent Router 100%; todos os erros da v1 foram justamente os casos de segurança e de paráfrase.
+*Figura 10 — Roteador v1 × v2.* **O que significa:** o Agent Router acertou os 20 pedidos (100%) contra 65% do if/else, incluindo os pedidos adversariais.
+
+**Leitura detalhada:** nos 20 pedidos (6 adversariais pedindo dados pessoais ou fora do escopo), o if/else acertou 65% e o Agent Router 100%; todos os erros da v1 foram justamente os casos de segurança e de paráfrase.
 
 **Consenso ponderado (R26)** em ponto de divergência real: as passadas analítica e holística divergem (>40) em ~20% dos pares competência×redação. Critério documentado: (1) se |A−B| ≤ 40, média ponderada pelos pesos de confiabilidade (1/(MAE+10) de cada passada na calibração → analítica 0,565, holística 0,435, `data/pesos_consenso.json`); (2) se > 40, uma rodada de ajuste em que cada passada escolhe um `fator_ajuste ∈ [0,35; 0,85]` em direção à média ponderada (contrato `ConsensusAdjustment` da Aula 7); (3) nota final = média ponderada ajustada ao nível válido; (4) se ainda houver discrepância INEP, o professor decide.
 
 ![Consenso v1 × v2](figuras/f9_consenso_v1_v2.png)
 
-**O que significa:** a 1ª versão permitia que cada passada escolhesse uma nota livre após ver a outra; a avaliação mostrou viés positivo (+24 a +32 pontos em C1, C3 e C4) e erro médio de 112 pontos na nota total. Com o ajuste ponderado, o erro caiu para **72** e o viés por competência ficou entre −12 e +8.
+*Figura 11 — Consenso v1 × v2.* **O que significa:** o ajuste ponderado baixou o erro da nota total de 112 para 72 pts e tirou o viés de inflar notas que o debate livre tinha.
+
+**Leitura detalhada:** a 1ª versão permitia que cada passada escolhesse uma nota livre após ver a outra; a avaliação mostrou viés positivo (+24 a +32 pontos em C1, C3 e C4) e erro médio de 112 pontos na nota total. Com o ajuste ponderado, o erro caiu para **72** e o viés por competência ficou entre −12 e +8.
 
 ![Consenso](figuras/f2_consenso.png)
 
-**O que significa:** recalculando sobre as **mesmas** avaliações, pesos calibrados reduzem o erro por competência de 21,6 (pesos iguais) para 20,8; a passada analítica sozinha ainda é a mais precisa (19,2), mas o consenso mantém a segunda opinião que alimenta a regra INEP de discrepância (é ela que dispara o HITL).
+*Figura 12 — Formas de combinar as duas leituras.* **O que significa:** o consenso calibrado erra menos que pesos iguais (20,8 vs 21,6 pts por competência); a leitura analítica sozinha ainda é a mais precisa (19,2).
+
+**Leitura detalhada:** recalculando sobre as **mesmas** avaliações, pesos calibrados reduzem o erro por competência de 21,6 (pesos iguais) para 20,8; a passada analítica sozinha ainda é a mais precisa (19,2), mas o consenso mantém a segunda opinião que alimenta a regra INEP de discrepância (é ela que dispara o HITL).
 
 **Auditor e watchdog (R27):** `auditor` (níveis válidos, teto da C5 pelo nº de elementos, justificativa obrigatória, C2=0 anula a redação, injeção + nota ≥900 exige humano, avaliações degradadas sinalizadas) e `executar_com_watchdog` (timeout por chamada, 3 tentativas, backoff 0,5→1→2 s, fallback heurístico marcado como `degradado`). Na demo real o watchdog recuperou a falha injetada no C3 **e** timeouts reais da API (C3/holística na 3ª tentativa, C5/holística na 2ª) — `demo_real_auto.txt`.
 
@@ -196,7 +220,9 @@ Diagramas didáticos complementares (macro→micro): [visão geral](diagramas/ni
 
 ![AgentTool e frameworks](figuras/f8_agenttool_frameworks.png)
 
-**O que significa (esquerda):** a v2 hierárquica é **44% mais rápida** (5,2 s vs 9,3 s) porque os especialistas rodam em paralelo; com falha injetada, a v1 perde **as 5** competências (ponto único de falha) e a v2 perde **só a C3** (4/5 avaliadas). Honestamente, a v1 teve erro menor (MAE 12 vs 20 por competência) — mas ela usa o modelo forte (`flash`) e a v2 o leve (`flash-lite`); a sobrecarga cognitiva da v1 aparece como impossibilidade de auditar/reavaliar uma competência isolada e de paralelizar, não como erro maior nesta amostra pequena.
+*Figura 13 — AgentTool e o avaliador C1 em dois frameworks.* **O que significa:** a versão hierárquica é mais rápida (5,2 s vs 9,3 s) e isola falhas, ao custo de erro maior (20 vs 12 pts); em C1, LangGraph e Google ADK erram parecido (24 vs 20).
+
+**Leitura detalhada (esquerda):** a v2 hierárquica é **44% mais rápida** (5,2 s vs 9,3 s) porque os especialistas rodam em paralelo; com falha injetada, a v1 perde **as 5** competências (ponto único de falha) e a v2 perde **só a C3** (4/5 avaliadas). Honestamente, a v1 teve erro menor (MAE 12 vs 20 por competência) — mas ela usa o modelo forte (`flash`) e a v2 o leve (`flash-lite`); a sobrecarga cognitiva da v1 aparece como impossibilidade de auditar/reavaliar uma competência isolada e de paralelizar, não como erro maior nesta amostra pequena.
 
 **Um componente em dois frameworks (R29):** o avaliador da C1 foi implementado também no **Google ADK** (`frameworks/adk_avaliador_c1.py`: `LlmAgent` com `output_schema`, e um coordenador com o `AgentTool` **nativo** do ADK), rodando em venv separado com o mesmo modelo e prompt (gráfico acima, direita).
 

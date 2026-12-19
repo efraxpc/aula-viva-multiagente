@@ -75,19 +75,25 @@ Interface em Streamlit (`app.py`) para professores e coordenação, sobre o MESM
 
 | Aba | O que faz |
 |---|---|
-| 💬 Assistente | chat roteado pelo supervisor, com a linha do tempo ao vivo dos agentes (`Roteador → Copiloto → Resposta`) via `stream(..., subgraphs=True)` |
-| 📝 Corretor ENEM | amostra sintética ou texto colado; notas C1–C5, total /1000, auditor, devolutiva e HITL real (aprovar, rejeitar ou editar → `Command(resume=...)`) |
+| 💬 Assistente | chat roteado pelo supervisor, com a linha do tempo ao vivo dos agentes (`Guardrail → Roteador → Copiloto → Resposta`) via `stream(..., subgraphs=True)`; chips coloridos por camada, nas mesmas cores dos diagramas (guardrails vermelho, roteador âmbar, agentes violeta, ferramentas verde, humano ciano) |
+| 📝 Corretor ENEM | gráfico avaliador A × avaliador B × consenso por competência (divergência > 80 em vermelho, regra INEP), total /1000 com faixa, auditor em checklist, devolutiva em cartões por competência, HITL real (aprovar, rejeitar ou editar → `Command(resume=...)`) com registro de quem decidiu e quando |
 | 📚 Copiloto do professor | formulário ano/componente/tema/duração → plano com BNCC, DUA e exercícios; botão para cotar os materiais com o Pedro Escolar |
-| 🛒 Pedro Escolar | comparação de ofertas, oferta escolhida, uso do orçamento e aprovação da coordenação acima de R$ 2.000 |
-| 🔎 Bastidores | diagrama do grafo, trajetória da última execução, link do LangSmith e kanban da rubrica |
+| 🛒 Pedro Escolar | gráfico do total por loja (preço × qtd + frete) com a oferta escolhida em destaque e a linha do orçamento, tabela em R$ e aprovação da coordenação acima de R$ 2.000 |
+| 🔎 Bastidores | diagramas nível 1/2/3, linha do tempo vertical da última execução (duração de cada nó, ✓/⏸) com métricas (nós, tempo, chamadas LLM, retries do watchdog, HITL), link do LangSmith e kanban da rubrica |
 
-![Corretor ENEM na interface](docs/evidencias/ui_corretor_gemini.png)
+![Corretor ENEM na interface (Gemini, redação R08 com divergência entre os avaliadores)](docs/evidencias/ui_corretor_v2_gemini.png)
+
+Toda figura da interface traz uma nota curta **"O que significa"** explicando como ler o gráfico.
+
+| Pedro Escolar | Bastidores |
+|---|---|
+| ![Pedro Escolar](docs/evidencias/ui_pedro_v2.png) | ![Bastidores](docs/evidencias/ui_bastidores_v2_gemini.png) |
 
 No **Copiloto do professor**, os exercícios do plano viram uma *folha de exercícios*: cartões com código BNCC (descrição no tooltip), nível + Bloom, tempo, alternativas A–D, gabarito recolhível e a versão adaptada (DUA) lado a lado. Dois botões exportam DOCX: folha do aluno (sem gabarito) e versão do professor (com gabarito, BNCC e DUA) — exemplos em `docs/evidencias/folha_*_exemplo.docx`.
 
 ![Folha de exercícios do Copiloto (Gemini)](docs/evidencias/ui_copiloto_exercicios_zoom_gemini.png)
 
-Telas em `docs/evidencias/ui_*.png` (geradas com `uv run --with playwright python scripts/capturar_ui.py`).
+Telas em `docs/evidencias/ui_*_v2*.png` (geradas com `uv run --with playwright python scripts/capturar_ui.py --local --sufixo _v2`; Gemini: `--gemini --sufixo _v2_gemini --so corretor`).
 
 ## Comandos do dia a dia
 

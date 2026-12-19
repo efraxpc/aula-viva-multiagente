@@ -34,6 +34,8 @@ table { border-collapse: collapse; width: 100%; font-size: 8.6pt; margin: 6px 0 
 th { background: #e8eef6; } th, td { border: 1px solid #c9d3e0; padding: 3px 5px; vertical-align: top; }
 img { max-width: 100%; max-height: 225mm; width: auto; height: auto; display: block; margin: 8px auto 2px; page-break-inside: avoid; }
 p:has(> img) { page-break-inside: avoid; }
+img[src*="f4_router"] { max-width: 55%; }   /* figura estreita: sem isso ocupa meia página */
+p:has(> em:first-child) { font-size: 9pt; color: #33404a; margin-top: 2px; }
 code { background: #f2f4f7; padding: 0 2px; font-size: 8.6pt; }
 pre { background: #f2f4f7; padding: 6px 8px; font-size: 8pt; white-space: pre-wrap; page-break-inside: avoid; }
 strong { color: #13243a; }

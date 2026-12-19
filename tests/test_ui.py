@@ -35,18 +35,32 @@ def test_chat_roteia_para_copiloto():
     assert "Copiloto" in str(resp[-1].markdown[0].value)
 
 
-def test_corretor_gera_notas_e_hitl_retoma():
+def graficos(at):
+    return at.get("vega_lite_chart")
+
+
+def test_corretor_grafico_checklist_hitl_e_devolutiva():
     at = abrir()
     at.button(key="corr-go").click().run()
     assert not at.exception, at.exception
     html = " ".join(m.value for m in at.markdown)
-    assert "av-notas" in html and "C5" in html                     # cards C1..C5
+    assert "av-gauge" in html and "av-ck" in html                  # total /1000 com faixa + checklist do auditor
+    assert "Aguardando o(a) professor(a)" in html                  # item HITL pendente no checklist
+    assert len(graficos(at)) >= 1                                  # A × B × consenso (Altair)
+    assert html.count("O que significa") >= 3                      # cada figura explica a leitura
     aprovar = at.button(key="corr-aprovar")                       # interrupt real -> controles HITL
     assert aprovar is not None
     aprovar.click().run()
     assert not at.exception, at.exception
-    assert at.session_state.corr["correcao"]["revisado_por_professor"] is True
+    corr = at.session_state.corr["correcao"]
+    assert corr["revisado_por_professor"] is True and corr["decisao_professor"]["quando"]
     assert not at.session_state.pend.get("corr")
+    assert at.session_state.hitl_log[-1]["Decisão"] == "aprovou"
+    rotulos = [e.label for e in at.expander]
+    assert sum(r.startswith(("C1 ·", "C2 ·", "C3 ·", "C4 ·", "C5 ·")) for r in rotulos) == 5   # devolutiva por competência
+    assert any(r.startswith("Registro de decisões humanas") for r in rotulos)
+    html = " ".join(m.value for m in at.markdown)
+    assert "Coerência nota × devolutiva" in html and "aprovou" in html
 
 
 def test_pedro_escolar_pede_aprovacao_da_coordenacao():
@@ -56,6 +70,23 @@ def test_pedro_escolar_pede_aprovacao_da_coordenacao():
     assert at.session_state.pend["pedro"]["valor"]["tipo"] == "aprovacao_compra"
     at.button(key="pedro-aprovar").click().run()
     assert at.session_state.compra["status"] == "aprovada_coordenacao"
+    assert len(graficos(at)) >= 1                                  # total por loja + linha de orçamento
+    df = at.dataframe[-1].value
+    assert {"Preço unit.", "Frete", "Total", "Situação"} <= set(df.columns)
+    assert df["Total"].str.startswith("R$ ").all() and "Escolhida" in set(df["Situação"])
+
+
+def test_bastidores_timeline_metricas_e_diagrama():
+    at = abrir()
+    at.button(key="corr-go").click().run()
+    assert not at.exception, at.exception
+    rot = {m.label: m.value for m in at.metric}
+    assert int(rot["Nós executados"]) >= 15 and rot["Revisão humana"] == "sim"
+    assert rot["Chamadas LLM"] == "0"                              # modo local: nenhuma chamada a LLM
+    html = " ".join(m.value for m in at.markdown)
+    assert "av-vt" in html and "Avaliador ×10" in html and "⏸" in html
+    assert at.selectbox(key="bast-nivel").options[0].startswith("Nível 1")
+    assert any(e.label.startswith("Kanban da rubrica") for e in at.expander)
 
 
 def test_copiloto_folha_de_exercicios_e_exportacao():

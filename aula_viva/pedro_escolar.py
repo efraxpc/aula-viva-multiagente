@@ -719,7 +719,12 @@ def finalizar(state: PedroEscolarState) -> dict:
                                   "prazo_dias": c["vencedora"]["oferta"]["prazo_dias"]} if c["vencedora"] else None),
                    "alternativas": [{"oferta_id": a["oferta"]["id"], "loja": a["oferta"]["loja_nome"],
                                      "total_brl": brl(a["total_centavos"]), "atende": a["atende"],
-                                     "motivos": a["motivos"]} for a in c["alternativas"]]} for c in comps],
+                                     "motivos": a["motivos"],
+                                     # valores já calculados em `comparar` (expostos para o gráfico da UI)
+                                     "total_centavos": a["total_centavos"],
+                                     "preco_unitario_centavos": a["oferta"].get("preco_unitario_centavos"),
+                                     "frete_centavos": a["oferta"].get("frete_centavos"),
+                                     "prazo_dias": a["oferta"].get("prazo_dias")} for a in c["alternativas"]]} for c in comps],
         "cep": state.get("cep_info") or {},
         "politicas": [{"fonte_id": p["fonte_id"], "secao": p["secao"], "backend": p.get("backend")} for p in state.get("politicas") or []],
         "explicacao": state.get("explicacao", ""),

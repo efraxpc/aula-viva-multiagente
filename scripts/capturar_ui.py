@@ -1,7 +1,7 @@
 """Captura telas da interface (Playwright) para docs/evidencias/ui_*.png.
 
     ./project.sh ui-start
-    uv run --with playwright python scripts/capturar_ui.py [--sufixo _gemini] [--so corretor]
+    uv run --with playwright python scripts/capturar_ui.py [--sufixo _v2] [--so corretor] [--local|--gemini] [--amostra R08]
 (primeira vez: uv run --with playwright playwright install chromium)
 """
 import argparse
@@ -31,6 +31,7 @@ def main():
     ap.add_argument("--so", default="")
     ap.add_argument("--local", action="store_true", help="força o modo local (sem chave) na barra lateral")
     ap.add_argument("--gemini", action="store_true", help="força o modo Gemini (real) na barra lateral")
+    ap.add_argument("--amostra", default="", help="id da redação do Corretor (ex.: R08); padrão = o da interface")
     a = ap.parse_args()
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -47,22 +48,39 @@ def main():
             esperar(page)
 
         def foto(nome):
+            # o Streamlit rola um container interno: ajusta a altura da janela ao conteúdo para pegar a aba inteira
+            alt = page.evaluate("() => { const m = document.querySelector('[data-testid=\"stMain\"]');"
+                                " const b = m && m.querySelector('[data-testid=\"stMainBlockContainer\"]');"
+                                " return b ? b.scrollHeight + 40 : 1500; }")
+            page.set_viewport_size({"width": 1440, "height": max(1100, min(int(alt), 5200))})
+            page.wait_for_timeout(900)
             page.screenshot(path=str(OUT / f"ui_{nome}{a.sufixo}.png"), full_page=True)
-            print("ok", nome)
+            page.set_viewport_size({"width": 1440, "height": 1500})
+            print("ok", nome, alt)
 
         if a.so in ("", "assistente"):
             page.get_by_role("button", name="Plano de aula BNCC").click()
+            esperar(page, 300_000)
+            page.wait_for_function("() => !document.body.innerText.includes('Roteando o pedido')", timeout=300_000)
             esperar(page)
             foto("assistente")
         if a.so in ("", "corretor"):
             aba(page, "📝 Corretor ENEM")
+            if a.amostra:
+                page.get_by_text("· ", exact=False).locator("xpath=ancestor::div[@data-baseweb='select']").first.click()
+                page.get_by_role("option", name=a.amostra, exact=False).first.click()
+                page.wait_for_timeout(800)
             page.get_by_role("button", name="Corrigir redação").first.click()
+            page.get_by_role("button", name="Aprovar notas").wait_for(timeout=300_000)
             esperar(page, 300_000)
             foto("corretor_hitl")
             page.get_by_role("button", name="Aprovar notas").click()
+            page.get_by_text("Devolutiva ao estudante").wait_for(timeout=300_000)
             esperar(page, 300_000)
             aba(page, "📝 Corretor ENEM")
             foto("corretor")
+            aba(page, "🔎 Bastidores")   # Bastidores mostra a correção recém-aprovada (×10 avaliadores + HITL)
+            foto("bastidores")
         if a.so in ("", "copiloto"):
             aba(page, "📚 Copiloto do professor")
             page.get_by_role("button", name="Gerar plano de aula").click()
@@ -86,6 +104,7 @@ def main():
         if a.so in ("", "pedro"):
             aba(page, "🛒 Pedro Escolar")
             page.get_by_role("button", name="Cotar", exact=True).click()
+            page.get_by_role("button", name="Aprovar compra").wait_for(timeout=300_000)
             esperar(page)
             aba(page, "🛒 Pedro Escolar")
             foto("pedro_hitl")
@@ -93,7 +112,7 @@ def main():
             esperar(page)
             aba(page, "🛒 Pedro Escolar")
             foto("pedro")
-        if a.so in ("", "bastidores"):
+        if a.so == "bastidores":
             aba(page, "🔎 Bastidores")
             foto("bastidores")
         b.close()

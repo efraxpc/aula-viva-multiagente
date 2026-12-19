@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import html
 import os
+import time
 import uuid
 from pathlib import Path
 
@@ -26,6 +27,7 @@ from aula_viva.grafo import construir_grafo, entrada
 from aula_viva.llm import modo_llm
 from aula_viva.observabilidade import configurar_langsmith
 from aula_viva.pedro_escolar import ROTULOS as MOTIVOS
+from aula_viva import ui_visual as vis
 
 RAIZ = Path(__file__).resolve().parent
 DOCS = RAIZ / "docs"
@@ -94,23 +96,32 @@ def descrever(chunk) -> dict | None:
             detalhe = "; ".join(upd.get("criticas") or []) or "aprovado"
         elif no == "comparar_ofertas" and upd:
             detalhe = f"{len(upd.get('comparacoes') or [])} item(ns) comparado(s)"
-        return {"agente": agente or no, "no": rotulo(no), "detalhe": detalhe[:160], "topo": not ns}
+        return {"agente": agente or no, "base": no, "no": rotulo(no), "detalhe": detalhe[:160], "topo": not ns}
     return None
 
 
+NOS_TRILHA = AGENTES_TOPO | {"guardrail_entrada", "hitl", "aprovacao_coordenacao"}
+
+
 def trilha_agentes(passos: list[dict]) -> list[str]:
-    """Roteador → Copiloto → … (agentes de topo, sem repetições seguidas)."""
+    """Guardrail → Roteador → Corretor → Revisão humana → … (nós de topo + HITL, sem repetições seguidas).
+    Devolve os nomes crus dos nós; a cor do chip vem da camada (mesmas cores dos diagramas)."""
     trilha: list[str] = []
     for p in passos:
-        nome = rotulo(p["agente"]) if p["agente"] in AGENTES_TOPO else None
-        if nome and (not trilha or trilha[-1] != nome):
-            trilha.append(nome)
+        chave = p.get("base") if p.get("base") in ("hitl", "aprovacao_coordenacao") else p["agente"]
+        if chave in NOS_TRILHA and (not trilha or trilha[-1] != chave):
+            trilha.append(chave)
     return trilha
 
 
+def html_chips(trilha: list[str]) -> str:
+    return '<span class="av-seta">→</span>'.join(
+        f'<span class="av-chip" style="background:{vis.CAMADAS[vis.camada(t)]["cor"]}" '
+        f'title="camada: {vis.CAMADAS[vis.camada(t)]["rotulo"]}">{html.escape(rotulo(t))}</span>' for t in trilha)
+
+
 def html_timeline(passos: list[dict], ao_vivo: bool = False) -> str:
-    trilha = trilha_agentes(passos)
-    chips = '<span class="av-seta">→</span>'.join(f'<span class="av-chip">{html.escape(t)}</span>' for t in trilha)
+    chips = html_chips(trilha_agentes(passos))
     itens = "".join(
         f'<li class="{"av-topo" if p.get("topo") else "av-sub"}"><b>{html.escape(p["no"])}</b>'
         + (f' <span>{html.escape(p["detalhe"])}</span>' if p["detalhe"] else "") + "</li>"
@@ -120,15 +131,32 @@ def html_timeline(passos: list[dict], ao_vivo: bool = False) -> str:
 
 
 def executar(inp, thread: str, rotulo_status: str):
-    """Roda (ou retoma) o grafo com streaming e devolve (valores, interrupt_pendente, passos)."""
+    """Roda (ou retoma) o grafo com streaming e devolve (valores, interrupt_pendente, passos).
+
+    Além da linha do tempo, guarda em `st.session_state.ultima` o que a aba Bastidores mostra: duração de cada nó
+    (callback `vis.Medidor`, só leitura), nº de chamadas LLM, retries do watchdog, HITL e os dados intermediários do
+    Corretor que já vêm no stream dos subgrafos (rodadas do consenso, discrepância INEP, auditoria)."""
     grafo = obter_grafo()
-    cfg = {"configurable": {"thread_id": thread}, "run_name": "aula-viva-ui"}
+    medidor = vis.Medidor()
+    cfg = {"configurable": {"thread_id": thread}, "run_name": "aula-viva-ui", "callbacks": [medidor]}
+    retomando = isinstance(inp, Command) and st.session_state.ultima.get("thread") == thread
+    ant = st.session_state.ultima if retomando else {}
     passos: list[dict] = []
+    extras: dict = dict(ant.get("extras") or {})
+    retries = 0
     with st.status(rotulo_status, expanded=True) as caixa:
         quadro = st.empty()
-        base = st.session_state.ultima.get("passos", []) if isinstance(inp, Command) and \
-            st.session_state.ultima.get("thread") == thread else []
+        base = ant.get("passos", [])
         for chunk in grafo.stream(inp, cfg, stream_mode=["updates", "custom"], subgraphs=True):
+            _, tipo, dado = chunk
+            if tipo == "custom" and isinstance(dado, dict) and dado.get("evento") in ("timeout", "erro"):
+                retries += 1
+            if tipo == "updates":
+                for no, upd in (dado or {}).items():
+                    if no == "consenso" and upd:
+                        extras |= {"rodadas": upd.get("rodadas_consenso"), "discrepancia": upd.get("discrepancia")}
+                    elif no == "auditor" and upd:
+                        extras["auditoria"] = upd.get("auditoria")
             p = descrever(chunk)
             if p:
                 passos.append(p)
@@ -137,11 +165,15 @@ def executar(inp, thread: str, rotulo_status: str):
         intr = [i.value for t in estado.tasks for i in t.interrupts]
         quadro.markdown(html_timeline(base + passos), unsafe_allow_html=True)
         caixa.update(label="Aguardando sua decisão" if intr else "Concluído", state="complete", expanded=False)
-    anteriores = st.session_state.ultima.get("passos", []) if isinstance(inp, Command) and \
-        st.session_state.ultima.get("thread") == thread else []
-    passos = anteriores + passos
-    st.session_state.ultima = {"thread": thread, "passos": passos,
-                               "trajetoria": estado.values.get("trajetoria", [])}
+    med = medidor.resumo()
+    desloc = ant.get("total_ms", 0)
+    nos = ant.get("nos", []) + [n | {"inicio_ms": n["inicio_ms"] + desloc, "retomada": retomando} for n in med["nos"]]
+    passos = base + passos
+    st.session_state.ultima = {
+        "thread": thread, "passos": passos, "trajetoria": estado.values.get("trajetoria", []), "nos": nos,
+        "llm": ant.get("llm", 0) + med["llm"], "total_ms": desloc + med["total_ms"],
+        "retries": ant.get("retries", 0) + retries, "hitl": bool(ant.get("hitl") or intr), "extras": extras,
+        "quando": time.strftime("%H:%M:%S")}
     return estado.values, (intr[0] if intr else None), passos
 
 
@@ -159,7 +191,8 @@ def nova_conversa() -> None:
 
 if "sessao" not in st.session_state:
     nova_conversa()
-for k, v in {"chat": [], "pend": {}, "corr": {}, "plano": {}, "compra": {}, "ultima": {}}.items():
+for k, v in {"chat": [], "pend": {}, "corr": {}, "plano": {}, "compra": {}, "ultima": {}, "corr_extra": {},
+             "hitl_log": []}.items():
     st.session_state.setdefault(k, v)
 
 
@@ -180,7 +213,47 @@ st.markdown("""
 .stTabs [data-baseweb="tab"] { background: #EEF2EA; border-radius: 10px 10px 0 0; padding: 6px 14px; }
 .stTabs [aria-selected="true"] { background: #FFFFFF; border: 2px solid #D9DFD3; border-bottom-color: #FFFFFF; }
 .av-trilha { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
-.av-chip { background: #23423A; color: #FFFDF5; border-radius: 999px; padding: 3px 12px; font-weight: 700; font-size: .85rem; }
+.av-chip { color: #FFFFFF; border-radius: 999px; padding: 3px 12px; font-weight: 700; font-size: .85rem; }
+.av-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; color: #55645B; margin: 2px 0 8px; }
+.av-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.av-nota-sig { background: #F4F7F2; border-left: 3px solid #9AA5A0; border-radius: 6px; padding: 6px 10px; margin: 2px 0 12px;
+  font-size: .84rem; color: #3D4A43; line-height: 1.45; }
+.av-nota-sig b { color: #23423A; }
+.av-gauge { position: relative; background: #FFFFFF; border: 1px solid #D9DFD3; border-radius: 12px; padding: 12px 16px 10px; margin: 4px 0 6px; }
+.av-g-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.av-g-de { color: #55645B; font-weight: 600; }
+.av-g-faixa { color: #FFF; border-radius: 999px; padding: 2px 12px; font-weight: 800; font-size: .85rem; }
+.av-g-tit { color: #55645B; font-size: .9rem; margin-left: auto; }
+.av-g-trilho { height: 14px; background: #EEF2EA; border-radius: 7px; overflow: hidden; }
+.av-g-trilho i { display: block; height: 100%; border-radius: 7px; }
+.av-g-marca { position: absolute; top: 58px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent;
+  border-top: 9px solid #1E2A24; }
+.av-g-segs { display: flex; gap: 3px; margin-top: 6px; }
+.av-g-seg { border-top: 4px solid var(--c); opacity: .55; padding-top: 3px; font-size: .74rem; color: #3D4A43; line-height: 1.2; min-width: 0; }
+.av-g-seg span { display: block; font-weight: 700; overflow-wrap: anywhere; }
+.av-g-seg em { font-style: normal; color: #6B7A71; }
+.av-g-seg.av-g-on { opacity: 1; } .av-g-seg.av-g-on span { color: var(--c); }
+.av-ck { list-style: none; margin: 0; padding: 0; }
+.av-ck li { display: flex; gap: 10px; align-items: flex-start; background: #FFFFFF; border: 1px solid #D9DFD3; border-radius: 10px;
+  padding: 8px 12px; margin-bottom: 6px; }
+.av-ck li.av-ck-alerta { border-color: #E9B3AC; background: #FDF4F2; }
+.av-ck li.av-ck-pendente { border-color: #9ED8E5; background: #F0FBFD; }
+.av-ck-ic { flex: none; width: 24px; height: 24px; border-radius: 50%; color: #FFF; font-weight: 800; display: grid; place-items: center;
+  font-size: .85rem; margin-top: 1px; }
+.av-ck b { display: block; color: #1E2A24; font-size: .93rem; } .av-ck small { color: #4B5A52; font-size: .83rem; line-height: 1.4; }
+.av-alerta-inep { background: #FDF4F2; border: 1px solid #E9B3AC; border-left: 5px solid #C0392B; border-radius: 8px; padding: 8px 12px;
+  color: #7A231A; font-size: .9rem; margin: 4px 0 8px; }
+.av-vt { list-style: none; margin: 0; padding: 0 0 0 4px; border-left: 2px solid #D9DFD3; }
+.av-vt li { display: grid; grid-template-columns: 26px minmax(150px, 1.3fr) 1fr 70px; align-items: center; gap: 8px;
+  padding: 3px 0 3px 0; margin-left: -14px; font-size: .86rem; }
+.av-vt li.av-vt-sub { padding-left: 22px; grid-template-columns: 26px minmax(128px, 1.3fr) 1fr 70px; }
+.av-vt-ic { width: 22px; height: 22px; border-radius: 50%; color: #FFF; font-size: .75rem; font-weight: 800; display: grid; place-items: center;
+  box-shadow: 0 0 0 3px #FCFBF6; }
+.av-vt-nome { border-left: 4px solid; padding-left: 7px; font-weight: 600; color: #1E2A24; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.av-vt li.av-vt-sub .av-vt-nome { font-weight: 500; color: #3D4A43; }
+.av-vt-barra { height: 8px; background: #EEF2EA; border-radius: 4px; overflow: hidden; } .av-vt-barra i { display: block; height: 100%; opacity: .8; }
+.av-vt li.av-vt-sep { grid-template-columns: 26px 1fr; color: #0E6F86; font-size: .8rem; font-style: italic; }
+.av-vt-ms { text-align: right; font-variant-numeric: tabular-nums; color: #3D4A43; font-size: .8rem; }
 .av-seta { color: #8A5A35; font-weight: 800; }
 .av-pulso { width: 10px; height: 10px; border-radius: 50%; background: #F2B632; animation: av-p 1s infinite alternate; }
 @keyframes av-p { from { opacity: .3 } to { opacity: 1 } }
@@ -226,6 +299,8 @@ div[class*="st-key-ex-"] { background: #FFFFFF; border-radius: 12px; box-shadow:
 .av-dua { background: #FFF6DD; border-left: 4px solid #F2B632; border-radius: 8px; padding: 8px 12px; }
 .av-dua p { font-size: 1.05rem; line-height: 1.7; margin: 4px 0; } .av-dua small { color: #55645B; }
 .av-hitl { background: #FFF6DD; border: 1px solid #F2B632; border-radius: 10px; padding: 12px 16px; margin: 8px 0; }
+@media (max-width: 760px) { .av-vt li { grid-template-columns: 26px 1fr 60px; } .av-vt-barra { display: none; }
+  .av-g-seg em { display: none; } }
 @media (max-width: 760px) { .av-notas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .av-quadro h1 { font-size: 2.6rem; } }
 </style>
 """, unsafe_allow_html=True)
@@ -259,13 +334,90 @@ st.write("")
 
 
 # ------------------------------------------------------------------ componentes reutilizados
-def mostrar_notas(notas: dict, total: int, titulo: str) -> None:
-    cards = "".join(f'<div class="av-nota"><b>{c}</b><div class="v">{n}</div>'
-                    f'<div class="av-barra"><i style="width:{n / 2:.0f}%"></i></div></div>'
-                    for c, n in sorted(notas.items()))
-    st.markdown(f'<div style="display:flex;align-items:baseline;gap:14px"><span class="av-total">{total}</span>'
-                f'<span>/1000 · {html.escape(titulo)}</span></div><div class="av-notas">{cards}</div>',
-                unsafe_allow_html=True)
+def nota_sig(txt: str) -> None:
+    """Nota curta 'o que significa' sob cada figura (preferência do Efrain: toda figura explica a leitura)."""
+    st.markdown(f'<div class="av-nota-sig"><b>O que significa:</b> {txt}</div>', unsafe_allow_html=True)
+
+
+def registrar_hitl(aba: str, dec: dict, valor: dict) -> None:
+    total = valor.get("total_proposto")
+    st.session_state.hitl_log.append({
+        "Quando": dec.get("quando", ""), "Aba": aba, "Quem": dec.get("professor") or dec.get("coordenador") or "—",
+        "Decisão": {"aprovar": "aprovou", "rejeitar": "rejeitou", "editar": "editou"}.get(dec.get("acao"), dec.get("acao")),
+        "Proposta": f"{total}/1000" if total is not None else ", ".join(f"{i['loja']} ({i['total']})" for i in valor.get("itens", [])),
+        "Alterações": ", ".join(f"{c}→{n}" for c, n in (dec.get("notas") or {}).items()) or "—"})
+
+
+def painel_notas(linhas: list[dict], total: int, titulo: str) -> None:
+    """(a) A × B × consenso por competência  +  (b) total /1000 com faixa."""
+    st.markdown(vis.html_gauge(total, titulo), unsafe_allow_html=True)
+    nota_sig("a barra vai de 0 a 1000 e a cor mostra a faixa da nota (Excelente a partir de 900). "
+             "É a nota que o(a) estudante recebe se for publicada.")
+    if not linhas:
+        return
+    div = vis.resumo_divergencia(linhas)
+    if div["discrepante"]:
+        motivos = []
+        if div["comps_discrepantes"]:
+            motivos.append(f"|A−B| > {vis.LIMITE_COMP} em {', '.join(div['comps_discrepantes'])}")
+        if div["total_discrepante"]:
+            motivos.append(f"diferença no total {div['dif_total']} > {vis.LIMITE_TOTAL}")
+        st.markdown(f'<div class="av-alerta-inep"><b>Discrepância INEP:</b> {html.escape("; ".join(motivos))}. '
+                    "Como no ENEM, a nota vai para um terceiro avaliador: aqui, o(a) professor(a).</div>",
+                    unsafe_allow_html=True)
+    cor_dif = vis.COR["alerta"] if div["total_discrepante"] else "#55645B"
+    st.markdown(f"**Duas leituras independentes por competência** · total A = {div['total_a']}, B = {div['total_b']} "
+                f"<span style='color:{cor_dif};font-weight:700'>(diferença {div['dif_total']}"
+                f"{' > ' + str(vis.LIMITE_TOTAL) if div['total_discrepante'] else ''})</span>", unsafe_allow_html=True)
+    st.altair_chart(vis.grafico_competencias(linhas), width="stretch")
+    deb = ", ".join(div["debates"]) or "nenhuma"
+    nota_sig(f"cada competência foi lida por dois avaliadores (A analítico, B holístico). O número em cima é a "
+             f"diferença entre eles: cinza = concordam, âmbar = diferença > {vis.LIMITE_DEBATE} e o consenso ponderado "
+             f"abriu uma rodada de ajuste (aqui: {deb}), vermelho = diferença > {vis.LIMITE_COMP}, a regra do INEP que "
+             "manda a redação para revisão humana. A barra verde-escura é a nota de consenso.")
+
+
+def painel_auditor(itens: list[dict]) -> None:
+    st.markdown("**Parecer do auditor**")
+    st.markdown(vis.html_checklist(itens), unsafe_allow_html=True)
+    nota_sig("o auditor confere a saída contra a grade oficial do INEP antes de publicar: ✓ ok, ! precisa de "
+             "atenção, … aguardando alguém.")
+
+
+def painel_devolutiva(texto: str, notas: dict, justificativas: dict) -> None:
+    st.markdown("**Devolutiva ao estudante** (revisada por Reflexion)")
+    abertura, partes, fecho = vis.dividir_devolutiva(texto)
+    if abertura:
+        st.markdown(abertura.replace("\n", "  \n"))
+    if not partes:
+        return
+    pior = min(notas, key=lambda c: (notas[c], c)) if notas else None
+    empate = bool(pior) and notas[pior] == max(notas.values())   # todas iguais: nenhuma se destaca
+    abrir = (partes and next(iter(vis.COMPETENCIAS))) if empate else pior
+    if empate:
+        pior = None
+    for c in vis.COMPETENCIAS:
+        if c not in partes and c not in justificativas:
+            continue
+        n = notas.get(c)
+        with st.expander(f"{c} · {vis.COMP_NOMES[c]} — {n}/200" + ("  · ponto a melhorar" if c == pior else ""),
+                         expanded=(c == abrir), icon=":material/edit_note:"):
+            st.markdown(partes.get(c, "—"))
+            if justificativas.get(c) and justificativas[c][:60] not in partes.get(c, ""):
+                st.caption("Justificativa do avaliador A: " + justificativas[c][:400])
+    if fecho:
+        st.markdown(fecho.replace("\n", "  \n"))
+    nota_sig("uma caixa por competência; a de menor nota abre sozinha porque é por onde o(a) estudante deve "
+             "começar a reescrever (se todas empatam, abre a C1).")
+
+
+def log_hitl() -> None:
+    if not st.session_state.hitl_log:
+        return
+    with st.expander(f"Registro de decisões humanas ({len(st.session_state.hitl_log)})", icon=":material/history:"):
+        st.dataframe(st.session_state.hitl_log[::-1], hide_index=True, width="stretch")
+        nota_sig("cada aprovação, edição ou rejeição fica registrada com quem decidiu e quando, a trilha de "
+                 "auditoria do HITL.")
 
 
 def mostrar_compra(c: dict) -> None:
@@ -283,19 +435,33 @@ def mostrar_compra(c: dict) -> None:
     m3.metric("Coordenação", situacao)
     if orc and c.get("total_centavos"):
         st.progress(min(1.0, c["total_centavos"] / orc), text="Uso do orçamento")
-    for it in c.get("itens", []):
+    itens = c.get("itens", [])
+    for it in itens:
         v = it.get("vencedora")
         st.markdown(f"**{it['quantidade']} × {it['nome']}**")
         if v:
             st.success(f"Escolhida: {v['loja']} — {v['total_brl']} em {v['prazo_dias']} dias ({v['oferta_id']})",
                        icon=":material/check_circle:")
-        linhas = [{"Loja": a["loja"], "Total": a["total_brl"], "Atende": "sim" if a["atende"] else "não",
-                   "Motivo do descarte": ", ".join(MOTIVOS.get(m, m) for m in a["motivos"]) or "—"} for a in it.get("alternativas", [])]
+        dl = vis.dados_lojas(it)
+        if dl:
+            # a linha de orçamento só é comparável loja a loja quando o pedido tem um único item
+            st.altair_chart(vis.grafico_lojas(dl, orc if len(itens) == 1 else None), width="stretch")
+            nota_sig("cada barra é quanto a escola pagaria em cada loja (preço × quantidade + frete). Verde-escuro = "
+                     "oferta escolhida; verde-claro = também atende; cinza = descartada (motivo na tabela)."
+                     + (" A linha vermelha tracejada é o orçamento: tudo à direita dela estoura." if orc and len(itens) == 1 else ""))
+        linhas = [{"Loja": d["loja"], "Preço unit.": vis.brl(d["preco_unit"]) if d["preco_unit"] is not None else "—",
+                   "Frete": vis.brl(d["frete"]) if d["frete"] is not None else "—", "Total": d["total_brl"],
+                   "Prazo": f"{d['prazo']} dias" if d["prazo"] is not None else "—", "Situação": d["estado"],
+                   "Motivo do descarte": ", ".join(MOTIVOS.get(m, m) for m in d["motivos"]) or "—"} for d in dl]
         st.dataframe(linhas, hide_index=True, width="stretch")
     if c.get("explicacao"):
         st.caption(c["explicacao"])
     if c.get("politicas"):
         st.caption("Políticas consultadas: " + ", ".join(p["fonte_id"] for p in c["politicas"]))
+
+
+def agora() -> str:
+    return time.strftime("%d/%m %H:%M:%S")
 
 
 def controles_hitl(chave: str, v: dict) -> dict | None:
@@ -307,25 +473,23 @@ def controles_hitl(chave: str, v: dict) -> dict | None:
             st.write(f"- {it['quantidade']} × {it['item']} → {it['loja']} ({it['total']})")
         a, r, _ = st.columns([1, 1, 3])
         if a.button("Aprovar compra", key=f"{chave}-aprovar", type="primary", icon=":material/thumb_up:"):
-            return {"acao": "aprovar", "coordenador": "coordenação (UI)"}
+            return {"acao": "aprovar", "coordenador": "coordenação (UI)", "quando": agora()}
         if r.button("Rejeitar", key=f"{chave}-rejeitar", icon=":material/thumb_down:"):
-            return {"acao": "rejeitar", "coordenador": "coordenação (UI)"}
+            return {"acao": "rejeitar", "coordenador": "coordenação (UI)", "quando": agora()}
         return None
     notas = v.get("notas_propostas", {})
-    for achado in v.get("achados_auditor", []):
-        st.caption(f"Auditor: {achado}")
-    a, r, _ = st.columns([1, 1, 3])
+    a, r = st.columns(2)
     if a.button("Aprovar notas", key=f"{chave}-aprovar", type="primary", icon=":material/thumb_up:"):
-        return {"acao": "aprovar", "professor": "professor(a) (UI)"}
+        return {"acao": "aprovar", "professor": "professor(a) (UI)", "quando": agora()}
     if r.button("Rejeitar", key=f"{chave}-rejeitar", icon=":material/thumb_down:"):
-        return {"acao": "rejeitar", "professor": "professor(a) (UI)"}
+        return {"acao": "rejeitar", "professor": "professor(a) (UI)", "quando": agora()}
     with st.expander("Editar notas antes de aprovar"):
-        cols = st.columns(5)
-        novas = {c: cols[i].number_input(c, 0, 200, int(n), step=40, key=f"{chave}-ed-{c}")
+        cols = st.columns(3, gap="small")
+        novas = {c: cols[i % 3].number_input(c, 0, 200, int(n), step=40, key=f"{chave}-ed-{c}")
                  for i, (c, n) in enumerate(sorted(notas.items()))}
         if st.button("Salvar edição e retomar", key=f"{chave}-editar", icon=":material/edit:"):
             return {"acao": "editar", "notas": {c: n for c, n in novas.items() if n != notas.get(c)},
-                    "professor": "professor(a) (UI)"}
+                    "professor": "professor(a) (UI)", "quando": agora()}
     return None
 
 
@@ -336,6 +500,7 @@ def ciclo_hitl(chave: str, apos) -> None:
         return
     dec = controles_hitl(chave, pend["valor"])
     if dec:
+        registrar_hitl({"corr": "Corretor", "pedro": "Pedro Escolar"}.get(chave, "Assistente"), dec, pend["valor"])
         valores, intr, _ = executar(Command(resume=dec), pend["thread"], "Retomando com sua decisão…")
         st.session_state.pend[chave] = {"thread": pend["thread"], "valor": intr} if intr else None
         apos(valores)
@@ -361,6 +526,7 @@ def guardar_chat(valores: dict) -> None:
 
 with aba_chat:
     st.caption("Escreva o pedido como falaria com a coordenação. O roteador decide qual agente atende.")
+    st.markdown(vis.html_legenda_camadas(), unsafe_allow_html=True)
     cols = st.columns(len(SUGESTOES))
     sugerida = None
     for col, (rot, texto) in zip(cols, SUGESTOES.items()):
@@ -389,6 +555,8 @@ with aba_chat:
 
 # ------------------------------------------------------------------ 2. corretor ENEM
 AMOSTRAS = {f"{r['id']} · {temas()[r['tema']][:58]}": r for r in redacoes()}
+# R08 é a amostra padrão: nas rodadas com Gemini os dois avaliadores divergem em C2/C3 (R01 sai 1000 sem divergência).
+AMOSTRA_PADRAO = next((i for i, k in enumerate(AMOSTRAS) if k.startswith(os.getenv("AULA_VIVA_AMOSTRA", "R08"))), 0)
 
 
 def guardar_corr(valores: dict) -> None:
@@ -400,7 +568,7 @@ with aba_corr:
     with esq:
         origem = st.radio("Redação", ["Amostra sintética", "Colar texto"], horizontal=True, key="corr-origem")
         if origem == "Amostra sintética":
-            escolha = st.selectbox("Amostra", list(AMOSTRAS), key="corr-amostra")
+            escolha = st.selectbox("Amostra", list(AMOSTRAS), index=AMOSTRA_PADRAO, key="corr-amostra")
             r = AMOSTRAS[escolha]
             texto_red, tema_red = r["texto"], temas()[r["tema"]]
             with st.expander("Ler a redação"):
@@ -416,6 +584,7 @@ with aba_corr:
             valores, intr, _ = executar(entrada("Corrija esta redação", texto_red, tema_red, exigir_revisao=revisar),
                                         th, "10 avaliadores corrigindo em paralelo…")
             st.session_state.pend["corr"] = {"thread": th, "valor": intr} if intr else None
+            st.session_state.corr_extra = st.session_state.ultima.get("extras") or {}
             guardar_corr(valores)
             st.rerun()
     with dir_:
@@ -426,21 +595,37 @@ with aba_corr:
     pend = st.session_state.pend.get("corr")
     corr = st.session_state.corr.get("correcao") or {}
     if pend:
-        mostrar_notas(pend["valor"]["notas_propostas"], pend["valor"]["total_proposto"], "proposta do consenso")
-        ciclo_hitl("corr", guardar_corr)
+        v = pend["valor"]
+        ex = st.session_state.corr_extra
+        linhas = vis.dados_competencias(ex.get("rodadas") or [])
+        st.divider()
+        g, h = st.columns([3, 2], gap="large")
+        with g:
+            painel_notas(linhas, v["total_proposto"], "proposta do consenso")
+        with h:
+            ciclo_hitl("corr", guardar_corr)
+            painel_auditor(vis.checklist_auditor(
+                notas=v["notas_propostas"], total=v["total_proposto"], achados=v.get("achados_auditor", []),
+                linhas=linhas, devolutiva=None, decisao=None, pendente=True))
+        log_hitl()
     elif corr:
-        mostrar_notas(corr["notas"], corr["total"],
-                      "aprovada pelo(a) professor(a)" if corr.get("revisado_por_professor") else "nota do consenso")
-        a, b = st.columns(2, gap="large")
-        with a:
-            st.markdown("**Parecer do auditor**")
-            for x in corr.get("auditoria") or ["Sem achados: as notas são coerentes com a grade."]:
-                st.write(f"- {x}")
-            if corr.get("degradado"):
-                st.warning("Avaliadas por fallback (watchdog): " + ", ".join(corr["degradado"]))
-        with b:
-            st.markdown("**Devolutiva ao estudante** (revisada por Reflexion)")
-            st.markdown(f'<div class="av-folha">{html.escape(corr.get("devolutiva", ""))}</div>', unsafe_allow_html=True)
+        linhas = vis.dados_competencias(corr.get("consenso_rodadas") or [])
+        st.divider()
+        g, h = st.columns([3, 2], gap="large")
+        with g:
+            painel_notas(linhas, corr["total"],
+                         "aprovada pelo(a) professor(a)" if corr.get("revisado_por_professor") else "nota do consenso")
+        with h:
+            painel_auditor(vis.checklist_auditor(
+                notas=corr["notas"], total=corr["total"], achados=corr.get("auditoria") or [], linhas=linhas,
+                devolutiva=corr.get("devolutiva", ""), decisao=corr.get("decisao_professor"), pendente=False,
+                degradado=corr.get("degradado")))
+            if corr.get("auditoria"):
+                with st.expander("Achados do auditor (texto original)"):
+                    for x in corr["auditoria"]:
+                        st.write(f"- {x}")
+        painel_devolutiva(corr.get("devolutiva", ""), corr["notas"], corr.get("justificativas") or {})
+        log_hitl()
 
 # ------------------------------------------------------------------ 3. copiloto
 COR_NIVEL = {"fácil": "#2F6B4F", "médio": "#C98A12", "desafio": "#B8453A"}
@@ -567,28 +752,54 @@ with aba_pedro:
     mostrar_compra(st.session_state.compra)
 
 # ------------------------------------------------------------------ 5. bastidores
+DIAGRAMAS = {
+    "Nível 1 · visão geral": ("nivel1_visao_geral_branco.png",
+                              "o pedido passa pelos guardrails (vermelho), o roteador (âmbar) escolhe um agente (violeta), "
+                              "que usa ferramentas (verde) e, quando a regra exige, para para um humano (ciano)."),
+    "Nível 2 · por dentro dos subgrafos": ("nivel2_subgrafos_branco.png",
+                                           "cada agente é um subgrafo com memória privada; só o resultado volta para a "
+                                           "memória compartilhada do grafo pai."),
+    "Nível 3 · fluxo de uma requisição": ("nivel3_fluxo_requisicao_branco.png",
+                                          "o caminho passo a passo de uma correção, do texto colado até a devolutiva."),
+}
+
 with aba_bast:
-    a, b = st.columns([1, 1], gap="large")
-    with a:
-        st.markdown("**Arquitetura do grafo**")
-        if (DOCS / "arquitetura.png").exists():
-            st.image(str(DOCS / "arquitetura.png"), width=520)
-    with b:
-        st.markdown("**Última execução**")
-        ult = st.session_state.ultima
-        if ult.get("passos"):
-            st.caption(f"Thread `{ult['thread']}`")
-            st.markdown(html_timeline(ult["passos"]), unsafe_allow_html=True)
-            st.caption("Trajetória registrada no estado: " + " → ".join(ult.get("trajetoria", [])))
-        else:
-            st.caption("Rode um pedido em qualquer aba para ver a trajetória aqui.")
-        st.markdown("**Observabilidade**")
-        if LANGSMITH_ON:
-            host = "aws.smith.langchain.com" if "aws" in os.getenv("LANGSMITH_ENDPOINT", "") else "smith.langchain.com"
-            st.link_button("Abrir o projeto no LangSmith", f"https://{host}/", icon=":material/monitoring:")
-            st.caption(f"Projeto `{os.getenv('LANGSMITH_PROJECT', 'aula-viva')}` · runs com nome `aula-viva-ui`.")
-        else:
-            st.caption("LangSmith desligado (sem chave). Os scripts gravam o trace local em `traces/*.jsonl`.")
+    st.markdown("**Arquitetura do grafo**")
+    nivel = st.selectbox("Diagrama", list(DIAGRAMAS), key="bast-nivel", label_visibility="collapsed")
+    arq, sig = DIAGRAMAS[nivel]
+    if (DOCS / "diagramas" / arq).exists():
+        st.image(str(DOCS / "diagramas" / arq), width="stretch")
+    nota_sig(sig + " Do macro (nível 1) ao micro (nível 3).")
+    st.divider()
+    st.markdown("**Última execução**")
+    ult = st.session_state.ultima
+    if ult.get("nos") or ult.get("passos"):
+        nos = ult.get("nos", [])
+        m = st.columns(5)
+        m[0].metric("Nós executados", len(nos), border=True)
+        m[1].metric("Tempo total", f"{ult.get('total_ms', 0) / 1000:.1f} s".replace(".", ","), border=True)
+        m[2].metric("Chamadas LLM", ult.get("llm", 0), border=True,
+                    help="0 no modo local: as respostas vêm das regras determinísticas.")
+        m[3].metric("Retries do watchdog", ult.get("retries", 0), border=True)
+        m[4].metric("Revisão humana", "sim" if ult.get("hitl") else "não", border=True)
+        st.caption(f"Thread `{ult['thread']}` · {ult.get('quando', '')}")
+        st.markdown(vis.html_legenda_camadas(), unsafe_allow_html=True)
+        st.markdown(vis.html_timeline_vertical(nos, rotulo), unsafe_allow_html=True)
+        nota_sig("cada linha é um nó do grafo na ordem em que rodou; recuadas = nós dentro de um subgrafo. A barra "
+                 "compara a duração dos nós (a mais longa enche a linha); ×10 = executados em paralelo. "
+                 "✓ concluído, ⏸ pausado esperando um humano.")
+        with st.expander("Trajetória registrada no estado"):
+            st.caption(" → ".join(ult.get("trajetoria", [])))
+    else:
+        st.caption("Rode um pedido em qualquer aba para ver a trajetória aqui.")
+    st.markdown("**Observabilidade**")
+    if LANGSMITH_ON:
+        host = "aws.smith.langchain.com" if "aws" in os.getenv("LANGSMITH_ENDPOINT", "") else "smith.langchain.com"
+        st.link_button("Abrir o projeto no LangSmith", f"https://{host}/", icon=":material/monitoring:")
+        st.caption(f"Projeto `{os.getenv('LANGSMITH_PROJECT', 'aula-viva')}` · runs com nome `aula-viva-ui`.")
+    else:
+        st.caption("LangSmith desligado (sem chave). Os scripts gravam o trace local em `traces/*.jsonl`.")
     if (DOCS / "kanban_rubrica.png").exists():
-        with st.expander("Kanban da rubrica (R1–R29)"):
+        with st.expander("Kanban da rubrica (R1–R29)", icon=":material/view_kanban:"):
             st.image(str(DOCS / "kanban_rubrica.png"), width="stretch")
+            nota_sig("uma coluna por etapa do enunciado; cada cartão diz como o requisito foi implementado e onde está a evidência.")
