@@ -32,10 +32,13 @@ def main():
     ap.add_argument("--local", action="store_true", help="força o modo local (sem chave) na barra lateral")
     ap.add_argument("--gemini", action="store_true", help="força o modo Gemini (real) na barra lateral")
     ap.add_argument("--amostra", default="", help="id da redação do Corretor (ex.: R08); padrão = o da interface")
+    ap.add_argument("--largura", type=int, default=1440, help="largura da janela (ex.: 1920)")
+    ap.add_argument("--etapas", default="corretor,copiloto,pedro",
+                    help="--so chat: sugestões do Assistente a rodar, na ordem (corretor,copiloto,pedro)")
     a = ap.parse_args()
     with sync_playwright() as p:
         b = p.chromium.launch()
-        page = b.new_page(viewport={"width": 1440, "height": 1500})
+        page = b.new_page(viewport={"width": a.largura, "height": 1500})
         page.goto(URL)
         page.wait_for_selector("text=Aula Viva", timeout=60_000)
         esperar(page)
@@ -52,10 +55,10 @@ def main():
             alt = page.evaluate("() => { const m = document.querySelector('[data-testid=\"stMain\"]');"
                                 " const b = m && m.querySelector('[data-testid=\"stMainBlockContainer\"]');"
                                 " return b ? b.scrollHeight + 40 : 1500; }")
-            page.set_viewport_size({"width": 1440, "height": max(1100, min(int(alt), 5200))})
+            page.set_viewport_size({"width": a.largura, "height": max(1100, min(int(alt), 5200))})
             page.wait_for_timeout(900)
             page.screenshot(path=str(OUT / f"ui_{nome}{a.sufixo}.png"), full_page=True)
-            page.set_viewport_size({"width": 1440, "height": 1500})
+            page.set_viewport_size({"width": a.largura, "height": 1500})
             print("ok", nome, alt)
 
         if a.so in ("", "assistente"):
@@ -63,6 +66,25 @@ def main():
             esperar(page, 300_000)
             page.wait_for_function("() => !document.body.innerText.includes('Roteando o pedido')", timeout=300_000)
             esperar(page)
+            foto("assistente")
+        if a.so == "chat":  # respostas do Assistente com componentes (uma foto por agente + a conversa inteira)
+            botoes = {"corretor": "Corrigir redação", "copiloto": "Plano de aula BNCC", "pedro": "Cotar kit de robótica"}
+            for etapa in [e for e in a.etapas.split(",") if e]:
+                n_antes = page.locator('[data-testid="stChatMessage"]').count()
+                page.get_by_role("button", name=botoes[etapa], exact=True).click()
+                if etapa == "pedro":
+                    page.get_by_role("button", name="Aprovar compra").wait_for(timeout=300_000)
+                    esperar(page, 300_000)
+                    page.get_by_role("button", name="Aprovar compra").click()
+                page.wait_for_function(f"() => document.querySelectorAll('[data-testid=\"stChatMessage\"]').length >= {n_antes + 2}"
+                                       " && !document.body.innerText.includes('Roteando o pedido')"
+                                       " && !document.body.innerText.includes('Retomando com sua decisão')", timeout=400_000)
+                esperar(page, 300_000)
+                ultima = page.locator('[data-testid="stChatMessage"]').last
+                ultima.scroll_into_view_if_needed()
+                page.wait_for_timeout(600)
+                ultima.screenshot(path=str(OUT / f"ui_assistente{a.sufixo}_{etapa}.png"))
+                print("ok msg", etapa)
             foto("assistente")
         if a.so in ("", "corretor"):
             aba(page, "📝 Corretor ENEM")

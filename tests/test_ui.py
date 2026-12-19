@@ -25,14 +25,52 @@ def test_app_carrega_com_abas_e_status():
     assert any("Modo local" in m.value for m in at.sidebar.markdown)
 
 
+def html_msg(msg) -> str:
+    return " ".join(m.value for m in msg.markdown)
+
+
 def test_chat_roteia_para_copiloto():
     at = abrir()
     at.chat_input(key="pedido").set_value(
         "Crie um plano de aula de matemática para o 6º ano sobre frações equivalentes").run()
     assert not at.exception, at.exception
     resp = [m for m in at.chat_message if m.name == "assistant"]
-    assert resp and "EF06MA" in resp[-1].markdown[-1].value
-    assert "Copiloto" in str(resp[-1].markdown[0].value)
+    assert resp and "Copiloto" in str(resp[-1].markdown[0].value)
+    h = html_msg(resp[-1])
+    assert "av-plano-chat" in h and "EF06MA" in h and "av-exs" in h     # cabeçalho + resumo dos exercícios
+    assert "Habilidades BNCC:" not in h                                 # não é mais o texto corrido
+    abrir_btn = at.button(key="chat-abrir-1")
+    abrir_btn.click().run()
+    assert not at.exception, at.exception
+    assert at.session_state.abas == "📚 Copiloto do professor"
+    assert at.session_state.plano["plano"]["titulo"]                   # plano levado para a aba Copiloto
+
+
+def test_chat_corretor_componentes_e_nao_texto():
+    at = abrir()
+    at.button(key="sug-Corrigir redação").click().run()
+    assert not at.exception, at.exception
+    m = at.session_state.chat[-1]
+    assert m["estruturado"]["agente"] == "corretor" and m["estruturado"]["correcao"]["notas"]
+    resp = [c for c in at.chat_message if c.name == "assistant"][-1]
+    h = html_msg(resp)
+    assert "av-gauge" in h and "av-notas" in h and "av-ck" in h          # total /1000, chips C1–C5, checklist
+    assert "Nota proposta:" not in h and "Auditoria:" not in h          # o texto cru não aparece
+    assert "Sem revisão do(a) professor(a)" in h or "Revisado por professor(a)" in h
+    rot = [e.label for e in resp.expander]
+    assert sum(r.startswith(("C1 ·", "C2 ·", "C3 ·", "C4 ·", "C5 ·")) for r in rot) == 5
+    assert any("apoio de IA" in c.value for c in resp.caption)          # aviso como legenda com ícone
+
+
+def test_chat_pedro_oferta_e_aprovacao():
+    at = abrir()
+    at.button(key="sug-Cotar kit de robótica").click().run()
+    assert not at.exception, at.exception
+    at.button(key="chat-aprovar").click().run()                         # > R$ 2.000: coordenação aprova no chat
+    assert not at.exception, at.exception
+    assert at.session_state.chat[-1]["estruturado"]["agente"] == "pedro_escolar"
+    h = html_msg([c for c in at.chat_message if c.name == "assistant"][-1])
+    assert "av-oferta" in h and "Aprovada pela coordenação" in h
 
 
 def graficos(at):

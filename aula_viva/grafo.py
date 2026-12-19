@@ -30,7 +30,7 @@ from langgraph.graph import END, START, StateGraph
 from .copiloto import construir_copiloto
 from .corretor import construir_corretor
 from .estado import AulaVivaState
-from .guardrails import AVISO_COMPRA, guardrail_entrada, guardrail_saida
+from .guardrails import AVISO_COMPRA, AVISO_IA, guardrail_entrada, guardrail_saida
 from .pedro_escolar import construir_pedro_escolar, materiais_para_plano, renderizar_compra
 from .router import extrair_intencao, rotear_v2
 
@@ -123,6 +123,26 @@ def responder(state: AulaVivaState) -> dict:
     return {"resposta": texto, "messages": [AIMessage(content=texto)], "trajetoria": ["responder"]}
 
 
+def resultado_estruturado(valores: dict) -> dict:
+    """Saída do turno para interfaces: o agente que atendeu (`destino`) + o resultado ESTRUTURADO que o subgrafo
+    devolveu à memória compartilhada (`correcao` / `plano` / `compra`) + o aviso do guardrail de saída.
+    `resposta` (texto) continua sendo a versão para canais só-texto (CLI, A2A, LangGraph dev).
+    `entrada()` zera essas chaves a cada turno, então nada de um turno anterior vaza para o atual."""
+    destino = valores.get("destino") or ""
+    r: dict = {"agente": destino, "resposta": valores.get("resposta", "")}
+    if destino == "corretor" and valores.get("correcao"):
+        r |= {"correcao": valores["correcao"], "aviso": AVISO_IA}
+    elif destino == "copiloto" and valores.get("plano"):
+        r |= {"plano": valores["plano"], "aviso": AVISO_IA}
+        if valores.get("compra"):
+            r |= {"compra": valores["compra"], "aviso_compra": AVISO_COMPRA}
+    elif destino == "pedro_escolar" and valores.get("compra"):
+        r |= {"compra": valores["compra"], "aviso": AVISO_COMPRA}
+    else:
+        r["agente"] = "bloqueado" if destino == "bloqueado" else "outro"   # a interface cai no texto (markdown)
+    return r
+
+
 def construir_grafo(checkpointer=None):
     g = StateGraph(AulaVivaState)
     g.add_node("higienizar", higienizar)
@@ -168,4 +188,4 @@ def pausar_thread(grafo, config, pausado: bool = True):
     grafo.update_state(config, {"pausado": pausado})
 
 
-__all__ = ["construir_grafo", "checkpointer_sqlite", "entrada", "pausar_thread", "MemorySaver", "json"]
+__all__ = ["construir_grafo", "checkpointer_sqlite", "entrada", "pausar_thread", "resultado_estruturado", "MemorySaver", "json"]

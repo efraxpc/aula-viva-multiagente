@@ -52,3 +52,25 @@ def test_lojas_ordenadas_e_escolhida():
     d = vis.dados_lojas(item)
     assert [x["loja"] for x in d] == ["L2", "L1"] and d[0]["estado"] == "Escolhida" and d[1]["total"] == 2792.0
     assert vis.grafico_lojas(d, 300000).to_dict()["layer"][2]["mark"]["type"] == "rule"      # linha do orçamento
+
+
+def test_cartoes_do_chat():
+    h = vis.html_notas_chips({"C1": 200, "C2": 120, "C3": 80, "C4": 160, "C5": 40})
+    assert h.count('class="av-nota"') == 5 and "#C0392B" in h and "width:100%" in h
+    item = {"quantidade": 8, "nome": "Kit robótica", "vencedora": {"loja": "Loja A", "total_brl": "R$ 2.400,00",
+                                                                   "prazo_dias": 7, "oferta_id": "o1"},
+            "alternativas": [{"oferta_id": "o1", "loja": "Loja A", "total_centavos": 240000, "atende": True},
+                             {"oferta_id": "o2", "loja": "Loja B", "total_centavos": 260000, "atende": True},
+                             {"oferta_id": "o3", "loja": "Loja C", "total_centavos": 200000, "atende": False}]}
+    o = vis.html_oferta(item)
+    assert "Loja A" in o and "R$ 200,00 a menos que Loja B" in o and "1 descartada" in o
+    ex = vis.html_resumo_exercicios([{"numero": 1, "habilidade": "EF06MA07", "nivel": "fácil", "enunciado": "x " * 200}])
+    assert "EF06MA07" in ex and "…" in ex
+
+
+def test_resultado_estruturado_por_rota():
+    from aula_viva.grafo import resultado_estruturado
+    r = resultado_estruturado({"destino": "corretor", "correcao": {"notas": {"C1": 200}, "total": 200}, "resposta": "t"})
+    assert r["agente"] == "corretor" and r["correcao"]["total"] == 200 and "IA" in r["aviso"]
+    assert resultado_estruturado({"destino": "bloqueado", "resposta": "não"})["agente"] == "bloqueado"
+    assert resultado_estruturado({"destino": "corretor", "correcao": {}, "resposta": "t"})["agente"] == "outro"

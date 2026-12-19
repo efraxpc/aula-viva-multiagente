@@ -161,8 +161,8 @@ def html_gauge(total: int, titulo: str) -> str:
     return (f'<div class="av-gauge"><div class="av-g-top"><span class="av-total">{total}</span>'
             f'<span class="av-g-de">/1000</span><span class="av-g-faixa" style="background:{cor}">{_esc(nome)}</span>'
             f'<span class="av-g-tit">{_esc(titulo)}</span></div>'
-            f'<div class="av-g-trilho"><i style="width:{pos:.1f}%;background:{cor}"></i></div>'
-            f'<div class="av-g-marca" style="left:calc({pos:.1f}% - 7px)"></div>'
+            f'<div class="av-g-pista"><div class="av-g-trilho"><i style="width:{pos:.1f}%;background:{cor}"></i></div>'
+            f'<div class="av-g-marca" style="left:calc({pos:.1f}% - 7px)"></div></div>'
             f'<div class="av-g-segs">{"".join(segs)}</div></div>')
 
 
@@ -270,13 +270,13 @@ def dados_lojas(item: dict) -> list[dict]:
     return sorted(linhas, key=lambda l: l["total"])
 
 
-def grafico_lojas(linhas: list[dict], orcamento_centavos: int | None) -> alt.LayerChart:
+def grafico_lojas(linhas: list[dict], orcamento_centavos: int | None, compacto: bool = False) -> alt.LayerChart:
     dom = ["Escolhida", "Atende", "Descartada"]
     base = alt.Chart(alt.Data(values=linhas))
     y = alt.Y("loja:N", sort=[l["loja"] for l in linhas], title=None, axis=alt.Axis(labelLimit=260))
     maximo = max([l["total"] for l in linhas] + [(orcamento_centavos or 0) / 100]) * 1.18
-    barras = base.mark_bar(cornerRadiusTopRight=4, cornerRadiusBottomRight=4, height=22).encode(
-        x=alt.X("total:Q", title="total da loja (preço × quantidade + frete), R$",
+    barras = base.mark_bar(cornerRadiusTopRight=4, cornerRadiusBottomRight=4, height=18 if compacto else 22).encode(
+        x=alt.X("total:Q", title=None if compacto else "total da loja (preço × quantidade + frete), R$",
                 scale=alt.Scale(domain=[0, maximo]),
                 axis=alt.Axis(labelExpr="'R$ ' + replace(format(datum.value, ',.0f'), ',', '.')", tickCount=6)),
         y=y, color=alt.Color("estado:N", scale=alt.Scale(domain=dom, range=[COR["consenso"], "#8FB8A8", COR["neutro"]])),
@@ -289,7 +289,8 @@ def grafico_lojas(linhas: list[dict], orcamento_centavos: int | None) -> alt.Lay
         camadas += [alt.Chart(alt.Data(values=o)).mark_rule(color=COR["alerta"], strokeDash=[6, 4], strokeWidth=2).encode(x="x:Q"),
                     alt.Chart(alt.Data(values=o)).mark_text(color=COR["alerta"], align="right", dx=-4, dy=-8, fontSize=11,
                                                             fontWeight="bold").encode(x="x:Q", y=alt.value(0), text="t:N")]
-    return tema_altair(alt.layer(*camadas).properties(height=46 * len(linhas) + 30))
+    # compacto (chat): passo fixo por loja, senão o Vega encolhe as faixas e as barras se sobrepõem
+    return tema_altair(alt.layer(*camadas).properties(height=alt.Step(28) if compacto else 46 * len(linhas) + 30))
 
 
 # ------------------------------------------------------------------ 5) linha do tempo / medições
@@ -408,3 +409,62 @@ def html_timeline_vertical(nos: list[dict], rotulo) -> str:
 def html_legenda_camadas() -> str:
     return '<div class="av-leg">' + "".join(
         f'<span><i style="background:{c["cor"]}"></i>{_esc(c["rotulo"])}</span>' for c in CAMADAS.values()) + "</div>"
+
+
+
+# ------------------------------------------------------------------ 6) cartões compactos do chat (Assistente)
+def cor_nota_comp(n: int) -> str:
+    """Cor da nota de UMA competência (0–200): verde ≥160, âmbar 120, vermelho ≤80."""
+    return COR["ok"] if n >= 160 else (COR["b"] if n >= 120 else COR["alerta"])
+
+
+def html_notas_chips(notas: dict) -> str:
+    """C1–C5 em cartões com nota /200 e barra proporcional (cor pelo nível)."""
+    cards = []
+    for c in COMPETENCIAS:
+        if c not in notas:
+            continue
+        n = int(notas[c])
+        cor = cor_nota_comp(n)
+        cards.append(f'<div class="av-nota" title="{_esc(COMP_NOMES[c])}"><b>{c} · {_esc(COMP_NOMES[c])}</b>'
+                     f'<div class="v" style="color:{cor}">{n}<small>/200</small></div>'
+                     f'<div class="av-barra"><i style="width:{n / 2:.0f}%;background:{cor}"></i></div></div>')
+    return f'<div class="av-notas">{"".join(cards)}</div>'
+
+
+def html_resumo_exercicios(exercicios: list[dict], limite: int = 140) -> str:
+    """Lista compacta dos exercícios do plano: nº, código BNCC, nível e enunciado encurtado."""
+    cores = {"fácil": COR["ok"], "médio": COR["b"], "desafio": COR["alerta"]}
+    lis = []
+    for e in exercicios:
+        enun = str(e.get("enunciado") or "")
+        enun = enun if len(enun) <= limite else enun[:limite].rsplit(" ", 1)[0] + "…"
+        nivel = e.get("nivel", "médio")
+        lis.append(f'<li><span class="av-num av-num-p">{_esc(e.get("numero"))}</span>'
+                   f'<span class="av-bncc">{_esc(e.get("habilidade"))}</span>'
+                   f'<span class="av-nivel" style="background:{cores.get(nivel, COR["neutro"])}">{_esc(nivel)}</span>'
+                   f'<span class="av-ex-txt">{_esc(enun)}</span>'
+                   f'<span class="av-meta">⏱ {_esc(e.get("tempo_min"))} min</span></li>')
+    return f'<ul class="av-exs">{"".join(lis)}</ul>'
+
+
+def html_oferta(item: dict) -> str:
+    """Cartão da melhor oferta de um item (a vencedora do Pedro Escolar) + quanto economiza contra a 2ª que atende."""
+    v = item.get("vencedora")
+    tit = f'{_esc(item.get("quantidade"))} × {_esc(item.get("nome"))}'
+    if not v:
+        return (f'<div class="av-oferta av-oferta-nada"><div class="av-of-item">{tit}</div>'
+                '<div class="av-of-loja">Nenhuma loja atende às regras do pedido</div></div>')
+    linhas = dados_lojas(item)
+    atendem = [l for l in linhas if l["estado"] in ("Escolhida", "Atende")]
+    seg = next((l for l in atendem if l["oferta_id"] != v.get("oferta_id")), None)
+    tot_v = next((l["total"] for l in linhas if l["oferta_id"] == v.get("oferta_id")), None)
+    econ = ""
+    if seg and tot_v is not None and seg["total"] > tot_v:
+        econ = f'<span class="av-of-econ">{brl(round((seg["total"] - tot_v) * 100))} a menos que {_esc(seg["loja"])}</span>'
+    desc = sum(l["estado"] == "Descartada" for l in linhas)
+    return (f'<div class="av-oferta"><div class="av-of-item">{tit}</div>'
+            f'<div class="av-of-linha"><span class="av-of-loja">{_esc(v.get("loja"))}</span>'
+            f'<span class="av-of-total">{_esc(v.get("total_brl"))}</span></div>'
+            f'<div class="av-of-meta"><span>🚚 {_esc(v.get("prazo_dias"))} dias</span>'
+            f'<span>{len(linhas)} lojas comparadas · {desc} descartada(s)</span>{econ}</div></div>')

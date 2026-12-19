@@ -23,7 +23,7 @@ from aula_viva.dados import redacoes, temas
 from aula_viva.folha import descricao_bncc, gerar_docx, rotulo_ano
 from langgraph.checkpoint.memory import MemorySaver
 
-from aula_viva.grafo import construir_grafo, entrada
+from aula_viva.grafo import construir_grafo, entrada, resultado_estruturado
 from aula_viva.llm import modo_llm
 from aula_viva.observabilidade import configurar_langsmith
 from aula_viva.pedro_escolar import ROTULOS as MOTIVOS
@@ -200,8 +200,12 @@ for k, v in {"chat": [], "pend": {}, "corr": {}, "plano": {}, "compra": {}, "ult
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap');
-.stApp { background-image: repeating-linear-gradient(#FCFBF6 0 31px, #E6ECF3 31px 32px); }
-.block-container { padding-top: 3.4rem; max-width: 1180px; }
+.stApp { background-color: #F6F4EC;
+  background-image: repeating-linear-gradient(transparent 0 31px, rgba(120,150,185,.14) 31px 32px); }
+/* pauta só nas margens: a coluna de conteúdo é papel liso (o texto nunca cruza uma linha) com a margem vermelha do caderno */
+.block-container { padding-top: 3.4rem; max-width: 1180px; background: #FCFBF6; min-height: 100vh;
+  border-left: 2px solid rgba(224,122,107,.45); box-shadow: 1px 0 0 #ECE8DC, 0 0 24px rgba(30,42,36,.04); }
+[data-testid="stChatMessage"] { background: #FFFFFF; border: 1px solid #E6E9E0; border-radius: 12px; padding: 12px 14px; }
 .av-quadro { background: radial-gradient(120% 140% at 10% 0%, #2F5A4D 0%, #23423A 55%, #1C362F 100%);
   border: 10px solid #8A5A35; border-radius: 6px; padding: 18px 26px 14px; color: #F3F1E7;
   box-shadow: inset 0 0 40px rgba(0,0,0,.25); display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; }
@@ -226,7 +230,8 @@ st.markdown("""
 .av-g-tit { color: #55645B; font-size: .9rem; margin-left: auto; }
 .av-g-trilho { height: 14px; background: #EEF2EA; border-radius: 7px; overflow: hidden; }
 .av-g-trilho i { display: block; height: 100%; border-radius: 7px; }
-.av-g-marca { position: absolute; top: 58px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent;
+.av-g-pista { position: relative; }  /* o marcador se posiciona na pista, não na caixa (1000 não vaza) */
+.av-g-marca { position: absolute; top: -10px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent;
   border-top: 9px solid #1E2A24; }
 .av-g-segs { display: flex; gap: 3px; margin-top: 6px; }
 .av-g-seg { border-top: 4px solid var(--c); opacity: .55; padding-top: 3px; font-size: .74rem; color: #3D4A43; line-height: 1.2; min-width: 0; }
@@ -299,6 +304,27 @@ div[class*="st-key-ex-"] { background: #FFFFFF; border-radius: 12px; box-shadow:
 .av-dua { background: #FFF6DD; border-left: 4px solid #F2B632; border-radius: 8px; padding: 8px 12px; }
 .av-dua p { font-size: 1.05rem; line-height: 1.7; margin: 4px 0; } .av-dua small { color: #55645B; }
 .av-hitl { background: #FFF6DD; border: 1px solid #F2B632; border-radius: 10px; padding: 12px 16px; margin: 8px 0; }
+.av-nota div.v small { font-size: .8rem; color: #6B7A71; font-weight: 600; margin-left: 2px; }
+.av-nota b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.av-plano.av-plano-chat { padding: 10px 16px; margin-bottom: 8px; } .av-plano-chat .av-plano-tit { font-size: 1.9rem; }
+.av-exs { list-style: none; margin: 4px 0 10px; padding: 0; }
+[data-testid="stMarkdownContainer"] ul.av-exs, [data-testid="stMarkdownContainer"] ul.av-ck { padding-left: 0; margin-left: 0; }
+[data-testid="stMarkdownContainer"] ul.av-exs > li, [data-testid="stMarkdownContainer"] ul.av-ck > li { margin-left: 0; margin-right: 0; }
+.av-exs li { display: flex; align-items: center; gap: 8px; background: #FFFFFF; border: 1px solid #D9DFD3; border-radius: 10px;
+  padding: 6px 10px; margin-bottom: 6px; }
+.av-num.av-num-p { width: 26px; height: 26px; font-size: .9rem; border-radius: 8px; flex: none; }
+.av-exs .av-nivel, .av-exs .av-bncc, .av-exs .av-meta { flex: none; }
+.av-ex-txt { flex: 1; min-width: 0; font-size: .9rem; color: #1E2A24; line-height: 1.4; }
+.av-oferta { background: #FFFFFF; border: 1px solid #D9DFD3; border-left: 6px solid #23423A; border-radius: 10px;
+  padding: 10px 14px; margin: 4px 0 6px; }
+.av-oferta-nada { border-left-color: #C0392B; }
+.av-of-item { font-size: .85rem; color: #55645B; font-weight: 600; }
+.av-of-linha { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.av-of-loja { font-size: 1.15rem; font-weight: 800; color: #1E2A24; }
+.av-of-total { font-family: 'Caveat', cursive; font-size: 2.2rem; color: #23423A; margin-left: auto; line-height: 1; }
+.av-of-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .82rem; color: #55645B; }
+.av-of-econ { color: #2F855A; font-weight: 700; }
+@media (max-width: 760px) { .av-exs li { flex-wrap: wrap; } }
 @media (max-width: 760px) { .av-vt li { grid-template-columns: 26px 1fr 60px; } .av-vt-barra { display: none; }
   .av-g-seg em { display: none; } }
 @media (max-width: 760px) { .av-notas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .av-quadro h1 { font-size: 2.6rem; } }
@@ -384,8 +410,8 @@ def painel_auditor(itens: list[dict]) -> None:
              "atenção, … aguardando alguém.")
 
 
-def painel_devolutiva(texto: str, notas: dict, justificativas: dict) -> None:
-    st.markdown("**Devolutiva ao estudante** (revisada por Reflexion)")
+def painel_devolutiva(texto: str, notas: dict, justificativas: dict, compacto: bool = False) -> None:
+    st.markdown("**Devolutiva ao estudante**" + ("" if compacto else " (revisada por Reflexion)"))
     abertura, partes, fecho = vis.dividir_devolutiva(texto)
     if abertura:
         st.markdown(abertura.replace("\n", "  \n"))
@@ -407,6 +433,8 @@ def painel_devolutiva(texto: str, notas: dict, justificativas: dict) -> None:
                 st.caption("Justificativa do avaliador A: " + justificativas[c][:400])
     if fecho:
         st.markdown(fecho.replace("\n", "  \n"))
+    if compacto:
+        return
     nota_sig("uma caixa por competência; a de menor nota abre sozinha porque é por onde o(a) estudante deve "
              "começar a reescrever (se todas empatam, abre a C1).")
 
@@ -460,6 +488,132 @@ def mostrar_compra(c: dict) -> None:
         st.caption("Políticas consultadas: " + ", ".join(p["fonte_id"] for p in c["politicas"]))
 
 
+def html_cab_plano(p: dict, compacto: bool = False) -> str:
+    """Cabeçalho do plano (título, ano, componente, duração, nº de exercícios, códigos BNCC) — aba Copiloto e chat."""
+    habs = "".join(f'<span class="av-bncc" title="{_esc(descricao_bncc(h))}">{_esc(h)}</span>' for h in p["habilidades"])
+    tempo_total = sum(int(e.get("tempo_min") or 0) for e in p.get("exercicios", []))
+    turma = "" if compacto else "<span>🏫 Turma: ____</span>"
+    return (f'<div class="av-plano{" av-plano-chat" if compacto else ""}"><div class="av-plano-tit">{_esc(p["titulo"])}</div>'
+            f'<div class="av-plano-meta">{turma}<span>🎓 {_esc(rotulo_ano(p["ano"]))}</span>'
+            f'<span>📘 {_esc(p["componente"])}</span><span>⏰ {_esc(p["duracao_min"])} min</span>'
+            f'<span>📝 {len(p.get("exercicios", []))} exercícios · {tempo_total} min</span></div>'
+            f'<div class="av-plano-habs">BNCC {habs}</div></div>')
+
+
+def _esc(t) -> str:
+    return html.escape(str(t or ""))
+
+
+def aviso_caption(aviso: str | None) -> None:
+    if aviso:
+        st.caption(":material/info: " + aviso.replace("⚠️", "").strip())
+
+
+ABA_COPILOTO = "📚 Copiloto do professor"
+
+
+def abrir_no_copiloto(plano: dict, pedido: str) -> None:
+    """Callback do botão do chat: leva o plano para a aba Copiloto (folha completa, DUA, DOCX) e troca de aba."""
+    st.session_state.plano = {"pedido": pedido, "plano": plano, "resposta": ""}
+    st.session_state.abas = ABA_COPILOTO
+
+
+def chat_corretor(c: dict, idx: int, aviso: str | None) -> None:
+    linhas = vis.dados_competencias(c.get("consenso_rodadas") or [])
+    revisado = bool(c.get("revisado_por_professor"))
+    st.markdown(vis.html_gauge(c["total"], "aprovada pelo(a) professor(a)" if revisado else "nota do consenso"),
+                unsafe_allow_html=True)
+    st.markdown(vis.html_notas_chips(c["notas"]), unsafe_allow_html=True)
+    achados = c.get("auditoria") or []
+    selos = [":green-badge[:material/verified: Revisado por professor(a)]" if revisado
+             else ":gray-badge[:material/person_off: Sem revisão do(a) professor(a)]",
+             f":orange-badge[:material/fact_check: {len(achados)} achado(s) do auditor]" if achados
+             else ":green-badge[:material/fact_check: Auditor sem achados]"]
+    if c.get("degradado"):
+        selos.append(":red-badge[:material/warning: fallback do watchdog]")
+    st.markdown(" ".join(selos))
+    esq, dir_ = st.columns([2, 3], gap="medium")
+    with esq:
+        st.markdown("**Parecer do auditor**")
+        st.markdown(vis.html_checklist(vis.checklist_auditor(
+            notas=c["notas"], total=c["total"], achados=achados, linhas=linhas, devolutiva=c.get("devolutiva", ""),
+            decisao=c.get("decisao_professor"), pendente=False, degradado=c.get("degradado"))), unsafe_allow_html=True)
+    with dir_:
+        painel_devolutiva(c.get("devolutiva", ""), c["notas"], c.get("justificativas") or {}, compacto=True)
+    if linhas:
+        with st.expander("Leitura A × B por competência", icon=":material/bar_chart:"):
+            st.altair_chart(vis.grafico_competencias(linhas), width="stretch", key=f"chat-ab-{idx}")
+    nota_sig("a barra mostra o total de 0 a 1000 e a faixa; cada cartão é uma competência (/200, verde ≥ 160, "
+             "âmbar 120, vermelho ≤ 80). A devolutiva abre na competência com menor nota.")
+    aviso_caption(aviso)
+
+
+def chat_pedro(c: dict, idx: int, aviso: str | None) -> None:
+    if c.get("status") == "esclarecimento":
+        st.info(c.get("mensagem", ""), icon=":material/help:")
+        return
+    orc = c.get("orcamento_centavos")
+    status = {"aprovada_coordenacao": ":green-badge[:material/check_circle: Aprovada pela coordenação]",
+              "rejeitada_coordenacao": ":red-badge[:material/cancel: Rejeitada pela coordenação]",
+              "aguardando_coordenacao": ":orange-badge[:material/hourglass_top: Aguardando a coordenação]"}.get(
+        c.get("status", ""), f":gray-badge[{c.get('status', '—').replace('_', ' ')}]")
+    linha = f"**Total do pedido: {c.get('total_brl', '—')}**" + (f" · orçamento {vis.brl(orc)}" if orc else "")
+    st.markdown(f"{linha} &nbsp; {status}")
+    if orc and c.get("total_centavos"):
+        st.progress(min(1.0, c["total_centavos"] / orc), text=f"{c['total_centavos'] / orc:.0%} do orçamento")
+    itens = c.get("itens", [])
+    for k, it in enumerate(itens):
+        st.markdown(vis.html_oferta(it), unsafe_allow_html=True)
+        dl = vis.dados_lojas(it)
+        if len(dl) > 1:
+            st.altair_chart(vis.grafico_lojas(dl, orc if len(itens) == 1 else None, compacto=True), width="stretch",
+                            key=f"chat-lojas-{idx}-{k}")
+    if itens:
+        nota_sig("o cartão é a oferta escolhida; as barras comparam o total em cada loja (verde-escuro = escolhida, "
+                 "verde-claro = também atende, cinza = descartada). Detalhes por loja na aba Pedro Escolar.")
+    if c.get("explicacao"):
+        st.caption(c["explicacao"])
+    aviso_caption(aviso)
+
+
+def chat_copiloto(r: dict, idx: int) -> None:
+    p = r["plano"]
+    if not p.get("titulo"):                      # consulta de habilidades (sem plano)
+        st.markdown("**Habilidades BNCC encontradas**")
+        for h in p.get("consulta", []):
+            st.markdown(f"- {h}")
+        aviso_caption(r.get("aviso"))
+        return
+    st.markdown(html_cab_plano(p, compacto=True), unsafe_allow_html=True)
+    st.markdown(f"**Folha de exercícios** · {len(p.get('exercicios', []))} exercícios"
+                + (" · com versão adaptada (DUA)" if p.get("adaptacoes_dua") else ""))
+    st.markdown(vis.html_resumo_exercicios(p.get("exercicios", [])), unsafe_allow_html=True)
+    if p.get("pendencias_revisor"):
+        st.warning("Pendências do revisor: " + "; ".join(p["pendencias_revisor"]), icon=":material/rule:")
+    st.button("Abrir no Copiloto", key=f"chat-abrir-{idx}", icon=":material/open_in_new:", type="secondary",
+              help="Mostra o plano completo na aba Copiloto: sequência didática, gabarito, DUA e exportação DOCX.",
+              on_click=abrir_no_copiloto, args=(p, r.get("pedido", "")))
+    if r.get("compra"):
+        st.markdown("**Materiais do plano** (cotação do Pedro Escolar)")
+        chat_pedro(r["compra"], idx, r.get("aviso_compra"))
+    aviso_caption(r.get("aviso"))
+
+
+def mostrar_resultado_chat(m: dict, idx: int) -> bool:
+    """Desenha a resposta do agente com componentes a partir do estado estruturado do grafo
+    (`resultado_estruturado`). Devolve False para rotas sem componente próprio (cai no texto)."""
+    r = m.get("estruturado") or {}
+    if r.get("agente") == "corretor" and r.get("correcao", {}).get("notas"):
+        chat_corretor(r["correcao"], idx, r.get("aviso"))
+    elif r.get("agente") == "copiloto" and r.get("plano"):
+        chat_copiloto(r, idx)
+    elif r.get("agente") == "pedro_escolar" and r.get("compra"):
+        chat_pedro(r["compra"], idx, r.get("aviso"))
+    else:
+        return False
+    return True
+
+
 def agora() -> str:
     return time.strftime("%d/%m %H:%M:%S")
 
@@ -508,7 +662,7 @@ def ciclo_hitl(chave: str, apos) -> None:
 
 
 aba_chat, aba_corr, aba_cop, aba_pedro, aba_bast = st.tabs(
-    ["💬 Assistente", "📝 Corretor ENEM", "📚 Copiloto do professor", "🛒 Pedro Escolar", "🔎 Bastidores"])
+    ["💬 Assistente", "📝 Corretor ENEM", ABA_COPILOTO, "🛒 Pedro Escolar", "🔎 Bastidores"], key="abas", on_change="rerun")
 
 # ------------------------------------------------------------------ 1. assistente (supervisor)
 SUGESTOES = {
@@ -521,6 +675,7 @@ SUGESTOES = {
 def guardar_chat(valores: dict) -> None:
     if valores.get("resposta"):
         st.session_state.chat.append({"role": "assistant", "content": valores["resposta"],
+                                      "estruturado": resultado_estruturado(valores) | {"pedido": valores.get("pedido", "")},
                                       "passos": st.session_state.ultima.get("passos", [])})
 
 
@@ -532,11 +687,12 @@ with aba_chat:
     for col, (rot, texto) in zip(cols, SUGESTOES.items()):
         if col.button(rot, key=f"sug-{rot}", width="stretch"):
             sugerida = texto
-    for m in st.session_state.chat:
+    for i, m in enumerate(st.session_state.chat):
         with st.chat_message(m["role"], avatar="🧑‍🏫" if m["role"] == "user" else "🍎"):
             if m.get("passos"):
                 st.markdown(html_timeline(m["passos"]).split("</div>")[0] + "</div>", unsafe_allow_html=True)
-            st.markdown(m["content"].replace("\n", "  \n"))
+            if m["role"] == "user" or not mostrar_resultado_chat(m, i):
+                st.markdown(m["content"].replace("\n", "  \n"))
     ciclo_hitl("chat", guardar_chat)
     pedido = st.chat_input("Ex.: plano de aula de ciências do 8º ano sobre circuitos elétricos", key="pedido") or sugerida
     if pedido:
@@ -632,10 +788,6 @@ COR_NIVEL = {"fácil": "#2F6B4F", "médio": "#C98A12", "desafio": "#B8453A"}
 ICONE_TIPO = {"múltipla escolha": "☑", "aberta": "✎", "prática": "✋"}
 
 
-def _esc(t) -> str:
-    return html.escape(str(t or ""))
-
-
 def card_exercicio(e: dict, dua: bool) -> None:
     nivel = e.get("nivel", "médio")
     cab = (f'<div class="av-ex-cab"><span class="av-num">{_esc(e.get("numero"))}</span>'
@@ -662,13 +814,7 @@ def card_exercicio(e: dict, dua: bool) -> None:
 
 
 def mostrar_plano(p: dict) -> None:
-    habs = "".join(f'<span class="av-bncc" title="{_esc(descricao_bncc(h))}">{_esc(h)}</span>' for h in p["habilidades"])
-    tempo_total = sum(int(e.get("tempo_min") or 0) for e in p["exercicios"])
-    st.markdown(f'''<div class="av-plano"><div class="av-plano-tit">{_esc(p["titulo"])}</div>
-<div class="av-plano-meta"><span>🏫 Turma: ____</span><span>🎓 {_esc(rotulo_ano(p["ano"]))}</span>
-<span>📘 {_esc(p["componente"])}</span><span>⏰ {_esc(p["duracao_min"])} min</span>
-<span>📝 {len(p["exercicios"])} exercícios · {tempo_total} min</span></div>
-<div class="av-plano-habs">BNCC {habs}</div></div>''', unsafe_allow_html=True)
+    st.markdown(html_cab_plano(p), unsafe_allow_html=True)
     a, b = st.columns([1, 1], gap="large")
     with a:
         st.markdown("**Objetivos**")
