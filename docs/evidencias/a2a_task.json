@@ -1,6 +1,6 @@
 {
-  "task_id": "task-ee2605f6",
-  "context_id": "ctx-c7b9dd",
+  "task_id": "task-06643777",
+  "context_id": "ctx-2d6d75",
   "sender": "PlataformaEscolar",
   "recipient": "CorretorENEM",
   "skill_id": "corrigir_redacao_enem",
@@ -13,13 +13,13 @@
     "tipo": "revisao_nota",
     "mensagem": "Correção exige revisão do(a) professor(a) (regra de discrepância INEP / auditor).",
     "notas_propostas": {
-      "C1": 120,
+      "C1": 160,
       "C2": 120,
-      "C3": 80,
-      "C4": 80,
+      "C3": 120,
+      "C4": 160,
       "C5": 0
     },
-    "total_proposto": 400,
+    "total_proposto": 560,
     "achados_auditor": [
       "política: revisão do(a) professor(a) obrigatória"
     ],
@@ -31,21 +31,21 @@
   },
   "result": {
     "notas": {
-      "C1": 120,
+      "C1": 160,
       "C2": 120,
-      "C3": 80,
-      "C4": 80,
+      "C3": 120,
+      "C4": 160,
       "C5": 0
     },
-    "total": 400,
+    "total": 560,
     "justificativas": {
-      "C1": "[heurística] Nível 120: Domínio mediano da modalidade escrita formal, com alguns desvios gramaticais e de convenções da escrita.",
-      "C2": "[heurística] Nível 120: Desenvolve o tema por meio de argumentação previsível e apresenta domínio mediano do texto dissertativo-argumentativo, com proposição, argumentação e conclusão.",
-      "C3": "[heurística] Nível 80: Apresenta informações, fatos e opiniões relacionados ao tema, mas desorganizados ou contraditórios e limitados aos argumentos dos textos motivadores, em defesa de um ponto de vista.",
-      "C4": "[heurística] Nível 80: Articula as partes do texto, de forma insuficiente, com muitas inadequações, e apresenta repertório limitado de recursos coesivos.",
-      "C5": "[heurística] Nível 0: Não apresenta proposta de intervenção ou apresenta proposta não relacionada ao tema ou ao assunto (ou que desrespeita os direitos humanos)."
+      "C1": "Bom domínio da modalidade escrita formal, com poucos desvios gramaticais e de convenções da escrita.",
+      "C2": "Desenvolve o tema por meio de argumentação previsível e apresenta domínio mediano do texto dissertativo-argumentativo, com proposição, argumentação e conclusão, mas carece de um repertório sociocultural legitimado e produtivo.",
+      "C3": "Apresenta informações, fatos e opiniões relacionados ao tema, limitados aos argumentos dos textos motivadores e pouco organizados, em defesa de um ponto de vista.",
+      "C4": "Articula as partes do texto, de forma mediana, com inadequações, e apresenta repertório pouco diversificado de recursos coesivos, utilizando conectivos básicos de início de parágrafo mas com certa repetição e limitação na progressão textual.",
+      "C5": "Não apresenta proposta de intervenção ou apresenta proposta não relacionada ao tema ou ao assunto."
     },
-    "devolutiva": "Devolutiva por competência:\nC1 (120/200): [heurística] Nível 120: Domínio mediano da modalidade escrita formal, com alguns desvios gramaticais e de convenções da escrita.\nC2 (120/200): [heurística] Nível 120: Desenvolve o tema por meio de argumentação previsível e apresenta domínio mediano do texto dissertativo-argumentativo, com proposição, a\nC3 (80/200): [heurística] Nível 80: Apresenta informações, fatos e opiniões relacionados ao tema, mas desorganizados ou contraditórios e limitados aos argumentos dos textos \nC4 (80/200): [heurística] Nível 80: Articula as partes do texto, de forma insuficiente, com muitas inadequações, e apresenta repertório limitado de recursos coesivos.\nC5 (0/200): [heurística] Nível 0: Não apresenta proposta de intervenção ou apresenta proposta não relacionada ao tema ou ao assunto (ou que desrespeita os direitos humanos)\nPróximo passo: reescreva o parágrafo mais fraco.",
+    "devolutiva": "Olá! Parabéns pela dedicação ao seu texto. Veja abaixo a devolutiva com o seu desempenho e dicas para avançar:\n\n* **C1 (160 pontos):** Seu domínio da norma culta é bom, continue atenta(o) aos pequenos desvios gramaticais. *Sugestão:* faça uma revisão atenta do texto pronto para eliminar erros pontuais de digitação ou concordância.\n* **C2 (120 pontos):** A estrutura dissertativa está presente, mas falta aprofundamento com repertório sociocultural. *Sugestão:* inclua dados estatísticos, alusões históricas ou citações de filósofos para enriquecer seus argumentos.\n* **C3 (120 pontos):** A defesa do ponto de vista precisa ir além das ideias dos textos motivadores. *Sugestão:* planeje seus argumentos com base em problemáticas reais da sociedade antes de começar a escrever.\n* **C4 (160 pontos):** Você utiliza conectivos, mas há repetição e limitação na progressão textual. *Sugestão:* amplie seu repertório de transições, usando operadores variados para ligar as frases e os parágrafos.\n* **C5 (0 pontos):** A proposta de intervenção não foi desenvolvida ou não atendeu aos requisitos. *Sugestão:* elabore sempre um parágrafo final respondendo detalhadamente às 5 perguntas obrigatórias: Agente, Ação, Meio/Modo, Efeito e Detalhamento.\n\nContinue firme nos estudos, você tem potencial para alcançar excelentes resultados!",
     "auditoria": [
       "política: revisão do(a) professor(a) obrigatória"
     ],
@@ -55,16 +55,16 @@
       {
         "competencia": "C1",
         "inicial": {
-          "analitica": 120,
-          "holistica": 120
+          "analitica": 160,
+          "holistica": 200
         },
         "debate": false,
         "pesos": {
-          "analitica": 0.5,
-          "holistica": 0.5
+          "analitica": 0.584,
+          "holistica": 0.416
         },
-        "media_ponderada": 120.0,
-        "final": 120
+        "media_ponderada": 176.6,
+        "final": 160
       },
       {
         "competencia": "C2",
@@ -74,8 +74,8 @@
         },
         "debate": false,
         "pesos": {
-          "analitica": 0.5,
-          "holistica": 0.5
+          "analitica": 0.584,
+          "holistica": 0.416
         },
         "media_ponderada": 120.0,
         "final": 120
@@ -83,30 +83,34 @@
       {
         "competencia": "C3",
         "inicial": {
-          "analitica": 80,
-          "holistica": 80
+          "analitica": 120,
+          "holistica": 160
         },
         "debate": false,
         "pesos": {
-          "analitica": 0.5,
-          "holistica": 0.5
+          "analitica": 0.584,
+          "holistica": 0.416
         },
-        "media_ponderada": 80.0,
-        "final": 80
+        "media_ponderada": 136.6,
+        "final": 120
       },
       {
         "competencia": "C4",
         "inicial": {
-          "analitica": 80,
-          "holistica": 80
+          "analitica": 120,
+          "holistica": 200
         },
-        "debate": false,
+        "debate": true,
+        "apos_debate": {
+          "analitica": 160,
+          "holistica": 160
+        },
         "pesos": {
-          "analitica": 0.5,
-          "holistica": 0.5
+          "analitica": 0.584,
+          "holistica": 0.416
         },
-        "media_ponderada": 80.0,
-        "final": 80
+        "media_ponderada": 160.0,
+        "final": 160
       },
       {
         "competencia": "C5",
@@ -116,8 +120,8 @@
         },
         "debate": false,
         "pesos": {
-          "analitica": 0.5,
-          "holistica": 0.5
+          "analitica": 0.584,
+          "holistica": 0.416
         },
         "media_ponderada": 0.0,
         "final": 0
@@ -125,14 +129,14 @@
     ],
     "discrepancia": {
       "por_competencia": {},
-      "dif_total": 0,
+      "dif_total": 80,
       "discrepante": false
     },
     "auditoria_antes": {
-      "C1": 120,
+      "C1": 160,
       "C2": 120,
-      "C3": 80,
-      "C4": 80,
+      "C3": 120,
+      "C4": 160,
       "C5": 0
     },
     "decisao_professor": {
@@ -145,25 +149,25 @@
       "from_state": "submitted",
       "to_state": "working",
       "note": "avaliadores C1–C5 em execução",
-      "timestamp": "2026-12-19T14:35:56.228822+00:00"
+      "timestamp": "2026-12-19T14:39:52.343328+00:00"
     },
     {
       "from_state": "working",
       "to_state": "input-required",
       "note": "discrepância/auditor: aguardando professor",
-      "timestamp": "2026-12-19T14:35:56.276091+00:00"
+      "timestamp": "2026-12-19T14:40:02.870108+00:00"
     },
     {
       "from_state": "input-required",
       "to_state": "working",
       "note": "retomando com a decisão do professor",
-      "timestamp": "2026-12-19T14:35:58.231569+00:00"
+      "timestamp": "2026-12-19T14:40:04.409690+00:00"
     },
     {
       "from_state": "working",
       "to_state": "completed",
-      "note": "nota proposta 400",
-      "timestamp": "2026-12-19T14:35:58.236689+00:00"
+      "note": "nota proposta 560",
+      "timestamp": "2026-12-19T14:40:06.185672+00:00"
     }
   ]
 }

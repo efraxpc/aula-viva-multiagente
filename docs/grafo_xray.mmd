@@ -1,0 +1,72 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	higienizar(higienizar)
+	guardrail_entrada(guardrail_entrada)
+	roteador(roteador)
+	bloqueado(bloqueado)
+	responder(responder)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> higienizar;
+	bloqueado --> responder;
+	copiloto\3afinalizar --> responder;
+	corretor\3acompor --> responder;
+	guardrail_entrada --> roteador;
+	higienizar --> guardrail_entrada;
+	roteador -.-> bloqueado;
+	roteador -.-> copiloto\3aplanejador;
+	roteador -.-> corretor\3apreparar;
+	responder --> __end__;
+	subgraph copiloto
+	copiloto\3aplanejador(planejador)
+	copiloto\3abuscador_agente(buscador_agente)
+	copiloto\3aferramentas(ferramentas<hr/><small><em>__tools = buscar_habilidade_bncc, consultar_codigo_bncc</em></small>)
+	copiloto\3acoletar_habilidades(coletar_habilidades)
+	copiloto\3agerador(gerador)
+	copiloto\3aadaptador_dua(adaptador_dua)
+	copiloto\3arevisor(revisor)
+	copiloto\3areplanejar(replanejar)
+	copiloto\3afinalizar(finalizar)
+	copiloto\3aadaptador_dua --> copiloto\3areplanejar;
+	copiloto\3abuscador_agente -. &nbsp;__end__&nbsp; .-> copiloto\3acoletar_habilidades;
+	copiloto\3abuscador_agente -. &nbsp;tools&nbsp; .-> copiloto\3aferramentas;
+	copiloto\3acoletar_habilidades --> copiloto\3areplanejar;
+	copiloto\3aferramentas --> copiloto\3abuscador_agente;
+	copiloto\3agerador -.-> copiloto\3areplanejar;
+	copiloto\3agerador -.-> copiloto\3arevisor;
+	copiloto\3aplanejador -.-> copiloto\3aadaptador_dua;
+	copiloto\3aplanejador -.-> copiloto\3abuscador_agente;
+	copiloto\3aplanejador -.-> copiloto\3afinalizar;
+	copiloto\3aplanejador -.-> copiloto\3agerador;
+	copiloto\3aplanejador -.-> copiloto\3arevisor;
+	copiloto\3areplanejar -.-> copiloto\3aadaptador_dua;
+	copiloto\3areplanejar -.-> copiloto\3abuscador_agente;
+	copiloto\3areplanejar -.-> copiloto\3afinalizar;
+	copiloto\3areplanejar -.-> copiloto\3agerador;
+	copiloto\3areplanejar -.-> copiloto\3arevisor;
+	copiloto\3arevisor -.-> copiloto\3agerador;
+	copiloto\3arevisor -.-> copiloto\3areplanejar;
+	end
+	subgraph corretor
+	corretor\3apreparar(preparar)
+	corretor\3aavaliador(avaliador)
+	corretor\3aconsenso(consenso)
+	corretor\3aauditor(auditor)
+	corretor\3ahitl(hitl)
+	corretor\3adevolutiva(devolutiva)
+	corretor\3acompor(compor)
+	corretor\3aauditor -.-> corretor\3adevolutiva;
+	corretor\3aauditor -.-> corretor\3ahitl;
+	corretor\3aavaliador --> corretor\3aconsenso;
+	corretor\3aconsenso --> corretor\3aauditor;
+	corretor\3adevolutiva --> corretor\3acompor;
+	corretor\3ahitl --> corretor\3adevolutiva;
+	corretor\3apreparar -.-> corretor\3aavaliador;
+	end
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

@@ -1,0 +1,14 @@
+{
+  "mae_por_competencia": {
+    "só analítica": 23.2,
+    "só holística": 24.8,
+    "consenso pesos iguais": 27.2,
+    "consenso calibrado": 23.2
+  },
+  "pesos_calibrados": {
+    "analitica": 0.584,
+    "holistica": 0.416
+  },
+  "debates": 9,
+  "total_pares": 50
+}

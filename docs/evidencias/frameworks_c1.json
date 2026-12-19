@@ -1,0 +1,95 @@
+{
+  "resumo": {
+    "mae_langgraph": 24,
+    "mae_adk": 20,
+    "lat_langgraph": 1.24,
+    "lat_adk": 1.14,
+    "concordancia_exata": 0.6,
+    "linhas_de_codigo": {
+      "langgraph_avaliador": "≈35 (avaliador + prompt) dentro do subgrafo",
+      "adk_avaliador": "≈12 (LlmAgent + output_schema) + runner/sessão"
+    }
+  },
+  "linhas": [
+    {
+      "id": "R01",
+      "ref": 200,
+      "langgraph": 200,
+      "lg_lat": 2.06,
+      "adk": 200,
+      "adk_lat": 3.68
+    },
+    {
+      "id": "R02",
+      "ref": 160,
+      "langgraph": 160,
+      "lg_lat": 0.91,
+      "adk": 160,
+      "adk_lat": 0.89
+    },
+    {
+      "id": "R03",
+      "ref": 120,
+      "langgraph": 40,
+      "lg_lat": 0.78,
+      "adk": 80,
+      "adk_lat": 1.01
+    },
+    {
+      "id": "R04",
+      "ref": 40,
+      "langgraph": 40,
+      "lg_lat": 1.03,
+      "adk": 40,
+      "adk_lat": 0.96
+    },
+    {
+      "id": "R05",
+      "ref": 160,
+      "langgraph": 160,
+      "lg_lat": 0.82,
+      "adk": 160,
+      "adk_lat": 0.77
+    },
+    {
+      "id": "R06",
+      "ref": 120,
+      "langgraph": 120,
+      "lg_lat": 0.95,
+      "adk": 160,
+      "adk_lat": 0.8
+    },
+    {
+      "id": "R07",
+      "ref": 120,
+      "langgraph": 160,
+      "lg_lat": 3.26,
+      "adk": 200,
+      "adk_lat": 0.76
+    },
+    {
+      "id": "R08",
+      "ref": 160,
+      "langgraph": 160,
+      "lg_lat": 0.96,
+      "adk": 160,
+      "adk_lat": 0.83
+    },
+    {
+      "id": "R09",
+      "ref": 120,
+      "langgraph": 40,
+      "lg_lat": 0.86,
+      "adk": 120,
+      "adk_lat": 0.89
+    },
+    {
+      "id": "R10",
+      "ref": 160,
+      "langgraph": 200,
+      "lg_lat": 0.82,
+      "adk": 200,
+      "adk_lat": 0.78
+    }
+  ]
+}

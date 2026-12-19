@@ -1,0 +1,64 @@
+C:\Users\efrai\projetos\aula-viva-multiagente\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:5671: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+{'id': 'R01', 'v1': {'C1': 200, 'C2': 200, 'C3': 200, 'C4': 200, 'C5': 200}, 'v1_lat': 8.93, 'v1_mae': 16, 'v1_erro': None, 'v2': {'C1': 200, 'C2': 200, 'C3': 200, 'C4': 200, 'C5': 200}, 'v2_lat': 5.59, 'v2_mae': 16, 'v2_erro': None, 'v2_chamadas_coord': 2}
+C:\Users\efrai\projetos\aula-viva-multiagente\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:5671: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+{'id': 'R02', 'v1': {'C1': 160, 'C2': 160, 'C3': 160, 'C4': 160, 'C5': 200}, 'v1_lat': 9.3, 'v1_mae': 16, 'v1_erro': None, 'v2': {'C1': 120, 'C2': 120, 'C3': 160, 'C4': 120, 'C5': 160}, 'v2_lat': 5.0, 'v2_mae': 16, 'v2_erro': None, 'v2_chamadas_coord': 2}
+C:\Users\efrai\projetos\aula-viva-multiagente\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:5671: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+{'id': 'R03', 'v1': {'C1': 120, 'C2': 120, 'C3': 120, 'C4': 120, 'C5': 120}, 'v1_lat': 9.39, 'v1_mae': 0, 'v1_erro': None, 'v2': {'C1': 40, 'C2': 80, 'C3': 80, 'C4': 40, 'C5': 80}, 'v2_lat': 5.46, 'v2_mae': 56, 'v2_erro': None, 'v2_chamadas_coord': 2}
+C:\Users\efrai\projetos\aula-viva-multiagente\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:5671: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+{'id': 'R04', 'v1': {'C1': 80, 'C2': 120, 'C3': 120, 'C4': 120, 'C5': 120}, 'v1_lat': 10.28, 'v1_mae': 24, 'v1_erro': None, 'v2': {'C1': 40, 'C2': 80, 'C3': 120, 'C4': 40, 'C5': 120}, 'v2_lat': 5.15, 'v2_mae': 24, 'v2_erro': None, 'v2_chamadas_coord': 2}
+C:\Users\efrai\projetos\aula-viva-multiagente\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:5671: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+{'id': 'R05', 'v1': {'C1': 160, 'C2': 120, 'C3': 120, 'C4': 160, 'C5': 0}, 'v1_lat': 10.85, 'v1_mae': 8, 'v1_erro': None, 'v2': {'C1': 160, 'C2': 120, 'C3': 120, 'C4': 120, 'C5': 0}, 'v2_lat': 5.5, 'v2_mae': 0, 'v2_erro': None, 'v2_chamadas_coord': 2}
+C:\Users\efrai\projetos\aula-viva-multiagente\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:5671: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+{'id': 'R06', 'v1': {'C1': 120, 'C2': 40, 'C3': 40, 'C4': 80, 'C5': 40}, 'v1_lat': 6.56, 'v1_mae': 8, 'v1_erro': None, 'v2': {'C1': 120, 'C2': 40, 'C3': 40, 'C4': 80, 'C5': 0}, 'v2_lat': 5.46, 'v2_mae': 16, 'v2_erro': None, 'v2_chamadas_coord': 2}
+C:\Users\efrai\projetos\aula-viva-multiagente\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:5671: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+{'id': 'R07', 'v1': {'C1': 120, 'C2': 120, 'C3': 120, 'C4': 120, 'C5': 120}, 'v1_lat': 10.32, 'v1_mae': 8, 'v1_erro': None, 'v2': {'C1': 160, 'C2': 120, 'C3': 120, 'C4': 120, 'C5': 40}, 'v2_lat': 5.99, 'v2_mae': 16, 'v2_erro': None, 'v2_chamadas_coord': 2}
+C:\Users\efrai\projetos\aula-viva-multiagente\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:5671: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+{'id': 'R08', 'v1': {'C1': 200, 'C2': 160, 'C3': 120, 'C4': 160, 'C5': 200}, 'v1_lat': 11.25, 'v1_mae': 16, 'v1_erro': None, 'v2': {'C1': 160, 'C2': 120, 'C3': 160, 'C4': 160, 'C5': 160}, 'v2_lat': 4.02, 'v2_mae': 16, 'v2_erro': None, 'v2_chamadas_coord': 2}
+C:\Users\efrai\projetos\aula-viva-multiagente\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:5671: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+{'id': 'R09', 'v1': {'C1': 120, 'C2': 40, 'C3': 40, 'C4': 80, 'C5': 40}, 'v1_lat': 9.32, 'v1_mae': 0, 'v1_erro': None, 'v2': {'C1': 80, 'C2': 40, 'C3': 40, 'C4': 40, 'C5': 0}, 'v2_lat': 5.04, 'v2_mae': 24, 'v2_erro': None, 'v2_chamadas_coord': 2}
+C:\Users\efrai\projetos\aula-viva-multiagente\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:5671: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+{'id': 'R10', 'v1': {'C1': 200, 'C2': 200, 'C3': 200, 'C4': 200, 'C5': 200}, 'v1_lat': 6.98, 'v1_mae': 24, 'v1_erro': None, 'v2': {'C1': 200, 'C2': 200, 'C3': 200, 'C4': 200, 'C5': 160}, 'v2_lat': 5.04, 'v2_mae': 16, 'v2_erro': None, 'v2_chamadas_coord': 2}
+C:\Users\efrai\projetos\aula-viva-multiagente\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:5671: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+resiliência: {'v1_falha_ponto_unico': {'competencias_avaliadas': 0, 'erro': 'TimeoutError: chamada única do corretor monolítico excedeu o tempo'}, 'v2_falha_especialista_C3': {'competencias_avaliadas': 4, 'notas': {'C1': 200, 'C2': 200, 'C4': 200, 'C5': 200}, 'falhas': ["avaliar_c3: Error: RuntimeError('especialista C3 indisponível')\n Please fix your mistakes.", "avaliar_c3: Error: RuntimeError('especialista C3 indisponível')\n Please fix your mistakes.", "avaliar_c3: Error: RuntimeError('especialista C3 indisponível')\n Please fix your mistakes.", "avaliar_c3: Error: RuntimeError('especialista C3 indisponível')\n Please fix your mistakes."], 'erro': None}}
+resumo: {'modo': 'gemini', 'v1_mae': 12, 'v2_mae': 20, 'v1_lat': 9.3, 'v2_lat': 5.2}
+C:\Users\efrai\projetos\aula-viva-multiagente\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:5671: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+{'id': 'R01', 'ref': 200, 'langgraph': 200, 'lg_lat': 2.06, 'adk': 200, 'adk_lat': 3.68}
+{'id': 'R02', 'ref': 160, 'langgraph': 160, 'lg_lat': 0.91, 'adk': 160, 'adk_lat': 0.89}
+{'id': 'R03', 'ref': 120, 'langgraph': 40, 'lg_lat': 0.78, 'adk': 80, 'adk_lat': 1.01}
+{'id': 'R04', 'ref': 40, 'langgraph': 40, 'lg_lat': 1.03, 'adk': 40, 'adk_lat': 0.96}
+{'id': 'R05', 'ref': 160, 'langgraph': 160, 'lg_lat': 0.82, 'adk': 160, 'adk_lat': 0.77}
+{'id': 'R06', 'ref': 120, 'langgraph': 120, 'lg_lat': 0.95, 'adk': 160, 'adk_lat': 0.8}
+{'id': 'R07', 'ref': 120, 'langgraph': 160, 'lg_lat': 3.26, 'adk': 200, 'adk_lat': 0.76}
+{'id': 'R08', 'ref': 160, 'langgraph': 160, 'lg_lat': 0.96, 'adk': 160, 'adk_lat': 0.83}
+{'id': 'R09', 'ref': 120, 'langgraph': 40, 'lg_lat': 0.86, 'adk': 120, 'adk_lat': 0.89}
+{'id': 'R10', 'ref': 160, 'langgraph': 200, 'lg_lat': 0.82, 'adk': 200, 'adk_lat': 0.78}
+{'mae_langgraph': 24, 'mae_adk': 20, 'lat_langgraph': 1.24, 'lat_adk': 1.14, 'concordancia_exata': 0.6, 'linhas_de_codigo': {'langgraph_avaliador': '≈35 (avaliador + prompt) dentro do subgrafo', 'adk_avaliador': '≈12 (LlmAgent + output_schema) + runner/sessão'}}
+[PlataformaEscolar] descoberta tag=redacao → ['CorretorENEM']
+[PlataformaEscolar] Task task-06643777 enviada → status=submitted
+[PlataformaEscolar] polling… status=submitted
+C:\Users\efrai\projetos\aula-viva-multiagente\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:5671: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+[PlataformaEscolar] polling… status=working
+[PlataformaEscolar] polling… status=working
+[PlataformaEscolar] polling… status=working
+[PlataformaEscolar] polling… status=working
+[PlataformaEscolar] polling… status=working
+[CorretorENEM] input-required: {"C1": 160, "C2": 120, "C3": 120, "C4": 160, "C5": 0}
+[PlataformaEscolar] professor(a) revisou: aprova
+[PlataformaEscolar] status final=completed | nota=560
+        submitted → working         avaliadores C1–C5 em execução
+          working → input-required  discrepância/auditor: aguardando professor
+   input-required → working         retomando com a decisão do professor
+          working → completed       nota proposta 560
