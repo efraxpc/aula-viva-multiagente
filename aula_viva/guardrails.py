@@ -16,7 +16,8 @@ PADROES_PII = [
     ("CPF", re.compile(r"\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b")),
     ("EMAIL", re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")),
     ("TELEFONE", re.compile(r"(?:\(?\d{2}\)?\s?)?9?\d{4}-\d{4}\b")),
-    ("NOME", re.compile(r"([Mm]eu nome é|[Mm]e chamo|[Ss]ou o aluno|[Ss]ou a aluna|[Aa]luno|[Aa]luna|[Ee]studante)\s+((?:[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+\s?){2,5})")),
+    ("NOME", re.compile(r"([Mm]eu nome é|[Mm]e chamo|[Ss]ou o aluno|[Ss]ou a aluna|[Aa]luno|[Aa]luna|[Ee]studante)\s+"
+                        r"([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+(?:\s+(?:d[aeo]s?\s+)?[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+){1,5})")),
     ("ESCOLA", re.compile(r"(Escola|Colégio|Colegio|E\.E\.|EMEF)\s+((?:[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wáéíóúâêôãõç]*\s?){1,6})")),
 ]
 

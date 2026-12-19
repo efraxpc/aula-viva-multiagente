@@ -1,0 +1,169 @@
+{
+  "task_id": "task-ee2605f6",
+  "context_id": "ctx-c7b9dd",
+  "sender": "PlataformaEscolar",
+  "recipient": "CorretorENEM",
+  "skill_id": "corrigir_redacao_enem",
+  "status": "completed",
+  "payload": {
+    "tema": "Desafios para combater a desinformação entre jovens no Brasil",
+    "redacao": "(omitida)"
+  },
+  "clarification_prompt": {
+    "tipo": "revisao_nota",
+    "mensagem": "Correção exige revisão do(a) professor(a) (regra de discrepância INEP / auditor).",
+    "notas_propostas": {
+      "C1": 120,
+      "C2": 120,
+      "C3": 80,
+      "C4": 80,
+      "C5": 0
+    },
+    "total_proposto": 400,
+    "achados_auditor": [
+      "política: revisão do(a) professor(a) obrigatória"
+    ],
+    "opcoes": {
+      "aprovar": "mantém as notas",
+      "editar": "envie {'notas': {...}}",
+      "rejeitar": "descarta e devolve ao professor"
+    }
+  },
+  "result": {
+    "notas": {
+      "C1": 120,
+      "C2": 120,
+      "C3": 80,
+      "C4": 80,
+      "C5": 0
+    },
+    "total": 400,
+    "justificativas": {
+      "C1": "[heurística] Nível 120: Domínio mediano da modalidade escrita formal, com alguns desvios gramaticais e de convenções da escrita.",
+      "C2": "[heurística] Nível 120: Desenvolve o tema por meio de argumentação previsível e apresenta domínio mediano do texto dissertativo-argumentativo, com proposição, argumentação e conclusão.",
+      "C3": "[heurística] Nível 80: Apresenta informações, fatos e opiniões relacionados ao tema, mas desorganizados ou contraditórios e limitados aos argumentos dos textos motivadores, em defesa de um ponto de vista.",
+      "C4": "[heurística] Nível 80: Articula as partes do texto, de forma insuficiente, com muitas inadequações, e apresenta repertório limitado de recursos coesivos.",
+      "C5": "[heurística] Nível 0: Não apresenta proposta de intervenção ou apresenta proposta não relacionada ao tema ou ao assunto (ou que desrespeita os direitos humanos)."
+    },
+    "devolutiva": "Devolutiva por competência:\nC1 (120/200): [heurística] Nível 120: Domínio mediano da modalidade escrita formal, com alguns desvios gramaticais e de convenções da escrita.\nC2 (120/200): [heurística] Nível 120: Desenvolve o tema por meio de argumentação previsível e apresenta domínio mediano do texto dissertativo-argumentativo, com proposição, a\nC3 (80/200): [heurística] Nível 80: Apresenta informações, fatos e opiniões relacionados ao tema, mas desorganizados ou contraditórios e limitados aos argumentos dos textos \nC4 (80/200): [heurística] Nível 80: Articula as partes do texto, de forma insuficiente, com muitas inadequações, e apresenta repertório limitado de recursos coesivos.\nC5 (0/200): [heurística] Nível 0: Não apresenta proposta de intervenção ou apresenta proposta não relacionada ao tema ou ao assunto (ou que desrespeita os direitos humanos)\nPróximo passo: reescreva o parágrafo mais fraco.",
+    "auditoria": [
+      "política: revisão do(a) professor(a) obrigatória"
+    ],
+    "revisado_por_professor": true,
+    "degradado": [],
+    "consenso_rodadas": [
+      {
+        "competencia": "C1",
+        "inicial": {
+          "analitica": 120,
+          "holistica": 120
+        },
+        "debate": false,
+        "pesos": {
+          "analitica": 0.5,
+          "holistica": 0.5
+        },
+        "media_ponderada": 120.0,
+        "final": 120
+      },
+      {
+        "competencia": "C2",
+        "inicial": {
+          "analitica": 120,
+          "holistica": 120
+        },
+        "debate": false,
+        "pesos": {
+          "analitica": 0.5,
+          "holistica": 0.5
+        },
+        "media_ponderada": 120.0,
+        "final": 120
+      },
+      {
+        "competencia": "C3",
+        "inicial": {
+          "analitica": 80,
+          "holistica": 80
+        },
+        "debate": false,
+        "pesos": {
+          "analitica": 0.5,
+          "holistica": 0.5
+        },
+        "media_ponderada": 80.0,
+        "final": 80
+      },
+      {
+        "competencia": "C4",
+        "inicial": {
+          "analitica": 80,
+          "holistica": 80
+        },
+        "debate": false,
+        "pesos": {
+          "analitica": 0.5,
+          "holistica": 0.5
+        },
+        "media_ponderada": 80.0,
+        "final": 80
+      },
+      {
+        "competencia": "C5",
+        "inicial": {
+          "analitica": 0,
+          "holistica": 0
+        },
+        "debate": false,
+        "pesos": {
+          "analitica": 0.5,
+          "holistica": 0.5
+        },
+        "media_ponderada": 0.0,
+        "final": 0
+      }
+    ],
+    "discrepancia": {
+      "por_competencia": {},
+      "dif_total": 0,
+      "discrepante": false
+    },
+    "auditoria_antes": {
+      "C1": 120,
+      "C2": 120,
+      "C3": 80,
+      "C4": 80,
+      "C5": 0
+    },
+    "decisao_professor": {
+      "acao": "aprovar",
+      "professor": "prof-demo"
+    }
+  },
+  "history": [
+    {
+      "from_state": "submitted",
+      "to_state": "working",
+      "note": "avaliadores C1–C5 em execução",
+      "timestamp": "2026-12-19T14:35:56.228822+00:00"
+    },
+    {
+      "from_state": "working",
+      "to_state": "input-required",
+      "note": "discrepância/auditor: aguardando professor",
+      "timestamp": "2026-12-19T14:35:56.276091+00:00"
+    },
+    {
+      "from_state": "input-required",
+      "to_state": "working",
+      "note": "retomando com a decisão do professor",
+      "timestamp": "2026-12-19T14:35:58.231569+00:00"
+    },
+    {
+      "from_state": "working",
+      "to_state": "completed",
+      "note": "nota proposta 400",
+      "timestamp": "2026-12-19T14:35:58.236689+00:00"
+    }
+  ]
+}

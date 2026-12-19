@@ -1,0 +1,46 @@
+{
+  "name": "CorretorENEM",
+  "description": "Pré-corrige redações no modelo ENEM pelas 5 competências da Cartilha do Participante INEP 2025, com duas avaliações independentes, consenso ponderado, auditor e revisão do professor em discrepância.",
+  "url": "http://127.0.0.1:2024/a2a",
+  "version": "1.0.0",
+  "protocolVersion": "0.3.0",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false,
+    "stateTransitionHistory": true
+  },
+  "authentication": {
+    "schemes": [
+      "bearer"
+    ]
+  },
+  "defaultInputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "corrigir_redacao_enem",
+      "name": "Correção de redação ENEM (C1–C5)",
+      "description": "Recebe {redacao, tema} e devolve RelatorioCorrecao (notas C1–C5, total, devolutiva, auditoria). Pode pedir input-required quando a regra de discrepância INEP exige o professor.",
+      "tags": [
+        "educacao",
+        "redacao",
+        "enem",
+        "avaliacao"
+      ],
+      "examples": [
+        "{\"tema\": \"Desafios para combater a desinformação entre jovens no Brasil\", \"redacao\": \"...\"}"
+      ],
+      "inputModes": [
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json"
+      ]
+    }
+  ]
+}

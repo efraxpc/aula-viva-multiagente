@@ -1,0 +1,45 @@
+{
+  "name": "CopilotoProfessor",
+  "description": "Gera planos de aula alinhados a habilidades BNCC (códigos validados) com adaptações DUA.",
+  "url": "http://127.0.0.1:2024/a2a",
+  "version": "1.0.0",
+  "protocolVersion": "0.3.0",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false,
+    "stateTransitionHistory": true
+  },
+  "authentication": {
+    "schemes": [
+      "bearer"
+    ]
+  },
+  "defaultInputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "planejar_aula",
+      "name": "Plano de aula BNCC",
+      "description": "Pedido em linguagem natural → PlanoDeAula.",
+      "tags": [
+        "educacao",
+        "bncc",
+        "planejamento"
+      ],
+      "examples": [
+        "Plano de frações para o 6º ano com aluno com TEA"
+      ],
+      "inputModes": [
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "modelo": "gemini-3.5-flash-lite",
+  "c1": [
+    {
+      "id": "R01",
+      "ref": 200,
+      "adk_nota": 200,
+      "latencia_s": 3.68,
+      "eventos": 1
+    },
+    {
+      "id": "R02",
+      "ref": 160,
+      "adk_nota": 160,
+      "latencia_s": 0.89,
+      "eventos": 1
+    },
+    {
+      "id": "R03",
+      "ref": 120,
+      "adk_nota": 80,
+      "latencia_s": 1.01,
+      "eventos": 1
+    },
+    {
+      "id": "R04",
+      "ref": 40,
+      "adk_nota": 40,
+      "latencia_s": 0.96,
+      "eventos": 1
+    },
+    {
+      "id": "R05",
+      "ref": 160,
+      "adk_nota": 160,
+      "latencia_s": 0.77,
+      "eventos": 1
+    },
+    {
+      "id": "R06",
+      "ref": 120,
+      "adk_nota": 160,
+      "latencia_s": 0.8,
+      "eventos": 1
+    },
+    {
+      "id": "R07",
+      "ref": 120,
+      "adk_nota": 200,
+      "latencia_s": 0.76,
+      "eventos": 1
+    },
+    {
+      "id": "R08",
+      "ref": 160,
+      "adk_nota": 160,
+      "latencia_s": 0.83,
+      "eventos": 1
+    },
+    {
+      "id": "R09",
+      "ref": 120,
+      "adk_nota": 120,
+      "latencia_s": 0.89,
+      "eventos": 1
+    },
+    {
+      "id": "R10",
+      "ref": 160,
+      "adk_nota": 200,
+      "latencia_s": 0.78,
+      "eventos": 1
+    }
+  ],
+  "agenttool": {
+    "id": "R01",
+    "saida_coordenador": "```json\n{\n  \"nota\": 200,\n  \"justificativa\": \"O texto apresenta excelente domínio da modalidade escrita formal da língua portuguesa e de escolha de registro. A estrutura sintática é complexa e bem desenvolvida, com pontuação correta e ausência de desvios gramaticais ou de convenções da escrita.\"\n}\n``",
+    "latencia_s": 2.65,
+    "eventos": 3
+  }
+}

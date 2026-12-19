@@ -1,0 +1,72 @@
+[
+  {
+    "estrategia": "reject",
+    "pedido1": "completed",
+    "pedido2": "rejected",
+    "execucoes_llm": 1,
+    "tempo_total_s": 1.51,
+    "log": [
+      "11:35:41 [pedido2] REJEITADO: thread prof-1 ocupada",
+      "11:35:42 [pedido1] concluído"
+    ]
+  },
+  {
+    "estrategia": "enqueue",
+    "pedido1": "completed",
+    "pedido2": "completed",
+    "execucoes_llm": 2,
+    "tempo_total_s": 3.0,
+    "log": [
+      "11:35:43 [pedido2] ENFILEIRADO atrás da execução em curso",
+      "11:35:44 [pedido1] concluído",
+      "11:35:45 [pedido2] concluído"
+    ]
+  },
+  {
+    "estrategia": "interrupt",
+    "pedido1": "canceled",
+    "pedido2": "completed",
+    "execucoes_llm": 2,
+    "tempo_total_s": 2.03,
+    "log": [
+      "11:35:46 [pedido2] INTERRUPT: cancelando execução ativa",
+      "11:35:46 [pedido1] CANCELADO por interrupt",
+      "11:35:47 [pedido2] concluído"
+    ]
+  },
+  {
+    "estrategia": "aula_viva",
+    "pedido1": "completed",
+    "pedido2": "completed",
+    "execucoes_llm": 2,
+    "tempo_total_s": 3.03,
+    "log": [
+      "11:35:48 [pedido2] ENFILEIRADO atrás da execução em curso",
+      "11:35:49 [pedido1] concluído",
+      "11:35:50 [pedido2] concluído"
+    ]
+  },
+  {
+    "estrategia": "enqueue (mesma redação 2×)",
+    "pedido1": "completed",
+    "pedido2": "completed",
+    "execucoes_llm": 2,
+    "tempo_total_s": 3.01,
+    "log": [
+      "11:35:51 [pedido2] ENFILEIRADO atrás da execução em curso",
+      "11:35:52 [pedido1] concluído",
+      "11:35:53 [pedido2] concluído"
+    ]
+  },
+  {
+    "estrategia": "aula_viva (mesma redação 2×)",
+    "pedido1": "completed",
+    "pedido2": "rejected_duplicate",
+    "execucoes_llm": 1,
+    "tempo_total_s": 1.5,
+    "log": [
+      "11:35:54 [pedido2] REJECT idempotente: redação 82df0c5ec4575d87 já corrigida/em correção nesta thread",
+      "11:35:55 [pedido1] concluído"
+    ]
+  }
+]

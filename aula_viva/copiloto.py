@@ -16,10 +16,12 @@ from __future__ import annotations
 import json
 import re
 import uuid
+from typing import Annotated, TypedDict
 
-from langchain_core.messages import AIMessage, HumanMessage, RemoveMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AnyMessage, AIMessage, HumanMessage, RemoveMessage, SystemMessage, ToolMessage
 from langchain_core.tools import tool
 from langgraph.graph import END, START, StateGraph
+from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode, tools_condition
 from pydantic import BaseModel, Field
 
@@ -268,15 +270,12 @@ def construir_copiloto():
 
 
 # ------------------------------------------------------------------ baseline ReAct puro (R6)
+class S(TypedDict):
+    messages: Annotated[list[AnyMessage], add_messages]
+
+
 def plano_react_puro(pedido: str, intencao: dict | None = None, max_voltas: int = 6) -> dict:
     """Um único agente ReAct (agente ⇄ ToolNode) que busca e escreve o plano sozinho, sem planner nem revisor."""
-    from typing import Annotated, TypedDict
-    from langchain_core.messages import AnyMessage
-    from langgraph.graph.message import add_messages
-
-    class S(TypedDict):
-        messages: Annotated[list[AnyMessage], add_messages]
-
     it = Intencao(**intencao) if intencao else Intencao(acao="planejar", recurso="plano_de_aula")
     sistema = SystemMessage(content=PROMPT_BUSCADOR.replace("Quando tiver de 2 a 4 habilidades pertinentes, responda "
                                                             "listando apenas os códigos escolhidos e por quê, sem chamar tools.",

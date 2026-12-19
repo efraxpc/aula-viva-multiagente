@@ -12,6 +12,7 @@ AGENTE ReAct (loop com tools). Logo o sistema está no nível "Router que delega
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from pathlib import Path
 
@@ -85,7 +86,8 @@ def responder(state: AulaVivaState) -> dict:
         p = state["plano"]
         if "titulo" in p:
             ex = "\n".join(f"  {i + 1}. [{e['habilidade']}|{e['nivel']}] {e['enunciado']}" for i, e in enumerate(p["exercicios"]))
-            texto = (f"{p['titulo']} — {p['componente']} {p['ano']}º ano ({p['duracao_min']} min)\n"
+            ano = re.sub(r"\D", "", str(p["ano"])).lstrip("0") or str(p["ano"])
+            texto = (f"{p['titulo']} — {p['componente']} {ano}º ano ({p['duracao_min']} min)\n"
                      f"Habilidades BNCC: {', '.join(p['habilidades'])}\nEtapas: " + " | ".join(p["etapas"]) +
                      f"\nExercícios:\n{ex}" + (f"\nAdaptações DUA: {'; '.join(p['adaptacoes_dua'])}" if p.get("adaptacoes_dua") else "")
                      + (f"\nPendências do revisor: {p['pendencias_revisor']}" if p.get("pendencias_revisor") else ""))

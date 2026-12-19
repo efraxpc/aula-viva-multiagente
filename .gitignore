@@ -6,3 +6,4 @@ docs/_*.html
 *.sqlite-*
 .langgraph_api/
 traces/
+frameworks/.venv-adk/
