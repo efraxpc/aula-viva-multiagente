@@ -1,37 +1,37 @@
 # Rubrica R1–R29 — status Aula Viva
 
-Legenda: ⬜ planejado · 🟡 parcial · ✅ demonstrado. Detalhes em `PROPOSTA.md` §4.
+Legenda: ⬜ planejado · 🟡 parcial · ✅ demonstrado. Evidência = arquivo:linha (código) + evidência de execução. Relatório: `docs/RELATORIO.md`.
 
-| # | Requisito | Componente-alvo | Aula | Status | Evidência |
-|---|---|---|---|---|---|
-| R1 | StateGraph que reproduz o raciocínio do agente LangChain anterior | Grafo pai `AulaVivaState`; seção justificando a troca de domínio e o raciocínio herdado (números em código, LLM interpreta, RAG de normas) — **ver decisão 1** | 1 | ⬜ | — |
-| R2 | Persistência com checkpointer + threads | `SqliteSaver`; demo: fechar processo e retomar a mesma thread do professor | 1 | ⬜ | — |
-| R3 | Gestão do histórico (trim/filter/merge) | `trim_messages` por tokens + `RemoveMessage` de tool messages antigas | 1 | ⬜ | — |
-| R4 | Classificar como LLM Call/Chain/Router e justificar | Seção no relatório: Router no topo, Chain no pipeline de correção, agentes ReAct embaixo | 1 | ⬜ | — |
-| R5 | ReAct com `ToolNode` + `tools_condition` | Buscador de habilidades BNCC escrito à mão (sem prebuilt) | 2 | ⬜ | — |
-| R6 | Reflexion ou Plan-and-Execute + comparação com ReAct | Copiloto P&E + Reescritor Reflexion; tabela de 10 casos (qualidade, latência, custo) | 2 | ⬜ | — |
-| R7 | Supervisor com subgraphs + especialista que compõe resultado | Supervisor → subgrafos Copiloto/Corretor; Corretor compõe relatório final | 3 | ⬜ | — |
-| R8 | ≥1 dos 5 workflows | Hierárquico (supervisor → subgrafos) + Reflection (revisor) = Híbrido | 3 | ⬜ | — |
-| R9 | Comparar LangGraph × AutoGen/TaskWeaver/OpenAI Agents SDK | Tabela com critérios objetivos (estado, HITL, persistência, observabilidade, paralelismo) LangGraph × OpenAI Agents SDK | 3 | ⬜ | — |
-| R10 | Protocolo de cooperação: memória compartilhada vs privada | Estado pai compartilhado; schema privado dos avaliadores (seção 2) | 3 | ⬜ | — |
-| R11 | Verificação cruzada/routing supervisionado E2E com evidência de mudança | Auditor revisa notas dos avaliadores; caso "antes/depois" em que a nota C5 muda após auditoria | 3 | ⬜ | — |
-| R12 | ≥1 troca A2A (Agent Card, tarefa assíncrona) | Agent Card do Corretor + cliente A2A "plataforma escolar" enviando Task e consultando status | 4 | ⬜ | — |
-| R13 | Avaliar por escrito se ACP se aplica | Análise: cobrança por correção com escrow liberado após aceite do professor (oráculo = auditor+HITL); conclusão justificada | 4 | ⬜ | — |
-| R14 | Saída estruturada + streaming | `NotaCompetencia`, `PlanoDeAula` (Pydantic); streaming de progresso C1…C5 na UI | 4 | ⬜ | — |
-| R15 | HITL interrupt/authorize/resume real | Professor confirma/edita nota em divergência (regra INEP 80/100) | 4–5 | ⬜ | — |
-| R16 | Estratégia de double-texting | Mesma redação 2× na mesma thread → **reject** (hash do texto) e reaproveita resultado; pedido diferente → enqueue | 5 | ⬜ | — |
-| R17 | Guardrails + autonomia/engano/responsabilização | Guardrails 4 camadas (menores, LGPD, ECA Digital); seção ética com riscos concretos (nota injusta, viés regional, aluno se passando por professor) | 5 | ⬜ | — |
-| R18 | Deploy LangServe ou LangGraph Platform | `langgraph.json` + `langgraph dev` (assistants/threads/runs) | 6 | ⬜ | — |
-| R19 | Observabilidade LangSmith | `LANGSMITH_TRACING=true`; projeto `aula-viva`; capturas de traces | 6 | ⬜ | — |
-| R20 | Supabase + PGVector (se houver RAG) | Tabelas `bncc_habilidades` e `inep_grade` com embeddings; fallback FAISS/in-memory no modo dummy | 6 | ⬜ | — |
-| R21 | Dataset + avaliadores multiagente | Dataset LangSmith com ~30 redações Essay-BR (notas C1–C5 conhecidas) + 10 pedidos de plano | 6 | ⬜ | — |
-| R22 | Avaliar resposta / passo / trajetória | Resposta: erro absoluto da nota total e por competência (QWK); passo: auditor e roteamento corretos; trajetória: ordem esperada de nós | 6 | ⬜ | — |
-| R23 | Tracing em produção + correção de erro real | Achar falha real em trace (ex.: C1 punindo citação), corrigir prompt/ferramenta, captura antes/depois | 6 | ⬜ | — |
-| R24 | Nomear o padrão de cada mecanismo | Tabela mecanismo → Router / Supervisor / Consenso / (Blackboard e Contract-Net discutidos e descartados) | 7 | ⬜ | — |
-| R25 | Reconstruir ≥1 parte para cumprir o padrão | Supervisor reescrito como Agent Router (intenção estruturada + whitelist de capacidades) | 7 | ⬜ | — |
-| R26 | Consenso ponderado em ponto de divergência | Consenso entre 2 passadas por competência + auditor com pesos; debate até tolerância de 40 pts | 7 | ⬜ | — |
-| R27 | Auditor (Instruction Fidelity) ou Watchdog + retry | Auditor contra a grade INEP **e** watchdog (`asyncio.wait_for` + retry exponencial) nos avaliadores | 7 | ⬜ | — |
-| R28 | Diagnóstico da versão prévia e rediseño hierárquico com AgentTool | v1 monolítica (1 prompt corrige tudo) → v2 hierárquica: cada avaliador exposto como tool (AgentTool) ao coordenador | 3, 7 | ⬜ | — |
-| R29 | Comparar 1 componente em 2 frameworks | Avaliador de competência C1 em LangGraph × Google ADK (código, controle, tracing, HITL) | 3, 7 | ⬜ | — |
+| # | Requisito | Status | Evidência |
+|---|---|---|---|
+| R1 | StateGraph reproduzindo o raciocínio do agente anterior | ✅ | `aula_viva/grafo.py:102` (construir_grafo), `aula_viva/estado.py:82` (AulaVivaState); continuidade justificada em RELATORIO §1 (risco: domínio novo, aceito pelo professor em 30/11 01:59:03) |
+| R2 | Checkpointer + threads entre execuções | ✅ | `grafo.py:125` (SqliteSaver); `docs/evidencias/demo_real_retomar.txt` (novo processo, 7 checkpoints); `tests/test_aula_viva.py::test_r2_persistencia_sqlite_entre_instancias` |
+| R3 | Trimming/filtering/merging | ✅ | `grafo.py:37` (trim_messages + RemoveMessage); `copiloto.py:148` (remove msgs do ReAct); `test_r3_trim_remove_mensagens_antigas` |
+| R4 | Classificação LLM Call/Chain/Router | ✅ | RELATORIO §2; docstring `grafo.py:1-12` |
+| R5 | ReAct com ToolNode + tools_condition | ✅ | `copiloto.py:250` (ToolNode), `copiloto.py:261` (tools_condition); `demo_real_retomar.txt` (5 tool calls reais); `test_r5_react_toolnode_tools_condition` |
+| R6 | Reflexion/P&E comparado ao ReAct | ✅ | `copiloto.py:67` (planejador P&E), `copiloto.py:221-236` (revisor Reflexion), `copiloto.py:277` (baseline ReAct); `avaliacao_gemini.json → planos`; `figuras/f5_react_vs_pe.png`; RELATORIO §3.2 |
+| R7 | Supervisor com subgraphs compondo resultado | ✅ | `grafo.py:107-108` (subgrafos como nós), `grafo.py:76` (responder compõe); `demo_real_auto.txt` |
+| R8 | ≥1 dos 5 workflows | ✅ | híbrido hierárquico + reflexão: `corretor.py:161` (Send fan-out), `copiloto.py:232`; RELATORIO §3.3 |
+| R9 | LangGraph × outro orquestrador | ✅ | tabela LangGraph × OpenAI Agents SDK, RELATORIO §3.3 |
+| R10 | Memória compartilhada × privada | ✅ | `estado.py:1-11` e schemas `CopilotoState`/`CorretorState`; `test_r8_r10_fanout_e_memoria_privada` |
+| R11 | Verificação cruzada com efeito no resultado | ✅ | `corretor.py:216` (debate/consenso), `corretor.py:267` (auditor); 7/10 HITL em `avaliacao_gemini.json`; `test_r11_r27_auditor_muda_resultado` |
+| R12 | Troca A2A (Agent Card, Task assíncrona) | ✅ | `aula_viva/a2a.py:45` (AgentCard), `a2a.py:107` (RegistroA2A); `a2a/agent-card-corretor.json`; `docs/evidencias/a2a_task.json`; `/.well-known/agent.json` (`aula_viva/webapp.py`); `test_r12_a2a_task_ciclo_de_estados` |
+| R13 | Avaliação escrita do ACP | ✅ | RELATORIO §3.4 (não se aplica hoje; desenho escrow + oráculo HITL para marketplace) |
+| R14 | Saída estruturada + streaming | ✅ | `estado.py:33-80` (Pydantic); `corretor.py:42` (get_stream_writer); `demo.py:86` (stream updates+custom, subgraphs) |
+| R15 | HITL interrupt/authorize/resume real | ✅ | `corretor.py:322` (interrupt); `demo_real_auto.txt`; `deploy_langgraph_dev.json` (resume via API); `test_r15_hitl_interrupt_authorize_resume` |
+| R16 | Estratégia de double-texting | ✅ | `aula_viva/double_texting.py`; `docs/evidencias/double_texting.json`; `figuras/f7_double_texting.png`; `test_r16_double_texting_politica` |
+| R17 | Guardrails + autonomia/decepção/responsabilização | ✅ | `aula_viva/guardrails.py`; `grafo.py:136` (kill switch); RELATORIO §3.5 (alto risco estilo AI Act); `test_r17_*` |
+| R18 | Deploy LangServe/LangGraph Platform | ✅ | `langgraph.json`, `aula_viva/servidor.py`; `scripts/cliente_deploy.py` → `deploy_langgraph_dev.json` (assistants/threads/runs, `langgraph dev` local) |
+| R19 | Observabilidade LangSmith | 🟡 | `aula_viva/observabilidade.py:24` (liga LangSmith com chave) + TracerLocal; **requer `LANGSMITH_API_KEY`** para capturas |
+| R20 | Supabase + PGVector | 🟡 | `infra/supabase_pgvector.sql`, `scripts/indexar_supabase.py`, `aula_viva/dados.py:105` (SupabasePGVectorStore); **requer `SUPABASE_DB_URL`**; hoje roda o fallback local explícito |
+| R21 | Dataset + avaliadores multiagente | ✅ | `avaliacao/datasets.py`, `avaliacao/avaliadores.py`; `scripts/avaliar.py` (upload LangSmith com `--langsmith` quando houver chave) |
+| R22 | Resposta / passo / trajetória | ✅ | `avaliacao/avaliadores.py`; `avaliacao_gemini.json`; `figuras/f3_granularidades.png` |
+| R23 | Tracing + correção de erro real | ✅ | `docs/ERRO_PRODUCAO.md`; `corretor.py:122` (copy_context); traces ANTES/DEPOIS em `docs/evidencias/erro_producao/`; `figuras/f6_erro_producao.png` (tracer local; captura LangSmith pendente da chave) |
+| R24 | Nomear padrão de cada mecanismo | ✅ | tabela RELATORIO §3.7 |
+| R25 | Reconstruir parte para o padrão | ✅ | `router.py:29` (v1 if/else) → `router.py:21,73,78` (Agent Router + whitelist); `figuras/f4_router.png` (65%→100%); `test_r25_*` |
+| R26 | Consenso ponderado em divergência real | ✅ | `corretor.py:216`; `data/pesos_consenso.json`; `figuras/f2_consenso.png`, `f9_consenso_v1_v2.png` (MAE total 112→72) |
+| R27 | Auditor ou Watchdog + retry | ✅ (ambos) | `corretor.py:267` (auditor), `corretor.py:113` (watchdog); `demo_real_auto.txt` (timeouts reais recuperados); `test_r27_watchdog_retry` |
+| R28 | Diagnóstico + redesenho hierárquico com AgentTool | ✅ | `aula_viva/agent_tool.py`; `docs/evidencias/agenttool.json`; `figuras/f8_agenttool_frameworks.png`; `test_r28_agenttool_isola_falha` |
+| R29 | 1 componente em 2 frameworks | ✅ | `frameworks/adk_avaliador_c1.py` (Google ADK, AgentTool nativo); `docs/evidencias/adk_c1.json`, `frameworks_c1.json`; RELATORIO §3.7 |
 
-**Contagem:** ✅ 0 · 🟡 0 · ⬜ 29.
+**Contagem:** ✅ 27 · 🟡 2 · ⬜ 0.
