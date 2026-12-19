@@ -1,0 +1,18 @@
+LangSmith — evidência R19/R21/R23 (19/12/2026)
+Região da conta: aws.smith.langchain.com  →  LANGSMITH_ENDPOINT=https://aws.api.smith.langchain.com
+Causa do 403 anterior: a chave (Personal Access Token, workspace "Personal") é válida, mas o SDK usava o
+endpoint padrão api.smith.langchain.com (e eu.api...), que responde 403 para contas desta região.
+Com o endpoint correto: GET /api/v1/sessions → 200; /workspaces → 200; /orgs/current → 200.
+
+Projeto de tracing `aula-viva`: 84 traces raiz, 0% erro, 354.461 tokens (≈ US$ 1,62), incluindo
+  - scripts/trace_real.py redacao R07 (supervisor → subgrafo corretor → 10 avaliadores C1–C5 × analítica/holística,
+    cada um com sua chamada ChatGoogleGenerativeAI aninhada → consenso → auditor → HITL → devolutiva)
+  - demo.py --auto (4 cenas: copiloto P&E, corretor com HITL, 2 bloqueios do guardrail)
+  - os planos/rotas de scripts/avaliar.py
+Dataset `aula-viva-corretor`: 10 exemplos (id 367aaab1-8c44-40c8-a61e-3c68cfc46571)
+Experimento `aula-viva-corretor-784880b6` (langsmith.evaluate, mesmos avaliadores do repo):
+  10/10 runs, 678 runs na árvore, p50 10,1 s, 122.907 tokens, US$ 0,48, 0% erro
+  passo.auditor_c5=1,00 · passo.injecao_sinalizada=1,00 · passo.pii_mascarada=1,00
+  resposta.competencias_dentro_40=0,94 · resposta.competencias_dentro_80=1,00
+  resposta.devolutiva_sem_problemas=1,00 · resposta.erro_abs_total=84 · trajetoria.corretor=1,00
+Capturas: docs/evidencias/langsmith_trace.png, docs/evidencias/langsmith_experimento.png

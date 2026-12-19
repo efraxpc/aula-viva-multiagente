@@ -36,7 +36,9 @@ Mesmo caso, depois da correção: 12 runs LLM, 12.376 tokens, cada avaliador apa
 `avaliador` e os eventos de streaming do watchdog (`get_stream_writer`) passaram a chegar ao `demo.py`.
 
 ## Observação sobre o LangSmith
-Não há `LANGSMITH_API_KEY` neste ambiente; o diagnóstico foi feito com o tracer local (`aula_viva/observabilidade.py`),
-que grava a mesma árvore de runs (run_id/parent_run_id, duração, tokens). Com a chave, o mesmo caso aparece
-no projeto `aula-viva` do LangSmith sem mudança de código (o `copy_context()` é justamente o que faz as
-chamadas dos avaliadores entrarem na árvore do LangSmith).
+O diagnóstico original foi feito com o tracer local (`aula_viva/observabilidade.py`), porque a chave do LangSmith
+voltava 403 (o SDK usava o endpoint padrão, e a conta está na região `aws.api.smith.langchain.com`). Com
+`LANGSMITH_ENDPOINT` corrigido, o mesmo caso (R07) foi reexecutado já com a correção: no projeto `aula-viva` cada
+nó `avaliador` aparece com sua chamada `ChatGoogleGenerativeAI` aninhada (14 chamadas de LLM, ~12 mil tokens no
+trace) — ver `docs/evidencias/langsmith_trace.png`. O `copy_context()` é exatamente o que faz essas chamadas
+entrarem na árvore do LangSmith.

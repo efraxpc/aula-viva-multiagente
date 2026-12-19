@@ -23,6 +23,7 @@ for i, l in enumerate(linhas):
     out.append(l)
 html = markdown.markdown("\n".join(out), extensions=["tables", "fenced_code", "sane_lists"])
 html = html.replace('src="figuras/', f'src="{(DOCS / "figuras").as_uri()}/')
+html = html.replace('src="evidencias/', f'src="{(DOCS / "evidencias").as_uri()}/')
 css = """
 @page { size: A4; margin: 16mm 14mm; }
 body { font-family: 'Segoe UI', Inter, Arial, sans-serif; font-size: 10pt; line-height: 1.42; color: #1d2330; }
