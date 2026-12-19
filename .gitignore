@@ -2,3 +2,6 @@
 __pycache__/
 .venv/
 docs/_*.html
+*.sqlite
+*.sqlite-*
+.langgraph_api/

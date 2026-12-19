@@ -1,0 +1,68 @@
+{
+  "fonte": "INEP. A redação no Enem 2025: Cartilha do Participante. Brasília: Inep/MEC, 2025. https://download.inep.gov.br/publicacoes/institucionais/avaliacoes_e_exames_da_educacao_basica/a_redacao_no_enem_2025_cartilha_do_participante.pdf",
+  "nota_transcricao": "Enunciados das competências e regra de discrepância transcritos das p. 6-7 (PDF p. 8-9). Descritores de nível resumidos a partir dos quadros de cada competência (PDF p. 20-40); trechos com fonte não extraível foram transcritos manualmente e podem ter pequenas diferenças de redação.",
+  "niveis_validos": [0, 40, 80, 120, 160, 200],
+  "regra_discrepancia": {
+    "total_maior_que": 100,
+    "competencia_maior_que": 80,
+    "texto": "Considera-se discrepância quando as notas atribuídas pelos(as) avaliadores(as) diferirem em mais de 100 pontos no total ou obtiverem diferença superior a 80 pontos em qualquer uma das competências (Cartilha 2025, p. 7)."
+  },
+  "competencias": {
+    "C1": {
+      "enunciado": "Demonstrar domínio da modalidade escrita formal da língua portuguesa.",
+      "niveis": {
+        "200": "Excelente domínio da modalidade escrita formal e de escolha de registro; desvios gramaticais ou de convenções da escrita aceitos somente como excepcionalidade e quando não caracterizam reincidência.",
+        "160": "Bom domínio da modalidade escrita formal, com poucos desvios gramaticais e de convenções da escrita.",
+        "120": "Domínio mediano da modalidade escrita formal, com alguns desvios gramaticais e de convenções da escrita.",
+        "80": "Domínio insuficiente da modalidade escrita formal, com muitos desvios gramaticais, de escolha de registro e de convenções da escrita.",
+        "40": "Domínio precário da modalidade escrita formal, de forma sistemática, com diversificados e frequentes desvios.",
+        "0": "Desconhecimento da modalidade escrita formal da língua portuguesa."
+      }
+    },
+    "C2": {
+      "enunciado": "Compreender a proposta de redação e aplicar conceitos das várias áreas de conhecimento para desenvolver o tema dentro dos limites estruturais do texto dissertativo-argumentativo em prosa.",
+      "niveis": {
+        "200": "Desenvolve o tema por meio de argumentação consistente, a partir de um repertório sociocultural produtivo, e apresenta excelente domínio do texto dissertativo-argumentativo.",
+        "160": "Desenvolve o tema por meio de argumentação consistente e apresenta bom domínio do texto dissertativo-argumentativo, com proposição, argumentação e conclusão.",
+        "120": "Desenvolve o tema por meio de argumentação previsível e apresenta domínio mediano do texto dissertativo-argumentativo, com proposição, argumentação e conclusão.",
+        "80": "Desenvolve o tema recorrendo à cópia de trechos dos textos motivadores ou apresenta domínio insuficiente do texto dissertativo-argumentativo, não atendendo à estrutura com proposição, argumentação e conclusão.",
+        "40": "Apresenta o assunto, tangenciando o tema, ou demonstra domínio precário do texto dissertativo-argumentativo, com traços constantes de outros tipos textuais.",
+        "0": "Fuga ao tema/não atendimento à estrutura dissertativo-argumentativa. Nestes casos a redação recebe nota 0 (zero) e é anulada."
+      }
+    },
+    "C3": {
+      "enunciado": "Selecionar, relacionar, organizar e interpretar informações, fatos, opiniões e argumentos em defesa de um ponto de vista.",
+      "niveis": {
+        "200": "Apresenta informações, fatos e opiniões relacionados ao tema proposto, de forma consistente e organizada, configurando autoria, em defesa de um ponto de vista.",
+        "160": "Apresenta informações, fatos e opiniões relacionados ao tema, de forma organizada, com indícios de autoria, em defesa de um ponto de vista.",
+        "120": "Apresenta informações, fatos e opiniões relacionados ao tema, limitados aos argumentos dos textos motivadores e pouco organizados, em defesa de um ponto de vista.",
+        "80": "Apresenta informações, fatos e opiniões relacionados ao tema, mas desorganizados ou contraditórios e limitados aos argumentos dos textos motivadores, em defesa de um ponto de vista.",
+        "40": "Apresenta informações, fatos e opiniões pouco relacionados ao tema ou incoerentes e sem defesa de um ponto de vista.",
+        "0": "Apresenta informações, fatos e opiniões não relacionados ao tema e sem defesa de um ponto de vista."
+      }
+    },
+    "C4": {
+      "enunciado": "Demonstrar conhecimento dos mecanismos linguísticos necessários para a construção da argumentação.",
+      "niveis": {
+        "200": "Articula bem as partes do texto e apresenta repertório diversificado de recursos coesivos.",
+        "160": "Articula as partes do texto, com poucas inadequações, e apresenta repertório diversificado de recursos coesivos.",
+        "120": "Articula as partes do texto, de forma mediana, com inadequações, e apresenta repertório pouco diversificado de recursos coesivos.",
+        "80": "Articula as partes do texto, de forma insuficiente, com muitas inadequações, e apresenta repertório limitado de recursos coesivos.",
+        "40": "Articula as partes do texto de forma precária.",
+        "0": "Não articula as informações."
+      }
+    },
+    "C5": {
+      "enunciado": "Elaborar proposta de intervenção para o problema abordado, respeitando os direitos humanos.",
+      "elementos": ["agente", "ação", "modo/meio", "efeito/finalidade", "detalhamento"],
+      "niveis": {
+        "200": "Elabora muito bem proposta de intervenção, detalhada, relacionada ao tema e articulada à discussão desenvolvida no texto (5 elementos válidos).",
+        "160": "Elabora bem proposta de intervenção relacionada ao tema e articulada à discussão desenvolvida no texto (4 elementos).",
+        "120": "Elabora, de forma mediana, proposta de intervenção relacionada ao tema e articulada à discussão desenvolvida no texto (3 elementos).",
+        "80": "Elabora, de forma insuficiente, proposta de intervenção relacionada ao tema, ou não articulada com a discussão desenvolvida no texto (2 elementos).",
+        "40": "Apresenta proposta de intervenção vaga, precária ou relacionada apenas ao assunto (1 elemento).",
+        "0": "Não apresenta proposta de intervenção ou apresenta proposta não relacionada ao tema ou ao assunto (ou que desrespeita os direitos humanos)."
+      }
+    }
+  }
+}

@@ -1,0 +1,137 @@
+"""Grafo PAI do Aula Viva (R1–R4, R7, R8).
+
+    START ─► higienizar (trim/RemoveMessage) ─► guardrail_entrada ─► roteador (Agent Router + whitelist)
+          ─┬─► copiloto  (SUBGRAFO: Plan-and-Execute + ReAct + Reflexion) ─┐
+           ├─► corretor  (SUBGRAFO: fan-out C1..C5, consenso, auditor, HITL) ┤─► responder (guardrail de saída) ─► END
+           └─► bloqueado ───────────────────────────────────────────────────┘
+
+Classificação (R4): no topo é um ROUTER (uma decisão de LLM escolhe o caminho, com whitelist); dentro do
+Corretor há uma CHAIN fixa (avaliar → consensuar → auditar → devolver) com paralelismo; o Copiloto contém um
+AGENTE ReAct (loop com tools). Logo o sistema está no nível "Router que delega a agentes" do espectro.
+"""
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+from langchain_core.messages import AIMessage, HumanMessage, RemoveMessage, trim_messages
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.graph import END, START, StateGraph
+
+from .copiloto import construir_copiloto
+from .corretor import construir_corretor
+from .estado import AulaVivaState
+from .guardrails import guardrail_entrada, guardrail_saida
+from .router import extrair_intencao, rotear_v2
+
+MAX_TOKENS_HISTORICO = 1200
+
+
+def contar_tokens(msgs) -> int:
+    """Contador aproximado (≈4 caracteres/token) — suficiente para a janela e sem dependências."""
+    return sum(len(str(m.content)) // 4 + 4 for m in msgs)
+
+
+def higienizar(state: AulaVivaState) -> dict:
+    """R3: trimming por tokens + RemoveMessage. Mantém só as mensagens mais recentes que cabem na janela
+    (começando por HumanMessage) e REMOVE de fato as antigas do checkpoint (não só do prompt)."""
+    msgs = state.get("messages") or []
+    mantidas = trim_messages(msgs, max_tokens=MAX_TOKENS_HISTORICO, token_counter=contar_tokens,
+                             strategy="last", start_on="human", include_system=True, allow_partial=False)
+    ids_mantidos = {m.id for m in mantidas}
+    remover = [RemoveMessage(id=m.id) for m in msgs if m.id not in ids_mantidos]
+    return {"messages": remover, "trajetoria": ["__reset__", "higienizar"]}
+
+
+def no_guardrail_entrada(state: AulaVivaState) -> dict:
+    g = guardrail_entrada(state.get("pedido", ""), state.get("redacao"), state.get("perfil", "professor"))
+    if state.get("pausado"):
+        g["bloqueado"] = True
+        g["motivos"] = g["motivos"] + ["thread pausada pelo professor (kill switch)"]
+    upd = {"guardrail": g, "pedido": g["pedido_mascarado"], "trajetoria": ["guardrail_entrada"]}
+    if state.get("redacao"):
+        upd["redacao"] = g["redacao_mascarada"]
+    return upd
+
+
+def roteador(state: AulaVivaState) -> dict:
+    if state["guardrail"]["bloqueado"]:
+        return {"destino": "bloqueado", "trajetoria": ["roteador"]}
+    pedido = state["pedido"]
+    if state.get("redacao") and "redação" not in pedido.lower() and "redacao" not in pedido.lower():
+        pedido += " (há uma redação anexada)"
+    it = extrair_intencao(pedido)
+    return {"intencao": it.model_dump(), "destino": rotear_v2(it), "trajetoria": ["roteador"]}
+
+
+def bloqueado(state: AulaVivaState) -> dict:
+    motivos = state["guardrail"]["motivos"] if state["guardrail"]["bloqueado"] else [
+        f"pedido fora da whitelist de capacidades: {state.get('intencao')}"]
+    return {"resposta": "Pedido não atendido pelo Aula Viva. Motivo(s): " + "; ".join(motivos),
+            "trajetoria": ["bloqueado"]}
+
+
+def responder(state: AulaVivaState) -> dict:
+    """Compõe a resposta final a partir do resultado do especialista + guardrail de saída."""
+    if state.get("destino") == "corretor" and state.get("correcao"):
+        c = state["correcao"]
+        linhas = [f"Nota proposta: {c['total']}/1000  " + "  ".join(f"{k}={v}" for k, v in c["notas"].items()),
+                  "Auditoria: " + ("; ".join(c["auditoria"]) or "sem achados"),
+                  f"Revisado por professor(a): {'sim' if c['revisado_por_professor'] else 'não'}",
+                  "", c["devolutiva"]]
+        texto = guardrail_saida("\n".join(linhas))
+    elif state.get("destino") == "copiloto" and state.get("plano"):
+        p = state["plano"]
+        if "titulo" in p:
+            ex = "\n".join(f"  {i + 1}. [{e['habilidade']}|{e['nivel']}] {e['enunciado']}" for i, e in enumerate(p["exercicios"]))
+            texto = (f"{p['titulo']} — {p['componente']} {p['ano']}º ano ({p['duracao_min']} min)\n"
+                     f"Habilidades BNCC: {', '.join(p['habilidades'])}\nEtapas: " + " | ".join(p["etapas"]) +
+                     f"\nExercícios:\n{ex}" + (f"\nAdaptações DUA: {'; '.join(p['adaptacoes_dua'])}" if p.get("adaptacoes_dua") else "")
+                     + (f"\nPendências do revisor: {p['pendencias_revisor']}" if p.get("pendencias_revisor") else ""))
+        else:
+            texto = "Habilidades encontradas:\n" + "\n".join(p.get("consulta", []))
+        texto = guardrail_saida(texto)
+    else:
+        texto = state.get("resposta", "")
+    return {"resposta": texto, "messages": [AIMessage(content=texto)], "trajetoria": ["responder"]}
+
+
+def construir_grafo(checkpointer=None):
+    g = StateGraph(AulaVivaState)
+    g.add_node("higienizar", higienizar)
+    g.add_node("guardrail_entrada", no_guardrail_entrada)
+    g.add_node("roteador", roteador)
+    g.add_node("copiloto", construir_copiloto())
+    g.add_node("corretor", construir_corretor())
+    g.add_node("bloqueado", bloqueado)
+    g.add_node("responder", responder)
+    g.add_edge(START, "higienizar")
+    g.add_edge("higienizar", "guardrail_entrada")
+    g.add_edge("guardrail_entrada", "roteador")
+    g.add_conditional_edges("roteador", lambda s: s["destino"],
+                            {"copiloto": "copiloto", "corretor": "corretor", "bloqueado": "bloqueado"})
+    for n in ("copiloto", "corretor", "bloqueado"):
+        g.add_edge(n, "responder")
+    g.add_edge("responder", END)
+    return g.compile(checkpointer=checkpointer)
+
+
+def checkpointer_sqlite(caminho: str | Path = "aula_viva.sqlite"):
+    """R2: persistência real entre processos (thread_id = professor/turma)."""
+    from langgraph.checkpoint.sqlite import SqliteSaver
+    return SqliteSaver(sqlite3.connect(str(caminho), check_same_thread=False))
+
+
+def entrada(pedido: str, redacao: str | None = None, tema: str | None = None, perfil: str = "professor") -> dict:
+    d = {"messages": [HumanMessage(content=pedido)], "pedido": pedido, "perfil": perfil,
+         "redacao": redacao or "", "tema": tema or "", "plano": {}, "correcao": {}, "intencao": {}}
+    return d
+
+
+def pausar_thread(grafo, config, pausado: bool = True):
+    """Kill switch do professor (Aula 5): a próxima execução da thread é bloqueada no guardrail."""
+    grafo.update_state(config, {"pausado": pausado})
+
+
+__all__ = ["construir_grafo", "checkpointer_sqlite", "entrada", "pausar_thread", "MemorySaver", "json"]
