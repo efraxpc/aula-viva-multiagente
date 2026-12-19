@@ -286,6 +286,7 @@ class PoliticasSupabase:
     def __init__(self, dsn: str):
         import psycopg
         from langchain_google_genai import GoogleGenerativeAIEmbeddings
+        from aula_viva import llm as _llm  # noqa: F401  garante .env carregado e GOOGLE_API_KEY definido antes dos embeddings
         self.dsn = dsn
         self.emb = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001", output_dimensionality=768)
         with psycopg.connect(dsn) as con:   # tabela precisa existir e ter linhas; senão cai no local
