@@ -1,0 +1,39 @@
+{
+  "agent_card": "CorretorENEM",
+  "assistant": "f957b5a8-6400-515b-a52b-c55de7218f48",
+  "thread": "01a28eb7-3512-74b2-be66-06f086f80354",
+  "run1_trajetoria": [
+    "higienizar",
+    "guardrail_entrada",
+    "roteador",
+    "copiloto.planejador",
+    "copiloto.buscador_agente",
+    "copiloto.buscador_agente",
+    "copiloto.buscador_agente",
+    "copiloto.buscador_agente",
+    "copiloto.coletar_habilidades",
+    "copiloto.replanejar",
+    "copiloto.finalizar",
+    "responder"
+  ],
+  "hitl_api": {
+    "interrupt": {
+      "C1": 200,
+      "C2": 120,
+      "C3": 160,
+      "C4": 200,
+      "C5": 0
+    },
+    "apos_resume": {
+      "C1": 160,
+      "C2": 120,
+      "C3": 160,
+      "C4": 200,
+      "C5": 0
+    }
+  },
+  "runs_thread2": [
+    "success",
+    "success"
+  ]
+}

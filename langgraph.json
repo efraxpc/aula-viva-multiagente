@@ -1,0 +1,12 @@
+{
+  "$schema": "https://langgra.ph/schema.json",
+  "dependencies": ["."],
+  "graphs": {
+    "aula_viva": "./aula_viva/servidor.py:grafo"
+  },
+  "http": {
+    "app": "./aula_viva/webapp.py:app"
+  },
+  "env": ".env",
+  "python_version": "3.12"
+}

@@ -123,9 +123,11 @@ def checkpointer_sqlite(caminho: str | Path = "aula_viva.sqlite"):
     return SqliteSaver(sqlite3.connect(str(caminho), check_same_thread=False))
 
 
-def entrada(pedido: str, redacao: str | None = None, tema: str | None = None, perfil: str = "professor") -> dict:
+def entrada(pedido: str, redacao: str | None = None, tema: str | None = None, perfil: str = "professor",
+            exigir_revisao: bool = False) -> dict:
     d = {"messages": [HumanMessage(content=pedido)], "pedido": pedido, "perfil": perfil,
-         "redacao": redacao or "", "tema": tema or "", "plano": {}, "correcao": {}, "intencao": {}}
+         "redacao": redacao or "", "tema": tema or "", "plano": {}, "correcao": {}, "intencao": {},
+         "exigir_revisao": exigir_revisao}
     return d
 
 

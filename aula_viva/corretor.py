@@ -297,8 +297,9 @@ def auditor(state: CorretorState) -> dict:
     if disc.get("discrepante"):
         exige_hitl = True
         achados.append(f"discrepância INEP entre as duas avaliações (>80 numa competência ou >100 no total): {disc}")
-    if os.getenv("AULA_VIVA_HITL_SEMPRE") == "1":
+    if os.getenv("AULA_VIVA_HITL_SEMPRE") == "1" or state.get("exigir_revisao"):
         exige_hitl = True
+        achados.append("política: revisão do(a) professor(a) obrigatória")
     _emitir({"auditor": achados, "exige_hitl": exige_hitl})
     return {"auditoria": {"antes": antes, "depois": notas, "achados": achados, "exige_hitl": exige_hitl,
                           "degradadas": degradadas},

@@ -92,6 +92,7 @@ class AulaVivaState(TypedDict, total=False):
     correcao: dict
     resposta: str
     pausado: bool                               # kill switch do professor (por thread)
+    exigir_revisao: bool                        # política da escola: toda nota passa pelo professor
     trajetoria: Annotated[list[str], acumular]
 
 
@@ -116,6 +117,7 @@ class CorretorState(TypedDict, total=False):
     redacao: str
     tema: str
     guardrail: dict
+    exigir_revisao: bool
     correcao: dict                               # compartilhada (sai para o pai)
     trajetoria: Annotated[list[str], acumular]
     # privadas
