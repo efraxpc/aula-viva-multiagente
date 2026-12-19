@@ -7,3 +7,4 @@ docs/_*.html
 .langgraph_api/
 traces/
 frameworks/.venv-adk/
+storage/

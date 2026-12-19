@@ -1,18 +1,78 @@
 # Aula Viva — sistema multiagente (LangGraph)
 
-Projeto final da disciplina *Arquiteturas Multiagentes com LangGraph* (Infnet). Copiloto do professor (planos BNCC + DUA) e Corretor de redação ENEM (10 avaliadores C1–C5 em paralelo, consenso ponderado, auditor, watchdog, HITL do professor pela regra de discrepância do INEP), coordenados por um Agent Router com guardrails para menores/LGPD.
+Projeto final da disciplina *Arquiteturas Multiagentes com LangGraph* (Infnet). Copiloto do professor (planos BNCC + DUA) e Corretor de redação ENEM (avaliadores C1–C5 em paralelo, consenso ponderado, auditor, watchdog e HITL do professor pela regra de discrepância do INEP), coordenados por um Agent Router com guardrails para menores/LGPD. **Todas as redações são sintéticas.**
 
-## Rodar
+## Instalação em 4 passos
+
+**Você precisa de:** Git, Git Bash (no Windows) e o [uv](https://docs.astral.sh/uv/). O uv instala o Python 3.12 sozinho.
+
+Se ainda não tem o uv:
+
 ```bash
-uv sync
-uv run pytest -q                       # 18 testes, offline (modo dummy)
-uv run python demo.py                  # demo real com streaming e HITL (Gemini; sem chave → dummy)
-uv run python demo.py --retomar        # retoma a thread do professor do SQLite (novo processo)
-AULA_VIVA_LLM=dummy uv run python demo.py --auto   # sem chave, sem perguntas
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
-A chave Gemini é lida de `GOOGLE_API_KEY`/`GEMINI_API_KEY` (ver `.env.example`). Sem chave, tudo roda em modo **dummy** determinístico.
 
-Outros: `scripts/avaliar.py` (3 granularidades), `scripts/benchmark_double_texting.py`, `scripts/experimento_agenttool.py`, `scripts/demo_a2a.py`, `uv run langgraph dev` + `scripts/cliente_deploy.py`, `frameworks/adk_avaliador_c1.py` (Google ADK), `scripts/gerar_graficos.py`.
+**1. Baixe o projeto**
+
+```bash
+git clone https://github.com/efraxpc/aula-viva-multiagente.git
+cd aula-viva-multiagente
+```
+
+**2. Instale tudo com um comando**
+
+```bash
+./project.sh setup
+```
+
+Instala as dependências e cria o arquivo `.env` a partir do `.env.example`.
+
+**3. Configure as chaves**
+
+Abra o arquivo `.env` e preencha:
+
+| Chave | Para que serve | Onde criar |
+|---|---|---|
+| `GOOGLE_API_KEY` | Liga os agentes (Gemini). Sem ela tudo roda em modo dummy, offline | https://aistudio.google.com/apikey |
+| `LANGSMITH_API_KEY` | Tracing e avaliação no LangSmith (opcional) | https://smith.langchain.com (Settings, API Keys) |
+| `SUPABASE_DB_URL` | Vector store Supabase + PGVector (opcional) | https://supabase.com (Project Settings, Database) |
+
+**Importante:** o projeto não traz nenhuma chave. Quem for rodar (por exemplo, o professor) usa as próprias chaves; o uso da API é cobrado na conta do dono da chave.
+
+**4. Rode a demo**
+
+```bash
+./project.sh demo
+```
+
+Mostra em streaming o roteador, o Copiloto BNCC e o Corretor ENEM. Quando a nota for discrepante, o sistema pausa e pede a decisão do professor (aprovar, rejeitar ou editar).
+
+## Primeiro teste
+
+```bash
+./project.sh test
+```
+
+A resposta esperada é `18 passed` (offline, sem chave).
+
+## Comandos do dia a dia
+
+| Para | Comando |
+|---|---|
+| Instalar tudo | `./project.sh setup` |
+| Demo completa no terminal | `./project.sh demo` |
+| Demo sem perguntas e sem chave | `AULA_VIVA_LLM=dummy ./project.sh demo --auto` |
+| Retomar a conversa salva (SQLite) | `./project.sh retomar` |
+| Subir o servidor (deploy LangGraph) | `./project.sh start` |
+| Ver se está ativo | `./project.sh status` |
+| Reiniciar (depois de mudar o código ou o `.env`) | `./project.sh restart` |
+| Parar | `./project.sh stop` |
+| Usar outra porta | `AULA_VIVA_PORT=8124 ./project.sh start` |
+| Testar o servidor ponta a ponta (com ele ativo) | `uv run python scripts/cliente_deploy.py` |
+| Rodar os testes | `./project.sh test` |
+| Avaliação em 3 granularidades | `./project.sh avaliar` (`--langsmith` para enviar) |
+
+Outros experimentos: `scripts/benchmark_double_texting.py`, `scripts/experimento_agenttool.py`, `scripts/demo_a2a.py`, `frameworks/adk_avaliador_c1.py` (Google ADK), `scripts/gerar_graficos.py` — todos com `uv run python <arquivo>`.
 
 ## Documentos
 - Relatório: [`docs/RELATORIO.md`](docs/RELATORIO.md) · PDF: `docs/efrain_colmenares_ai-agents_langgraph-multiagent.pdf`
