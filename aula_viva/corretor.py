@@ -12,6 +12,7 @@ avaliador" é o(a) professor(a) via HITL.
 from __future__ import annotations
 
 import concurrent.futures as cf
+import contextvars
 import json
 import os
 import re
@@ -115,7 +116,11 @@ def executar_com_watchdog(fn, *, nome: str, timeout_s: float = 45.0, tentativas:
     ultimo_erro = None
     for n in range(1, tentativas + 1):
         ex = cf.ThreadPoolExecutor(max_workers=1)
-        fut = ex.submit(fn, n)
+        # CORREÇÃO DO ERRO DE PRODUÇÃO (docs/ERRO_PRODUCAO.md): a thread do watchdog não herdava os
+        # contextvars do LangChain/LangGraph → as chamadas LLM dos avaliadores sumiam do trace (LangSmith e
+        # local) e o custo ficava subnotificado. copy_context() propaga callbacks, run tree e stream writer.
+        ctx = contextvars.copy_context()
+        fut = ex.submit(ctx.run, fn, n)
         try:
             r = fut.result(timeout=timeout_s)
             ex.shutdown(wait=False)

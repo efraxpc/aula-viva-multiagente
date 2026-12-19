@@ -5,3 +5,4 @@ docs/_*.html
 *.sqlite
 *.sqlite-*
 .langgraph_api/
+traces/
