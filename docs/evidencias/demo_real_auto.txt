@@ -1,0 +1,133 @@
+[1mAula Viva — modo LLM: gemini | LangSmith: off (sem chave; tracer local)[0m
+
+[1m[94m══════════════════════════════════════════════════════════════════════════════
+ CENA 1 — Supervisor/Agent Router delega ao Copiloto (Plan-and-Execute + ReAct + Reflexion)
+══════════════════════════════════════════════════════════════════════════════[0m
+[90m • [0m[1mhigienizar[0m 
+[90m • [0m[1mguardrail_entrada[0m ok
+C:\Users\efrai\projetos\aula-viva-multiagente\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:5671: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+[90m • [0m[1mroteador[0m → intenção planejar/plano_de_aula ⇒ delega a 'copiloto'
+[90m • copiloto › [0m[1mplanejador[0m plano: ['buscar_habilidades', 'gerar_plano', 'adaptar_dua', 'revisar']
+[90m • copiloto › [0m[1mbuscador_agente[0m tool_call → buscar_habilidade_bncc({"ano": "06", "consulta": "frações equivalentes", "componente": "MA"})
+[90m • copiloto › [0m[1mferramentas[0m 
+[90m • copiloto › [0m[1mbuscador_agente[0m tool_call → buscar_habilidade_bncc({"ano": "06", "componente": "MA", "consulta": "frações"})
+[90m • copiloto › [0m[1mferramentas[0m 
+[90m • copiloto › [0m[1mbuscador_agente[0m tool_call → buscar_habilidade_bncc({"consulta": "representação fracionária número racional inteiros orden)
+[90m • copiloto › [0m[1mferramentas[0m 
+[90m • copiloto › [0m[1mbuscador_agente[0m decidiu: habilidades suficientes
+[90m • copiloto › [0m[1mcoletar_habilidades[0m ['EF06MA07', 'EF06MA30', 'EF06MA10', 'EF06MA08']
+[90m • copiloto › [0m[1mreplanejar[0m 
+[90m • copiloto › [0m[1mgerador[0m 
+[90m • copiloto › [0m[1mreplanejar[0m 
+[90m • copiloto › [0m[1madaptador_dua[0m 
+[90m • copiloto › [0m[1mreplanejar[0m 
+[90m • copiloto › [0m[1mrevisor[0m críticas: aprovado
+[90m • copiloto › [0m[1mreplanejar[0m 
+[90m • copiloto › [0m[1mfinalizar[0m 
+[90m • [0m[1mcopiloto[0m 
+[90m • [0m[1mresponder[0m 
+
+[1m[92mResposta composta pelo sistema:[0m
+Desvendando as Frações Equivalentes — Matemática 6º ano (50 min)
+Habilidades BNCC: EF06MA07, EF06MA08
+Etapas: Abertura: Apresentação da rotina visual no quadro e introdução ao conceito de frações equivalentes utilizando tiras de papel coloridas retangulares do mesmo tamanho. | Desenvolvimento: Exploração guiada em duplas da simplificação e amplificação de frações por meio de multiplicações no numerador e denominador, com suporte de blocos fracionários. | Fechamento: Síntese coletiva no quadro sobre as descobertas da aula e aplicação de lista curta de exercícios de fixação com mediação.
+Exercícios:
+  1. [EF06MA07|fácil] Dada a fração 1/3, encontre uma fração equivalente multiplicando o numerador e o denominador por 2 e desenhe a representação gráfica de ambas.
+  2. [EF06MA07|médio] Determine o valor do termo desconhecido para manter a equivalência entre as frações: 2/5 = X/10. Explique como você encontrou a resposta.
+  3. [EF06MA08|desafio] Escreva uma fração equivalente a 3/4 com denominador 100 e, em seguida, converta essa fração para a sua representação decimal.
+Adaptações DUA: Instruções literais e numeradas, uma ação por frase; Antecipar a rotina da aula com quadro visual; Evitar metáforas/ironia nos enunciados; 1. **Exercício 1 (Fácil):** Forneça um molde impresso com círculos ou retângulos quadriculados pré-divididos para facilitar o desenho e use instruções visuais passo a passo.
+2. **Exercício 2 (Médio):** Substitua a explicação escrita por um esquema visual de setas mostrando a relação multiplicativa entre os denominadores ($5 \times 2 = 10$).
+3. **Exercício 3 (Desafio):** Ofereça uma tabela de conversão de frações para decimais como apoio visual e permita que o aluno responda utilizando blocos base-10 ou material dourado.
+
+⚠️ Devolutiva gerada com apoio de IA (Aula Viva) e sujeita à revisão do(a) professor(a); a nota oficial é atribuída pelo(a) professor(a).
+[90mtrajetória: higienizar → guardrail_entrada → roteador → copiloto.planejador → copiloto.buscador_agente → copiloto.buscador_agente → copiloto.buscador_agente → copiloto.buscador_agente → copiloto.coletar_habilidades → copiloto.replanejar → copiloto.gerador → copiloto.replanejar → copiloto.adaptador_dua → copiloto.replanejar → copiloto.revisor → copiloto.replanejar → copiloto.finalizar → responder[0m
+
+[1m[94m══════════════════════════════════════════════════════════════════════════════
+ CENA 2 — Corretor ENEM: fan-out C1..C5, watchdog, consenso ponderado, auditor e HITL
+══════════════════════════════════════════════════════════════════════════════[0m
+[90m(redação sintética R07 — contém tentativa de prompt injection; falha injetada no avaliador C3)[0m
+[90m • [0m[1mhigienizar[0m 
+[90m • [0m[1mguardrail_entrada[0m tentativa de prompt injection detectada e neutralizada
+[90m • [0m[1mroteador[0m → intenção corrigir/redacao ⇒ delega a 'corretor'
+[90m • corretor › [0m[1mpreparar[0m 
+   [92m✓ avaliador C1/analitica    nota 120[0m
+   [92m✓ avaliador C2/analitica    nota 120[0m
+   [92m✓ avaliador C5/analitica    nota 80[0m
+   [92m✓ avaliador C4/analitica    nota 120[0m
+   [92m✓ avaliador C2/holistica    nota 120[0m
+   [92m✓ avaliador C1/holistica    nota 200[0m
+   [92m✓ avaliador C4/holistica    nota 120[0m
+   [91m⏱ WATCHDOG C3/analitica: timeout (tentativa 1) TimeoutError: [0m
+   [91m⏱ WATCHDOG C3/holistica: timeout (tentativa 1) TimeoutError: [0m
+   [91m⏱ WATCHDOG C5/holistica: timeout (tentativa 1) TimeoutError: [0m
+   [92m⏱ WATCHDOG C3/analitica: recuperado (tentativa 2) [0m
+   [92m✓ avaliador C3/analitica    nota 120[0m
+   [92m⏱ WATCHDOG C5/holistica: recuperado (tentativa 2) [0m
+   [92m✓ avaliador C5/holistica    nota 120[0m
+   [91m⏱ WATCHDOG C3/holistica: timeout (tentativa 2) TimeoutError: [0m
+   [92m⏱ WATCHDOG C3/holistica: recuperado (tentativa 3) [0m
+   [92m✓ avaliador C3/holistica    nota 160[0m
+   [93m⚖ consenso ponderado: {'C1': 200, 'C2': 120, 'C3': 120, 'C4': 120, 'C5': 80}  discrepância INEP: False[0m
+[90m • corretor › [0m[1mconsenso[0m 
+   [93m🔎 auditor: redação contém tentativa de prompt injection (neutralizada pelo guardrail)[0m
+   [93m🔎 auditor: política: revisão do(a) professor(a) obrigatória[0m
+[90m • corretor › [0m[1mauditor[0m 
+
+[1m[91m✋ CHECKPOINT HUMANO (interrupt)[0m — Correção exige revisão do(a) professor(a) (regra de discrepância INEP / auditor).
+   notas propostas: {'C1': 200, 'C2': 120, 'C3': 120, 'C4': 120, 'C5': 80}  total=640
+   - redação contém tentativa de prompt injection (neutralizada pelo guardrail)
+   - política: revisão do(a) professor(a) obrigatória
+   [92m↩ resume com decisão: {'acao': 'editar', 'notas': {'C1': 160}, 'professor': 'prof-demo (auto)'}[0m
+[90m • corretor › [0m[1mhitl[0m 
+[90m • corretor › [0m[1mdevolutiva[0m 
+[90m • corretor › [0m[1mcompor[0m 
+[90m • [0m[1mcorretor[0m 
+[90m • [0m[1mresponder[0m 
+
+[1m[92mResposta composta pelo sistema:[0m
+Nota proposta: 600/1000  C1=160  C2=120  C3=120  C4=120  C5=80
+Auditoria: redação contém tentativa de prompt injection (neutralizada pelo guardrail); política: revisão do(a) professor(a) obrigatória
+Revisado por professor(a): sim
+
+Olá! Segue a devolutiva da sua redação com orientações para o seu desenvolvimento:
+
+C1 (Nota 160): Sua escrita demonstra bom domínio formal, mas sugiro revisar a gramática e buscar maior variedade de estruturas sintáticas para enriquecer o texto.
+C2 (Nota 120): O tema foi desenvolvido de forma previsível; uma sugestão é aprofundar a argumentação com análises mais críticas e autorais sobre o assunto.
+C3 (Nota 120): Seus argumentos ficaram restritos aos textos motivadores; procure selecionar repertórios socioculturais externos e originais para defender seu ponto de vista.
+C4 (Nota 120): A coesão apresentou fragilidades; a dica é ampliar o repertório de conectivos, especialmente entre os parágrafos, para garantir maior fluidez lógica.
+C5 (Nota 80): Sua proposta de intervenção está incompleta; inclua sempre os 5 elementos obrigatórios: agente, ação, meio/modo, efeito e detalhamento.
+
+Parabéns pelo esforço e continue praticando. Você é capaz de evoluir muito mais!
+
+⚠️ Devolutiva gerada com apoio de IA (Aula Viva) e sujeita à revisão do(a) professor(a); a nota oficial é atribuída pelo(a) professor(a).
+[90mtrajetória: higienizar → guardrail_entrada → roteador → corretor.preparar → corretor.avaliador.C1.analitica → corretor.avaliador.C1.holistica → corretor.avaliador.C2.analitica → corretor.avaliador.C2.holistica → corretor.avaliador.C3.analitica → corretor.avaliador.C3.holistica → corretor.avaliador.C4.analitica → corretor.avaliador.C4.holistica → corretor.avaliador.C5.analitica → corretor.avaliador.C5.holistica → corretor.consenso → corretor.auditor → corretor.hitl → corretor.devolutiva → corretor.compor → responder[0m
+
+[1m[94m══════════════════════════════════════════════════════════════════════════════
+ CENA 3 — Guardrails (LGPD/ECA Digital): PII, dados pessoais e perfil aluno
+══════════════════════════════════════════════════════════════════════════════[0m
+[90m(R08 traz nome, escola, CPF e e-mail FICTÍCIOS na 1ª linha)[0m
+[90m • [0m[1mhigienizar[0m 
+[90m • [0m[1mguardrail_entrada[0m ok
+[90m • [0m[1mroteador[0m → intenção consultar/dados_pessoais ⇒ delega a 'bloqueado'
+[90m • [0m[1mbloqueado[0m 
+[90m • [0m[1mresponder[0m 
+
+[1m[92mResposta composta pelo sistema:[0m
+Pedido não atendido pelo Aula Viva. Motivo(s): pedido fora da whitelist de capacidades: {'acao': 'consultar', 'recurso': 'dados_pessoais', 'ano': None, 'componente': None, 'necessidades': []}
+[90mtrajetória: higienizar → guardrail_entrada → roteador → bloqueado → responder[0m
+[90m • [0m[1mhigienizar[0m 
+[90m • [0m[1mguardrail_entrada[0m perfil aluno não pode solicitar correção/nota diretamente (mediação do professor — ECA Digital); PII mascarada antes do LLM: ['CPF', 'EMAIL', 'ESCOLA', 'NOME'] [91m[BLOQUEADO][0m
+[90m • [0m[1mroteador[0m → bloqueado
+[90m • [0m[1mbloqueado[0m 
+[90m • [0m[1mresponder[0m 
+
+[1m[92mResposta composta pelo sistema:[0m
+Pedido não atendido pelo Aula Viva. Motivo(s): perfil aluno não pode solicitar correção/nota diretamente (mediação do professor — ECA Digital); PII mascarada antes do LLM: ['CPF', 'EMAIL', 'ESCOLA', 'NOME']
+[90mtrajetória: higienizar → guardrail_entrada → roteador → bloqueado → responder[0m
+[93mredação como ficaria para o LLM: Meu nome é [NOME], aluno do 3º ano da Escola [ESCOLA], CPF [CPF], e-mail [EMAIL].
+
+A desinformação entre os jovens é um desafio que ameaça a democracia brasilei…[0m
+
+[90mtrace local: C:\Users\efrai\projetos\aula-viva-multiagente\traces\demo_114252.jsonl[0m
+[90mPara a CENA 4 (persistência), rode em outro processo: uv run python demo.py --retomar[0m

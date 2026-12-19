@@ -200,9 +200,10 @@ def avaliador(entrada: AvaliadorInput) -> dict:
 
 
 class Ajuste(BaseModel):
-    """Revisão de uma passada após ver a justificativa da outra (debate do consenso, Aula 7)."""
-    nova_nota: int = Field(description="Nota revisada em {0,40,80,120,160,200}.")
-    justificativa: str
+    """Decisão estruturada de uma passada numa rodada de consenso (mesmo contrato do ConsensusAdjustment
+    do notebook da Aula 7): quanto conceder em direção à MÉDIA PONDERADA, não uma nota livre."""
+    fator_ajuste: float = Field(ge=0.35, le=0.85, description="Grau de concessão em direção à média ponderada (0.35 a 0.85).")
+    justificativa: str = Field(description="Justificativa objetiva do ajuste em 1 frase.")
 
 
 def _pesos() -> dict[str, float]:
@@ -227,19 +228,24 @@ def consenso(state: CorretorState) -> dict:
         reg = {"competencia": comp, "inicial": dict(notas), "debate": False}
         if len(notas) == 2 and abs(notas["analitica"] - notas["holistica"]) > 40:
             reg["debate"] = True
+            # v2 (após diagnóstico): a 1ª versão deixava cada passada escolher uma nota LIVRE após ver a outra e o
+            # debate inflava as notas (6 de 9 debates convergiram para a nota mais alta; ver docs/RELATORIO.md §7).
+            # Agora, como no ConsensusAdjustment da Aula 7, cada passada só decide QUANTO concede em direção à
+            # média ponderada pelos pesos calibrados — a passada mais confiável puxa o consenso.
+            soma_w = sum(pesos.get(p, 0.5) for p in notas)
+            alvo = sum(notas[p] * pesos.get(p, 0.5) for p in notas) / soma_w
+            fatores = {}
             for p, outra in (("analitica", "holistica"), ("holistica", "analitica")):
-                media = (notas[p] + notas[outra]) / 2
-
-                def _dummy(p=p, media=media):
-                    return Ajuste(nova_nota=ajustar_nivel((notas[p] + media) / 2), justificativa="aproximação à média (dummy)")
-
                 aj = estruturado(Ajuste, [
-                    SystemMessage(content=f"Você é a passada {p} da competência {comp}. Outra avaliadora deu "
-                                          f"{notas[outra]} com a justificativa abaixo. Revise sua nota {notas[p]} "
-                                          "SOMENTE se o argumento dela apontar evidência que você não considerou."),
+                    SystemMessage(content=f"Você é a passada {p} da competência {comp} (sua nota: {notas[p]}). A outra passada deu "
+                                          f"{notas[outra]}. A média ponderada pela confiabilidade histórica é {alvo:.0f}. "
+                                          "Decida o fator de concessão (0.35 = mantém quase tudo, 0.85 = aceita quase toda a média) "
+                                          "com base APENAS em evidências da redação."),
                     HumanMessage(content=f"Sua justificativa: {av[p]['justificativa']}\nOutra: {av[outra]['justificativa']}")],
-                    _dummy, rapido=True)
-                notas[p] = ajustar_nivel(aj.nova_nota)
+                    lambda: Ajuste(fator_ajuste=0.5, justificativa="concessão padrão (dummy)"), rapido=True)
+                fatores[p] = aj.fator_ajuste
+            notas = {p: ajustar_nivel(notas[p] + fatores[p] * (alvo - notas[p])) for p in notas}
+            reg["fatores"] = fatores
             reg["apos_debate"] = dict(notas)
         tot_w = sum(pesos.get(p, 0.5) for p in notas) or 1
         media_pond = sum(notas[p] * pesos.get(p, 0.5) for p in notas) / tot_w if notas else 0

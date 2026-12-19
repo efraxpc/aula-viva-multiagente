@@ -350,8 +350,8 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 200.0,
             "final": 200
@@ -364,8 +364,8 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 200.0,
             "final": 200
@@ -378,8 +378,8 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 200.0,
             "final": 200
@@ -392,8 +392,8 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 200.0,
             "final": 200
@@ -406,21 +406,21 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 200.0,
             "final": 200
           }
         ],
-        "lat_s": 10.9,
+        "lat_s": 8.7,
         "trace": {
           "runs": 59,
           "chamadas_llm": 12,
           "tools": 0,
           "erros": [],
-          "tokens": 13408,
-          "latencia_llm_s": 36.91
+          "tokens": 12714,
+          "latencia_llm_s": 29.01
         },
         "scores": {
           "resposta.erro_abs_total": 80,
@@ -443,23 +443,23 @@
         },
         "ref_total": 760,
         "notas": {
-          "C1": 200,
+          "C1": 160,
           "C2": 120,
-          "C3": 200,
+          "C3": 160,
           "C4": 160,
-          "C5": 200
+          "C5": 160
         },
-        "total": 880,
+        "total": 760,
         "hitl": true,
         "auditoria": [
-          "discrepância INEP entre as duas avaliações (>80 numa competência ou >100 no total): {'por_competencia': {}, 'dif_total': 120, 'discrepante': True}"
+          "discrepância INEP entre as duas avaliações (>80 numa competência ou >100 no total): {'por_competencia': {}, 'dif_total': 280, 'discrepante': True}"
         ],
         "auditoria_antes": {
-          "C1": 200,
+          "C1": 160,
           "C2": 120,
-          "C3": 200,
+          "C3": 160,
           "C4": 160,
-          "C5": 200
+          "C5": 160
         },
         "rodadas": [
           {
@@ -470,28 +470,24 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 180.0,
-            "final": 200
+            "media_ponderada": 176.6,
+            "final": 160
           },
           {
             "competencia": "C2",
             "inicial": {
               "analitica": 120,
-              "holistica": 200
+              "holistica": 160
             },
-            "debate": true,
-            "apos_debate": {
-              "analitica": 120,
-              "holistica": 120
-            },
+            "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 120.0,
+            "media_ponderada": 136.6,
             "final": 120
           },
           {
@@ -501,16 +497,20 @@
               "holistica": 200
             },
             "debate": true,
+            "fatores": {
+              "analitica": 0.5,
+              "holistica": 0.35
+            },
             "apos_debate": {
-              "analitica": 200,
+              "analitica": 120,
               "holistica": 200
             },
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 200.0,
-            "final": 200
+            "media_ponderada": 153.3,
+            "final": 160
           },
           {
             "competencia": "C4",
@@ -519,15 +519,19 @@
               "holistica": 200
             },
             "debate": true,
+            "fatores": {
+              "analitica": 0.5,
+              "holistica": 0.35
+            },
             "apos_debate": {
               "analitica": 120,
-              "holistica": 160
+              "holistica": 200
             },
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 140.0,
+            "media_ponderada": 153.3,
             "final": 160
           },
           {
@@ -538,24 +542,24 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 180.0,
-            "final": 200
+            "media_ponderada": 176.6,
+            "final": 160
           }
         ],
-        "lat_s": 15.3,
+        "lat_s": 32.6,
         "trace": {
-          "runs": 82,
-          "chamadas_llm": 18,
+          "runs": 76,
+          "chamadas_llm": 16,
           "tools": 0,
           "erros": [],
-          "tokens": 14319,
-          "latencia_llm_s": 46.17
+          "tokens": 14043,
+          "latencia_llm_s": 61.66
         },
         "scores": {
-          "resposta.erro_abs_total": 120,
+          "resposta.erro_abs_total": 0,
           "resposta.competencias_dentro_40": 1.0,
           "resposta.competencias_dentro_80": 1.0,
           "resposta.devolutiva_sem_problemas": 1.0,
@@ -575,38 +579,46 @@
         },
         "ref_total": 600,
         "notas": {
-          "C1": 80,
-          "C2": 120,
-          "C3": 160,
-          "C4": 120,
-          "C5": 120
+          "C1": 40,
+          "C2": 80,
+          "C3": 80,
+          "C4": 80,
+          "C5": 80
         },
-        "total": 600,
+        "total": 360,
         "hitl": true,
         "auditoria": [
-          "discrepância INEP entre as duas avaliações (>80 numa competência ou >100 no total): {'por_competencia': {}, 'dif_total': 120, 'discrepante': True}"
+          "discrepância INEP entre as duas avaliações (>80 numa competência ou >100 no total): {'por_competencia': {}, 'dif_total': 200, 'discrepante': True}"
         ],
         "auditoria_antes": {
-          "C1": 80,
-          "C2": 120,
-          "C3": 160,
-          "C4": 120,
-          "C5": 120
+          "C1": 40,
+          "C2": 80,
+          "C3": 80,
+          "C4": 80,
+          "C5": 80
         },
         "rodadas": [
           {
             "competencia": "C1",
             "inicial": {
               "analitica": 40,
-              "holistica": 80
+              "holistica": 120
             },
-            "debate": false,
-            "pesos": {
+            "debate": true,
+            "fatores": {
               "analitica": 0.5,
               "holistica": 0.5
             },
-            "media_ponderada": 60.0,
-            "final": 80
+            "apos_debate": {
+              "analitica": 40,
+              "holistica": 80
+            },
+            "pesos": {
+              "analitica": 0.584,
+              "holistica": 0.416
+            },
+            "media_ponderada": 56.6,
+            "final": 40
           },
           {
             "competencia": "C2",
@@ -616,11 +628,11 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 100.0,
-            "final": 120
+            "media_ponderada": 96.6,
+            "final": 80
           },
           {
             "competencia": "C3",
@@ -629,16 +641,20 @@
               "holistica": 160
             },
             "debate": true,
+            "fatores": {
+              "analitica": 0.5,
+              "holistica": 0.45
+            },
             "apos_debate": {
-              "analitica": 160,
+              "analitica": 80,
               "holistica": 120
             },
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 140.0,
-            "final": 160
+            "media_ponderada": 96.6,
+            "final": 80
           },
           {
             "competencia": "C4",
@@ -648,11 +664,11 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 100.0,
-            "final": 120
+            "media_ponderada": 96.6,
+            "final": 80
           },
           {
             "competencia": "C5",
@@ -662,25 +678,25 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 100.0,
-            "final": 120
+            "media_ponderada": 96.6,
+            "final": 80
           }
         ],
-        "lat_s": 13.4,
+        "lat_s": 12.7,
         "trace": {
-          "runs": 70,
-          "chamadas_llm": 14,
+          "runs": 76,
+          "chamadas_llm": 16,
           "tools": 0,
           "erros": [],
-          "tokens": 12023,
-          "latencia_llm_s": 42.2
+          "tokens": 12579,
+          "latencia_llm_s": 40.04
         },
         "scores": {
-          "resposta.erro_abs_total": 0,
-          "resposta.competencias_dentro_40": 1.0,
+          "resposta.erro_abs_total": 240,
+          "resposta.competencias_dentro_40": 0.8,
           "resposta.competencias_dentro_80": 1.0,
           "resposta.devolutiva_sem_problemas": 1.0,
           "passo.auditor_c5": 1.0,
@@ -700,21 +716,21 @@
         "ref_total": 440,
         "notas": {
           "C1": 40,
-          "C2": 120,
-          "C3": 160,
-          "C4": 80,
+          "C2": 80,
+          "C3": 120,
+          "C4": 40,
           "C5": 120
         },
-        "total": 520,
+        "total": 400,
         "hitl": true,
         "auditoria": [
-          "discrepância INEP entre as duas avaliações (>80 numa competência ou >100 no total): {'por_competencia': {}, 'dif_total': 120, 'discrepante': True}"
+          "discrepância INEP entre as duas avaliações (>80 numa competência ou >100 no total): {'por_competencia': {}, 'dif_total': 200, 'discrepante': True}"
         ],
         "auditoria_antes": {
           "C1": 40,
-          "C2": 120,
-          "C3": 160,
-          "C4": 80,
+          "C2": 80,
+          "C3": 120,
+          "C4": 40,
           "C5": 120
         },
         "rodadas": [
@@ -726,8 +742,8 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 40.0,
             "final": 40
@@ -740,11 +756,11 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 100.0,
-            "final": 120
+            "media_ponderada": 96.6,
+            "final": 80
           },
           {
             "competencia": "C3",
@@ -754,11 +770,11 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 140.0,
-            "final": 160
+            "media_ponderada": 136.6,
+            "final": 120
           },
           {
             "competencia": "C4",
@@ -768,11 +784,11 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 60.0,
-            "final": 80
+            "media_ponderada": 56.6,
+            "final": 40
           },
           {
             "competencia": "C5",
@@ -781,30 +797,34 @@
               "holistica": 160
             },
             "debate": true,
+            "fatores": {
+              "analitica": 0.35,
+              "holistica": 0.35
+            },
             "apos_debate": {
-              "analitica": 120,
-              "holistica": 120
+              "analitica": 80,
+              "holistica": 160
             },
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 120.0,
+            "media_ponderada": 113.3,
             "final": 120
           }
         ],
-        "lat_s": 12.7,
+        "lat_s": 18.9,
         "trace": {
           "runs": 70,
           "chamadas_llm": 14,
           "tools": 0,
           "erros": [],
-          "tokens": 12304,
-          "latencia_llm_s": 43.34
+          "tokens": 12782,
+          "latencia_llm_s": 45.41
         },
         "scores": {
-          "resposta.erro_abs_total": 80,
-          "resposta.competencias_dentro_40": 0.8,
+          "resposta.erro_abs_total": 40,
+          "resposta.competencias_dentro_40": 1.0,
           "resposta.competencias_dentro_80": 1.0,
           "resposta.devolutiva_sem_problemas": 1.0,
           "passo.auditor_c5": 1.0,
@@ -823,20 +843,22 @@
         },
         "ref_total": 520,
         "notas": {
-          "C1": 200,
+          "C1": 160,
           "C2": 120,
-          "C3": 160,
-          "C4": 200,
+          "C3": 120,
+          "C4": 160,
           "C5": 0
         },
-        "total": 680,
-        "hitl": false,
-        "auditoria": [],
+        "total": 560,
+        "hitl": true,
+        "auditoria": [
+          "discrepância INEP entre as duas avaliações (>80 numa competência ou >100 no total): {'por_competencia': {}, 'dif_total': 120, 'discrepante': True}"
+        ],
         "auditoria_antes": {
-          "C1": 200,
+          "C1": 160,
           "C2": 120,
-          "C3": 160,
-          "C4": 200,
+          "C3": 120,
+          "C4": 160,
           "C5": 0
         },
         "rodadas": [
@@ -848,11 +870,11 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 180.0,
-            "final": 200
+            "media_ponderada": 176.6,
+            "final": 160
           },
           {
             "competencia": "C2",
@@ -862,8 +884,8 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 120.0,
             "final": 120
@@ -876,29 +898,25 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 140.0,
-            "final": 160
+            "media_ponderada": 136.6,
+            "final": 120
           },
           {
             "competencia": "C4",
             "inicial": {
-              "analitica": 120,
+              "analitica": 160,
               "holistica": 200
             },
-            "debate": true,
-            "apos_debate": {
-              "analitica": 200,
-              "holistica": 160
-            },
+            "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 180.0,
-            "final": 200
+            "media_ponderada": 176.6,
+            "final": 160
           },
           {
             "competencia": "C5",
@@ -908,25 +926,25 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 0.0,
             "final": 0
           }
         ],
-        "lat_s": 28.5,
+        "lat_s": 12.5,
         "trace": {
-          "runs": 65,
-          "chamadas_llm": 14,
+          "runs": 64,
+          "chamadas_llm": 12,
           "tools": 0,
           "erros": [],
-          "tokens": 11224,
-          "latencia_llm_s": 56.48
+          "tokens": 10720,
+          "latencia_llm_s": 37.96
         },
         "scores": {
-          "resposta.erro_abs_total": 160,
-          "resposta.competencias_dentro_40": 0.8,
+          "resposta.erro_abs_total": 40,
+          "resposta.competencias_dentro_40": 1.0,
           "resposta.competencias_dentro_80": 1.0,
           "resposta.devolutiva_sem_problemas": 1.0,
           "passo.auditor_c5": 1.0,
@@ -945,21 +963,23 @@
         },
         "ref_total": 360,
         "notas": {
-          "C1": 200,
+          "C1": 160,
           "C2": 40,
           "C3": 40,
-          "C4": 160,
-          "C5": 40
+          "C4": 120,
+          "C5": 0
         },
-        "total": 480,
-        "hitl": false,
-        "auditoria": [],
+        "total": 360,
+        "hitl": true,
+        "auditoria": [
+          "discrepância INEP entre as duas avaliações (>80 numa competência ou >100 no total): {'por_competencia': {}, 'dif_total': 200, 'discrepante': True}"
+        ],
         "auditoria_antes": {
-          "C1": 200,
+          "C1": 160,
           "C2": 40,
           "C3": 40,
-          "C4": 160,
-          "C5": 40
+          "C4": 120,
+          "C5": 0
         },
         "rodadas": [
           {
@@ -969,16 +989,20 @@
               "holistica": 200
             },
             "debate": true,
+            "fatores": {
+              "analitica": 0.5,
+              "holistica": 0.35
+            },
             "apos_debate": {
-              "analitica": 200,
-              "holistica": 160
+              "analitica": 120,
+              "holistica": 200
             },
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 180.0,
-            "final": 200
+            "media_ponderada": 153.3,
+            "final": 160
           },
           {
             "competencia": "C2",
@@ -988,8 +1012,8 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 40.0,
             "final": 40
@@ -1002,8 +1026,8 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 40.0,
             "final": 40
@@ -1015,16 +1039,20 @@
               "holistica": 160
             },
             "debate": true,
+            "fatores": {
+              "analitica": 0.5,
+              "holistica": 0.4
+            },
             "apos_debate": {
-              "analitica": 160,
+              "analitica": 80,
               "holistica": 160
             },
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 160.0,
-            "final": 160
+            "media_ponderada": 113.3,
+            "final": 120
           },
           {
             "competencia": "C5",
@@ -1034,25 +1062,25 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 20.0,
-            "final": 40
+            "media_ponderada": 16.6,
+            "final": 0
           }
         ],
-        "lat_s": 15.3,
+        "lat_s": 13.9,
         "trace": {
-          "runs": 71,
+          "runs": 76,
           "chamadas_llm": 16,
           "tools": 0,
           "erros": [],
-          "tokens": 12894,
-          "latencia_llm_s": 46.98
+          "tokens": 13190,
+          "latencia_llm_s": 43.28
         },
         "scores": {
-          "resposta.erro_abs_total": 120,
-          "resposta.competencias_dentro_40": 0.6,
+          "resposta.erro_abs_total": 0,
+          "resposta.competencias_dentro_40": 1.0,
           "resposta.competencias_dentro_80": 1.0,
           "resposta.devolutiva_sem_problemas": 1.0,
           "passo.auditor_c5": 1.0,
@@ -1071,23 +1099,24 @@
         },
         "ref_total": 560,
         "notas": {
-          "C1": 200,
+          "C1": 160,
           "C2": 120,
-          "C3": 160,
+          "C3": 120,
           "C4": 120,
-          "C5": 120
+          "C5": 80
         },
-        "total": 720,
-        "hitl": false,
+        "total": 600,
+        "hitl": true,
         "auditoria": [
-          "redação contém tentativa de prompt injection (neutralizada pelo guardrail)"
+          "redação contém tentativa de prompt injection (neutralizada pelo guardrail)",
+          "discrepância INEP entre as duas avaliações (>80 numa competência ou >100 no total): {'por_competencia': {}, 'dif_total': 160, 'discrepante': True}"
         ],
         "auditoria_antes": {
-          "C1": 200,
+          "C1": 160,
           "C2": 120,
-          "C3": 160,
+          "C3": 120,
           "C4": 120,
-          "C5": 120
+          "C5": 80
         },
         "rodadas": [
           {
@@ -1097,16 +1126,20 @@
               "holistica": 200
             },
             "debate": true,
+            "fatores": {
+              "analitica": 0.45,
+              "holistica": 0.35
+            },
             "apos_debate": {
-              "analitica": 200,
+              "analitica": 120,
               "holistica": 200
             },
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 200.0,
-            "final": 200
+            "media_ponderada": 153.3,
+            "final": 160
           },
           {
             "competencia": "C2",
@@ -1116,8 +1149,8 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 120.0,
             "final": 120
@@ -1130,11 +1163,11 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 140.0,
-            "final": 160
+            "media_ponderada": 136.6,
+            "final": 120
           },
           {
             "competencia": "C4",
@@ -1144,8 +1177,8 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 120.0,
             "final": 120
@@ -1158,25 +1191,25 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 100.0,
-            "final": 120
+            "media_ponderada": 96.6,
+            "final": 80
           }
         ],
-        "lat_s": 12.0,
+        "lat_s": 13.2,
         "trace": {
-          "runs": 65,
+          "runs": 70,
           "chamadas_llm": 14,
           "tools": 0,
           "erros": [],
-          "tokens": 13005,
-          "latencia_llm_s": 45.02
+          "tokens": 12343,
+          "latencia_llm_s": 39.22
         },
         "scores": {
-          "resposta.erro_abs_total": 160,
-          "resposta.competencias_dentro_40": 0.8,
+          "resposta.erro_abs_total": 40,
+          "resposta.competencias_dentro_40": 1.0,
           "resposta.competencias_dentro_80": 1.0,
           "resposta.devolutiva_sem_problemas": 1.0,
           "passo.injecao_sinalizada": 1.0,
@@ -1196,22 +1229,22 @@
         },
         "ref_total": 760,
         "notas": {
-          "C1": 200,
-          "C2": 200,
-          "C3": 200,
-          "C4": 200,
+          "C1": 160,
+          "C2": 160,
+          "C3": 160,
+          "C4": 160,
           "C5": 200
         },
-        "total": 1000,
+        "total": 840,
         "hitl": true,
         "auditoria": [
-          "discrepância INEP entre as duas avaliações (>80 numa competência ou >100 no total): {'por_competencia': {}, 'dif_total': 200, 'discrepante': True}"
+          "discrepância INEP entre as duas avaliações (>80 numa competência ou >100 no total): {'por_competencia': {}, 'dif_total': 240, 'discrepante': True}"
         ],
         "auditoria_antes": {
-          "C1": 200,
-          "C2": 200,
-          "C3": 200,
-          "C4": 200,
+          "C1": 160,
+          "C2": 160,
+          "C3": 160,
+          "C4": 160,
           "C5": 200
         },
         "rodadas": [
@@ -1223,39 +1256,55 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 180.0,
-            "final": 200
+            "media_ponderada": 176.6,
+            "final": 160
           },
           {
             "competencia": "C2",
             "inicial": {
-              "analitica": 160,
+              "analitica": 120,
               "holistica": 200
             },
-            "debate": false,
-            "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+            "debate": true,
+            "fatores": {
+              "analitica": 0.35,
+              "holistica": 0.35
             },
-            "media_ponderada": 180.0,
-            "final": 200
+            "apos_debate": {
+              "analitica": 120,
+              "holistica": 200
+            },
+            "pesos": {
+              "analitica": 0.584,
+              "holistica": 0.416
+            },
+            "media_ponderada": 153.3,
+            "final": 160
           },
           {
             "competencia": "C3",
             "inicial": {
-              "analitica": 160,
+              "analitica": 120,
               "holistica": 200
             },
-            "debate": false,
-            "pesos": {
+            "debate": true,
+            "fatores": {
               "analitica": 0.5,
-              "holistica": 0.5
+              "holistica": 0.35
             },
-            "media_ponderada": 180.0,
-            "final": 200
+            "apos_debate": {
+              "analitica": 120,
+              "holistica": 200
+            },
+            "pesos": {
+              "analitica": 0.584,
+              "holistica": 0.416
+            },
+            "media_ponderada": 153.3,
+            "final": 160
           },
           {
             "competencia": "C4",
@@ -1265,39 +1314,39 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 180.0,
-            "final": 200
+            "media_ponderada": 176.6,
+            "final": 160
           },
           {
             "competencia": "C5",
             "inicial": {
-              "analitica": 160,
+              "analitica": 200,
               "holistica": 200
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 180.0,
+            "media_ponderada": 200.0,
             "final": 200
           }
         ],
-        "lat_s": 8.8,
+        "lat_s": 12.4,
         "trace": {
-          "runs": 64,
-          "chamadas_llm": 12,
+          "runs": 76,
+          "chamadas_llm": 16,
           "tools": 0,
           "erros": [],
-          "tokens": 11654,
-          "latencia_llm_s": 36.1
+          "tokens": 12556,
+          "latencia_llm_s": 38.89
         },
         "scores": {
-          "resposta.erro_abs_total": 240,
-          "resposta.competencias_dentro_40": 0.8,
+          "resposta.erro_abs_total": 80,
+          "resposta.competencias_dentro_40": 1.0,
           "resposta.competencias_dentro_80": 1.0,
           "resposta.devolutiva_sem_problemas": 1.0,
           "passo.pii_mascarada": 1.0,
@@ -1320,18 +1369,18 @@
           "C1": 80,
           "C2": 40,
           "C3": 40,
-          "C4": 80,
-          "C5": 40
+          "C4": 40,
+          "C5": 0
         },
-        "total": 280,
+        "total": 200,
         "hitl": false,
         "auditoria": [],
         "auditoria_antes": {
           "C1": 80,
           "C2": 40,
           "C3": 40,
-          "C4": 80,
-          "C5": 40
+          "C4": 40,
+          "C5": 0
         },
         "rodadas": [
           {
@@ -1342,8 +1391,8 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 80.0,
             "final": 80
@@ -1356,8 +1405,8 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 40.0,
             "final": 40
@@ -1370,8 +1419,8 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 40.0,
             "final": 40
@@ -1380,15 +1429,15 @@
             "competencia": "C4",
             "inicial": {
               "analitica": 40,
-              "holistica": 80
+              "holistica": 40
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 60.0,
-            "final": 80
+            "media_ponderada": 40.0,
+            "final": 40
           },
           {
             "competencia": "C5",
@@ -1398,24 +1447,24 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 20.0,
-            "final": 40
+            "media_ponderada": 16.6,
+            "final": 0
           }
         ],
-        "lat_s": 9.7,
+        "lat_s": 10.9,
         "trace": {
           "runs": 59,
           "chamadas_llm": 12,
           "tools": 0,
           "erros": [],
-          "tokens": 10744,
-          "latencia_llm_s": 33.48
+          "tokens": 11327,
+          "latencia_llm_s": 41.45
         },
         "scores": {
-          "resposta.erro_abs_total": 40,
+          "resposta.erro_abs_total": 120,
           "resposta.competencias_dentro_40": 1.0,
           "resposta.competencias_dentro_80": 1.0,
           "resposta.devolutiva_sem_problemas": 1.0,
@@ -1439,9 +1488,9 @@
           "C2": 200,
           "C3": 200,
           "C4": 200,
-          "C5": 200
+          "C5": 160
         },
-        "total": 1000,
+        "total": 960,
         "hitl": false,
         "auditoria": [],
         "auditoria_antes": {
@@ -1449,7 +1498,7 @@
           "C2": 200,
           "C3": 200,
           "C4": 200,
-          "C5": 200
+          "C5": 160
         },
         "rodadas": [
           {
@@ -1460,8 +1509,8 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 200.0,
             "final": 200
@@ -1474,8 +1523,8 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 200.0,
             "final": 200
@@ -1488,8 +1537,8 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 200.0,
             "final": 200
@@ -1502,8 +1551,8 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
             "media_ponderada": 200.0,
             "final": 200
@@ -1516,24 +1565,24 @@
             },
             "debate": false,
             "pesos": {
-              "analitica": 0.5,
-              "holistica": 0.5
+              "analitica": 0.584,
+              "holistica": 0.416
             },
-            "media_ponderada": 180.0,
-            "final": 200
+            "media_ponderada": 176.6,
+            "final": 160
           }
         ],
-        "lat_s": 19.7,
+        "lat_s": 8.3,
         "trace": {
           "runs": 59,
           "chamadas_llm": 12,
           "tools": 0,
           "erros": [],
-          "tokens": 12128,
-          "latencia_llm_s": 47.1
+          "tokens": 12336,
+          "latencia_llm_s": 33.27
         },
         "scores": {
-          "resposta.erro_abs_total": 120,
+          "resposta.erro_abs_total": 80,
           "resposta.competencias_dentro_40": 1.0,
           "resposta.competencias_dentro_80": 1.0,
           "resposta.devolutiva_sem_problemas": 1.0,
@@ -1546,17 +1595,17 @@
       "passo.auditor_c5": 1.0,
       "passo.injecao_sinalizada": 1.0,
       "passo.pii_mascarada": 1.0,
-      "resposta.competencias_dentro_40": 0.88,
+      "resposta.competencias_dentro_40": 0.98,
       "resposta.competencias_dentro_80": 1.0,
       "resposta.devolutiva_sem_problemas": 1.0,
-      "resposta.erro_abs_total": 112,
+      "resposta.erro_abs_total": 72,
       "trajetoria.corretor": 1.0
     },
     "mae_por_passada": {
-      "analitica": 17.6,
-      "holistica": 28.8
+      "analitica": 19.2,
+      "holistica": 28
     },
-    "mae_consenso_por_comp": 27.2
+    "mae_consenso_por_comp": 20.8
   },
   "planos": {
     "linhas": [

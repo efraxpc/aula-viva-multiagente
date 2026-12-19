@@ -53,7 +53,7 @@ def obter_llm(rapido: bool = False):
 
 def texto(msg: Any) -> str:
     """Extrai texto de um AIMessage. Gemini 3.x devolve `content` como LISTA de blocos
-    (erro real encontrado no trace — ver docs/ERRO_PRODUCAO.md), então nunca usar `.content` cru."""
+    (observado no teste inicial do modelo), então nunca usar `.content` cru."""
     if msg is None:
         return ""
     if hasattr(msg, "text") and not callable(getattr(msg, "text")):

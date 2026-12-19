@@ -171,3 +171,26 @@ if at and fw:
     fig.tight_layout()
     fig.savefig(FIG / "f8_agenttool_frameworks.png")
 print("figuras em", FIG, sorted(p.name for p in FIG.glob("*.png")))
+
+# 9) consenso v1 (debate livre) × v2 (ConsensusAdjustment em direção à média ponderada)
+v1 = carregar("avaliacao_gemini_v1_debate_livre.json")
+if v1 and av:
+    def vies(d):
+        L = d["corretor"]["linhas"]
+        return [statistics.mean(l["notas"][c] - l["ref"][c] for l in L) for c in COMPETENCIAS]
+    fig, axs = plt.subplots(1, 2, figsize=(7.5, 2.8))
+    axs[0].bar(["v1 debate livre", "v2 ajuste ponderado"],
+               [v1["corretor"]["agregado"]["resposta.erro_abs_total"], av["corretor"]["agregado"]["resposta.erro_abs_total"]], color=[LA, AZ])
+    axs[0].set_title("erro abs. médio da nota total")
+    for p in axs[0].patches:
+        axs[0].text(p.get_x() + p.get_width() / 2, p.get_height(), f"{p.get_height():.0f}", ha="center", va="bottom")
+    xs = range(5)
+    axs[1].bar([i - 0.2 for i in xs], vies(v1), 0.4, color=LA, label="v1")
+    axs[1].bar([i + 0.2 for i in xs], vies(av), 0.4, color=AZ, label="v2")
+    axs[1].axhline(0, color="k", lw=0.6)
+    axs[1].set_xticks(list(xs), COMPETENCIAS)
+    axs[1].set_title("viés médio por competência (sistema − ref.)")
+    axs[1].legend(frameon=False, fontsize=7)
+    fig.tight_layout()
+    fig.savefig(FIG / "f9_consenso_v1_v2.png")
+    print("f9 ok")

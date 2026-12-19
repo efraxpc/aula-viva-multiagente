@@ -1,0 +1,29 @@
+# Roteiro do vídeo (≤ 10 min, SÓ EXECUÇÃO) — Aula Viva
+
+> O professor pediu: "o vídeo em si é só execução" (aula 30/11, 00:03:39). Explicações ficam no relatório.
+> Gravar com **tela + webcam** (Loom ou OBS), subir no Google Drive Infnet com "qualquer pessoa com o link".
+
+**Preparação (antes de gravar, fora do vídeo)**
+```bash
+cd C:/Users/efrai/projetos/aula-viva-multiagente
+uv sync                       # ambiente
+rm -f aula_viva.sqlite        # thread limpa para a cena de persistência
+```
+Terminal com fonte grande (≥ 16 pt), tema escuro, janela maximizada. Duas abas de terminal.
+
+| # | Tempo | Comando / ação | O que deve aparecer na tela (evidência) | Rubrica |
+|---|---|---|---|---|
+| 0 | 0:00–0:20 | Mostrar a pasta do projeto e `docs/figuras/f0_grafo_xray.png` aberto por 5 s | grafo pai + subgrafos Copiloto e Corretor | R1, R7 |
+| 1 | 0:20–2:30 | `uv run python demo.py --cena 1` | `roteador → intenção planejar/plano_de_aula ⇒ delega a 'copiloto'`; `planejador` com passos; `buscador_agente tool_call → buscar_habilidade_bncc(...)` (ReAct/ToolNode); `coletar_habilidades ['EF06MA07',…]`; `adaptador_dua`; `revisor críticas: aprovado`; **resposta composta** com códigos BNCC e adaptações TEA | R1, R5, R6, R7, R8, R14 |
+| 2 | 2:30–5:30 | `uv run python demo.py --cena 2` | 10 linhas `✓ avaliador Cx/…` chegando em **streaming**; `⏱ WATCHDOG C3/analitica: timeout` seguido de `recuperado (tentativa 2)`; `⚖ consenso ponderado`; `🔎 auditor: redação contém tentativa de prompt injection`; **✋ CHECKPOINT HUMANO** → digitar `e`, `C1`, `120` (editar) → `↩ resume` → nota final com "Revisado por professor(a): sim" | R11, R14, R15, R17, R26, R27 |
+| 3 | 5:30–6:45 | `uv run python demo.py --cena 3` | pedido de e-mail/CPF → `delega a 'bloqueado'`; perfil aluno → `[BLOQUEADO]` + `PII mascarada: ['CPF','EMAIL','ESCOLA','NOME']`; linha "redação como ficaria para o LLM: Meu nome é [NOME]…" | R17, R25 |
+| 4 | 6:45–7:45 | **fechar** e abrir novo terminal: `uv run python demo.py --retomar` | histórico da thread `prof-ana-6A` lido do SQLite (`checkpoints persistidos: N`) e novo pedido na mesma thread | R2, R3 |
+| 5 | 7:45–9:00 | aba 2: `uv run langgraph dev --no-browser --no-reload` ; aba 1: `uv run python scripts/cliente_deploy.py` | Agent Card A2A em `/.well-known/agent.json`; `assistant`, `thread`, `run`; `run 2 PAUSADO (interrupt)` → `run 3 (resume/editar C1=160)` via API | R12, R15, R18 |
+| 6 | 9:00–9:45 | `uv run python scripts/demo_a2a.py` (opcional se sobrar tempo) **ou** `uv run pytest -q` | Task A2A `submitted → working → input-required → working → completed`; ou `18 passed` | R12, R16 |
+| 7 | 9:45–10:00 | Mostrar `docs/figuras/f3_granularidades.png` e `f6_erro_producao.png` por 5 s cada | avaliação em 3 granularidades; erro real antes/depois | R22, R23 |
+
+**Dicas**
+- Se a cena 2 não parar no HITL, ela para mesmo assim: o `demo.py` usa `exigir_revisao=True` (política da escola).
+- Se a API do Gemini estiver lenta, use `AULA_VIVA_TIMEOUT_DEMO=15` (o watchdog continua demonstrando o timeout do C3).
+- Plano B offline (sem internet): `AULA_VIVA_LLM=dummy uv run python demo.py` — mesmo fluxo com LLM determinístico.
+- Não ler texto na tela; deixe a execução falar. Total previsto: ~9 min 45 s.

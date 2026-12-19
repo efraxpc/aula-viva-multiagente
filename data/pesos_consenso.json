@@ -1,11 +1,11 @@
 {
   "pesos": {
-    "analitica": 0.584,
-    "holistica": 0.416
+    "analitica": 0.565,
+    "holistica": 0.435
   },
   "origem": "1/(MAE+10) por passada na avaliação gemini de 19/12/2026",
   "mae": {
-    "analitica": 17.6,
-    "holistica": 28.8
+    "analitica": 19.2,
+    "holistica": 28
   }
 }
