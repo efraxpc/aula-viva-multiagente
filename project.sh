@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Aula Viva — comandos do dia a dia (mesmo padrão do projeto Pedro).
-# Uso: ./project.sh {setup|start|status|stop|restart|demo|retomar|test|avaliar|avaliar-pedro|help}
+# Uso: ./project.sh {setup|start|status|stop|restart|ui|ui-start|ui-stop|demo|retomar|test|avaliar|avaliar-pedro|help}
 set -euo pipefail
 
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -8,6 +8,9 @@ RUN_DIR="$PROJECT_DIR/storage/run"
 PID_FILE="$RUN_DIR/langgraph.pid"
 LOG_FILE="$RUN_DIR/langgraph.log"
 PORT="${AULA_VIVA_PORT:-2024}"
+UI_PORT="${AULA_VIVA_UI_PORT:-8501}"
+UI_PID_FILE="$RUN_DIR/ui.pid"
+UI_LOG_FILE="$RUN_DIR/ui.log"
 
 cd "$PROJECT_DIR"
 mkdir -p "$RUN_DIR"
@@ -75,12 +78,52 @@ status() {
     else echo "Parado."; fi
 }
 
+ui_pid() {
+    [[ -f "$UI_PID_FILE" ]] || return 1
+    local pid; pid="$(<"$UI_PID_FILE")"
+    [[ "$pid" =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null && { echo "$pid"; return 0; }
+    rm -f "$UI_PID_FILE"; return 1
+}
+
+ui_up() { curl -s -m 2 "http://127.0.0.1:$UI_PORT/_stcore/health" >/dev/null 2>&1; }
+
+ui() {
+    ensure_setup
+    echo "→ Interface gráfica em http://localhost:$UI_PORT (Ctrl+C para sair)"
+    uv run streamlit run app.py --server.port "$UI_PORT" --server.headless true
+}
+
+ui_start() {
+    ensure_setup
+    if pid="$(ui_pid)"; then echo "Interface já ativa (pid $pid) em http://localhost:$UI_PORT"; return; fi
+    nohup uv run streamlit run app.py --server.port "$UI_PORT" --server.headless true >"$UI_LOG_FILE" 2>&1 &
+    echo $! >"$UI_PID_FILE"
+    for _ in $(seq 1 60); do
+        if ui_up; then echo "✓ Interface ativa: http://localhost:$UI_PORT"; return; fi
+        sleep 1
+    done
+    echo "✗ A interface não respondeu em 60 s. Veja o log: $UI_LOG_FILE" >&2; tail -20 "$UI_LOG_FILE" >&2; exit 1
+}
+
+ui_stop() {
+    if pid="$(ui_pid)"; then
+        kill "$pid" 2>/dev/null || true
+        command -v taskkill >/dev/null 2>&1 && taskkill //PID "$pid" //T //F >/dev/null 2>&1 || true
+        rm -f "$UI_PID_FILE"; echo "✓ Interface parada."
+    else
+        echo "Interface não estava ativa."
+    fi
+}
+
 case "${1:-help}" in
     setup)   setup ;;
     start)   start ;;
     stop)    stop ;;
     restart) stop; start ;;
-    status)  status ;;
+    status)  status; if pid="$(ui_pid)" && ui_up; then echo "Interface ativa (pid $pid) em http://localhost:$UI_PORT"; fi ;;
+    ui)      ui ;;
+    ui-start) ui_start ;;
+    ui-stop) ui_stop ;;
     demo)    ensure_setup; shift; uv run python demo.py "$@" ;;
     retomar) ensure_setup; uv run python demo.py --retomar ;;
     test)    ensure_setup; uv run pytest -q ;;
@@ -94,6 +137,8 @@ Aula Viva — comandos
   ./project.sh retomar   retoma a conversa salva (memória SQLite)
   ./project.sh start     sobe o servidor LangGraph (deploy) na porta $PORT
   ./project.sh status | stop | restart
+  ./project.sh ui        interface gráfica (Streamlit) em http://localhost:$UI_PORT
+  ./project.sh ui-start | ui-stop   a mesma interface em segundo plano
   ./project.sh test      roda os testes (offline)
   ./project.sh avaliar   avaliação em 3 granularidades (--langsmith para enviar)
   ./project.sh avaliar-pedro  avaliação do Pedro Escolar (5 pedidos; --langsmith --evidencia)

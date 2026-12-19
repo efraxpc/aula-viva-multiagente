@@ -61,7 +61,29 @@ Só o Pedro Escolar (compra de 8 kits de robótica + plano de robótica → cota
 ./project.sh test
 ```
 
-A resposta esperada é `30 passed, 1 skipped` (offline, sem chave; o teste pulado é o de integração com o Supabase, opt-in).
+A resposta esperada é `34 passed, 1 skipped` (offline, sem chave; o teste pulado é o de integração com o Supabase, opt-in).
+
+## Interface gráfica
+
+```bash
+./project.sh ui                         # abre em http://localhost:8501 (Ctrl+C para sair)
+AULA_VIVA_LLM=dummy ./project.sh ui     # mesma interface sem chave
+./project.sh ui-start | ui-stop         # em segundo plano (porta: AULA_VIVA_UI_PORT)
+```
+
+Interface em Streamlit (`app.py`) para professores e coordenação, sobre o MESMO grafo do terminal e do deploy:
+
+| Aba | O que faz |
+|---|---|
+| 💬 Assistente | chat roteado pelo supervisor, com a linha do tempo ao vivo dos agentes (`Roteador → Copiloto → Resposta`) via `stream(..., subgraphs=True)` |
+| 📝 Corretor ENEM | amostra sintética ou texto colado; notas C1–C5, total /1000, auditor, devolutiva e HITL real (aprovar, rejeitar ou editar → `Command(resume=...)`) |
+| 📚 Copiloto do professor | formulário ano/componente/tema/duração → plano com BNCC, DUA e exercícios; botão para cotar os materiais com o Pedro Escolar |
+| 🛒 Pedro Escolar | comparação de ofertas, oferta escolhida, uso do orçamento e aprovação da coordenação acima de R$ 2.000 |
+| 🔎 Bastidores | diagrama do grafo, trajetória da última execução, link do LangSmith e kanban da rubrica |
+
+![Corretor ENEM na interface](docs/evidencias/ui_corretor_gemini.png)
+
+Telas em `docs/evidencias/ui_*.png` (geradas com `uv run --with playwright python scripts/capturar_ui.py`).
 
 ## Comandos do dia a dia
 
@@ -77,6 +99,7 @@ A resposta esperada é `30 passed, 1 skipped` (offline, sem chave; o teste pulad
 | Parar | `./project.sh stop` |
 | Usar outra porta | `AULA_VIVA_PORT=8124 ./project.sh start` |
 | Testar o servidor ponta a ponta (com ele ativo) | `uv run python scripts/cliente_deploy.py` |
+| Interface gráfica | `./project.sh ui` |
 | Rodar os testes | `./project.sh test` |
 | Avaliação em 3 granularidades | `./project.sh avaliar` (`--langsmith` para enviar) |
 | Demo só do Pedro Escolar | `./project.sh demo --pedro` |

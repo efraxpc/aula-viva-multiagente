@@ -1,0 +1,33 @@
+# Tema do Aula Viva: quadro-verde, papel de caderno e lápis amarelo.
+[server]
+headless = true
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#2F6B4F"
+backgroundColor = "#FCFBF6"
+secondaryBackgroundColor = "#EEF2EA"
+textColor = "#1E2A24"
+linkColor = "#2B4C9B"
+borderColor = "#D9DFD3"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "10px"
+buttonRadius = "999px"
+baseFontSize = 15
+font = "Nunito:https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap"
+headingFont = "Nunito:https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap"
+headingFontWeights = [800, 800, 700, 700, 700, 700]
+
+[theme.sidebar]
+backgroundColor = "#23423A"
+secondaryBackgroundColor = "#2C5046"
+textColor = "#F3F1E7"
+borderColor = "#3A5E53"
+primaryColor = "#F2B632"

@@ -23,6 +23,9 @@ Terminal com fonte grande (≥ 16 pt), tema escuro, janela maximizada. Duas abas
 | 6 | 8:50–9:40 | `uv run python scripts/demo_a2a.py` (opcional se sobrar tempo) **ou** `uv run pytest -q` | Task A2A `submitted → working → input-required → working → completed`; ou `30 passed, 1 skipped` | R12, R16 |
 | 7 | 9:40–9:55 | Mostrar `docs/figuras/f3_granularidades.png` e `f6_erro_producao.png` por 5 s cada | avaliação em 3 granularidades; erro real antes/depois | R22, R23 |
 
+**Alternativa com a interface gráfica (recomendada; mesmo limite de 10 min)**
+Abra `./project.sh ui` antes de gravar e troque as cenas 1, 2 e 4b pelas abas: (1) 💬 Assistente → botão "Plano de aula BNCC" (≈1 min, linha do tempo ao vivo); (2) 📝 Corretor ENEM → amostra R07 → "Corrigir redação" → editar C1 → "Salvar edição e retomar" (≈2 min); (4b) 🛒 Pedro Escolar → "Cotar" → "Aprovar compra" (≈1 min); feche em 🔎 Bastidores (30 s). Mantenha no terminal as cenas 3, 4, 5 e os testes.
+
 **Dicas**
 - Se a cena 2 não parar no HITL, ela para mesmo assim: o `demo.py` usa `exigir_revisao=True` (política da escola).
 - Se a API do Gemini estiver lenta, use `AULA_VIVA_TIMEOUT_DEMO=15` (o watchdog continua demonstrando o timeout do C3).
