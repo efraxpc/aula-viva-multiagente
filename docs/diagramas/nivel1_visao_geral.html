@@ -1,0 +1,63 @@
+<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>Aula Viva — Nível 1</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;background:#020617;color:#e2e8f0;font-family:'JetBrains Mono',Consolas,monospace;
+ background-image:linear-gradient(#1e293b55 1px,transparent 1px),linear-gradient(90deg,#1e293b55 1px,transparent 1px);
+ background-size:40px 40px;padding:36px 48px}
+h1{font-size:40px;color:#f8fafc}h1 small{font-size:22px;color:#94a3b8;font-weight:400;margin-left:14px}
+.mn{margin:14px 0 22px;font-size:24px;color:#fde68a;background:#1e293b;border:1px dashed #fbbf24;border-radius:10px;padding:10px 18px;display:inline-block}
+.mn b{color:#fff;font-size:28px}
+.box{border:2.5px solid;border-radius:12px;padding:12px 16px;background:#0f172a;position:relative}
+.box h3{font-size:22px;margin-bottom:4px}.box p{font-size:17px;color:#cbd5e1;line-height:1.35}
+.code{font-size:15px;color:#94a3b8}
+.G{border-color:#fb7185;background:#4c0519aa}.G h3{color:#fb7185}
+.R{border-color:#fbbf24;background:#451a03aa}.R h3{color:#fbbf24}
+.A{border-color:#a78bfa;background:#2e1065aa}.A h3{color:#c4b5fd}
+.T{border-color:#34d399;background:#064e3baa}.T h3{color:#34d399}
+.H{border-color:#22d3ee;background:#083344aa}.H h3{color:#22d3ee}
+.O{border-color:#94a3b8;background:#1e293baa}.O h3{color:#cbd5e1}
+.U{border-color:#f8fafc;background:#334155}.U h3{color:#fff}
+.arr{font-size:34px;color:#64748b;align-self:center;text-align:center;line-height:1}
+.row{display:flex;gap:14px;align-items:stretch}
+.col{display:flex;flex-direction:column;gap:12px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:17px}
+.legend span{display:flex;align-items:center;gap:8px}.legend i{width:22px;height:22px;border-radius:5px;border:2.5px solid;display:inline-block}
+.letter{position:absolute;top:-16px;left:-14px;width:34px;height:34px;border-radius:50%;background:#fbbf24;color:#020617;
+ font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
+.tag{display:inline-block;font-size:14px;border-radius:6px;padding:1px 7px;margin:2px 3px 0 0;background:#0b1220;border:1px solid #475569;color:#e2e8f0}
+.priv{border-left:4px solid #f472b6}.shared{border-left:4px solid #38bdf8}
+</style></head><body>
+<h1>Nível 1 — Visão geral do Aula Viva <small>macro: quem fala com quem</small></h1>
+<div class="mn">Mnemônico <b>E-G-R-A-H-M-O</b> — "<b>E</b>la <b>G</b>uarda <b>R</b>espostas <b>A</b>ntes de <b>H</b>umanos <b>M</b>andarem <b>O</b>k":
+Entrada · Guardrails · Roteador · Agentes · Humano · Memória · Observação</div>
+<div class="row" style="gap:10px">
+ <div class="col" style="width:250px"><div class='box U'><h3>👩‍🏫 Usuário</h3><p>Professor(a) · Coordenação</p></div>
+   <div class='box U'><div class='letter'>E</div><h3>Interface</h3><p>Streamlit <b>app.py</b><br>API <b>langgraph dev</b><br>A2A Agent Card</p><div class='code'>servidor.py · webapp.py</div></div></div>
+ <div class="arr">➜</div>
+ <div class="col" style="width:270px"><div class='box G'><div class='letter'>G</div><h3>Guardrails de entrada</h3><p>higienizar (trim) → <b>guardrail_entrada</b>: PII mascarada ANTES do 1º LLM · injection · kill switch</p><div class='code'>grafo.py · guardrails.py</div></div></div>
+ <div class="arr">➜</div>
+ <div class="col" style="width:270px"><div class='box R'><div class='letter'>R</div><h3>Supervisor = Agent Router</h3><p><b>roteador</b>: LLM extrai Intencao (Pydantic) → CAPABILITY_GRAPH (whitelist) · fora dela → <b>bloqueado</b></p><div class='code'>router.py</div></div></div>
+ <div class="arr">➜</div>
+ <div class="col" style="width:330px">
+   <div class='box A'><div class='letter'>A</div><h3>copiloto</h3><p>Plano de aula BNCC (P&amp;E + ReAct + Reflexion)</p><div class='code'>copiloto.py</div></div>
+   <div class='box A'><h3>corretor</h3><p>Redação ENEM: C1..C5 em paralelo + consenso + auditor</p><div class='code'>corretor.py</div></div>
+   <div class='box A'><h3>pedro_escolar</h3><p>Compras escolares (porte do Pedro)</p><div class='code'>pedro_escolar.py</div></div>
+   <p class="code">copiloto ─materiais_do_plano─► pedro_escolar</p></div>
+ <div class="arr">➜</div>
+ <div class="col" style="width:250px"><div class='box G'><h3>responder</h3><p>Compõe a resposta + <b>guardrail_saida</b> (PII residual + aviso de IA)</p><div class='code'>grafo.py</div></div>
+   <div class='box U'><h3>✅ Resposta</h3><p>streaming ao vivo na UI (updates + custom)</p></div></div>
+</div>
+<div class="row" style="margin-top:34px;gap:22px">
+ <div style="flex:1"><div class='box H'><div class='letter'>H</div><h3>🙋 Humano (HITL)</h3><p><b>interrupt()</b> → professor aprova/ajusta nota · coordenação aprova compra &gt; R$ 2.000 → <b>Command(resume)</b></p><div class='code'>corretor.hitl · pedro_escolar.aprovacao_coordenacao</div></div></div>
+ <div style="flex:1"><div class='box T'><div class='letter'>M</div><h3>💾 Memória</h3><p>Checkpointer <b>SQLite</b> por <b>thread_id</b>: estado compartilhado + retomar depois</p><div class='code'>grafo.checkpointer_sqlite</div></div></div>
+ <div style="flex:1"><div class='box T'><h3>📚 Conhecimento (RAG)</h3><p><b>Supabase pgvector</b>: 1.303 habilidades BNCC · descritores INEP · políticas de compras</p><div class='code'>dados.py (fallback TF-IDF local)</div></div></div>
+ <div style="flex:1"><div class='box O'><div class='letter'>O</div><h3>🔭 Observação</h3><p><b>LangSmith</b> traces (projeto aula-viva) + TracerLocal JSONL · datasets/avaliadores</p><div class='code'>observabilidade.py</div></div></div>
+</div>
+<p style="margin-top:18px;font-size:19px;color:#94a3b8">Faixa de baixo = serviços laterais usados por todos os nós · Arestas fixas START→higienizar→guardrail_entrada→roteador (ordem fixa, Aula 2)</p>
+<div class="legend">
+<span><i style="border-color:#fb7185;background:#4c0519"></i>entrada / guardrails</span>
+<span><i style="border-color:#fbbf24;background:#451a03"></i>supervisor / roteador</span>
+<span><i style="border-color:#a78bfa;background:#2e1065"></i>subgrafos / agentes</span>
+<span><i style="border-color:#34d399;background:#064e3b"></i>ferramentas / RAG</span>
+<span><i style="border-color:#22d3ee;background:#083344"></i>humano (HITL)</span>
+<span><i style="border-color:#94a3b8;background:#1e293b"></i>produção / observabilidade</span></div>
+</body></html>

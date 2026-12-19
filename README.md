@@ -110,6 +110,7 @@ Outros experimentos: `scripts/benchmark_double_texting.py`, `scripts/experimento
 ## Documentos
 - Relatório: [`docs/RELATORIO.md`](docs/RELATORIO.md) · PDF: `docs/efrain_colmenares_ai-agents_langgraph-multiagent.pdf`
 - Rubrica com evidências: [`docs/RUBRICA.md`](docs/RUBRICA.md) · Roteiro do vídeo: [`docs/ROTEIRO_VIDEO.md`](docs/ROTEIRO_VIDEO.md)
+- Diagramas de arquitetura (macro→micro): [nível 1](docs/diagramas/nivel1_visao_geral.png) · [nível 2](docs/diagramas/nivel2_subgrafos.png) · [nível 3](docs/diagramas/nivel3_fluxo_requisicao.png)
 - Erro de produção: [`docs/ERRO_PRODUCAO.md`](docs/ERRO_PRODUCAO.md) · Diário: [`docs/DIARIO.md`](docs/DIARIO.md) · Proposta: [`docs/PROPOSTA.md`](docs/PROPOSTA.md)
 
 ## Estrutura
