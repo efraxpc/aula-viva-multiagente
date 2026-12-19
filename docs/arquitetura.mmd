@@ -1,38 +1,34 @@
 flowchart TB
-  U["Professor / Aluno / Coordenação<br/>(CLI · Streamlit · API langgraph dev)"] --> GIN
-  subgraph GUARD["Guardrails 4 camadas (menores · LGPD · ECA Digital)"]
-    GIN["Guardrail de entrada<br/>PII mascarada · injeção · conteúdo impróprio"]
-    GOUT["Guardrail de saída<br/>tom p/ menor · sem dados pessoais · disclaimer IA"]
+  U["Professor · Coordenação<br/>(CLI · API langgraph dev · A2A)"] --> GIN["Guardrail de entrada<br/>PII mascarada ANTES de qualquer LLM"]
+  GIN --> SUP{{"Supervisor = Agent Router<br/>intenção Pydantic + whitelist"}}
+  subgraph COP["Copiloto do Professor (Plan-and-Execute)"]
+    direction TB
+    PL["Planner"] --> HB["Buscador BNCC<br/>ReAct + ToolNode + RAG"] --> EX["Gerador + DUA"] --> REV["Revisor (Reflexion)"]
   end
-  GIN --> SUP{{"Supervisor = Agent Router<br/>intenção estruturada (Pydantic) + whitelist<br/>double-texting: reject/enqueue por thread"}}
-  subgraph COP["Subgrafo Copiloto do Professor (Plan-and-Execute)"]
-    PL["Planner<br/>plano de aula BNCC"] --> HB["Buscador de habilidades<br/>ReAct + ToolNode + RAG"]
-    HB --> EX["Gerador de exercícios"]
-    EX --> DUA["Adaptador DUA<br/>TEA · TDAH"]
-    DUA --> REV["Revisor (Reflexion)"]
-    REV -- replanejar --> PL
+  subgraph COR["Corretor ENEM"]
+    direction TB
+    FAN["Fan-out C1..C5 × 2<br/>(Send)"] --> CON["Consenso ponderado"] --> AUD["Auditor + watchdog"]
   end
-  subgraph COR["Subgrafo Corretor de Redação ENEM (A2A Agent Card)"]
-    FAN(("fan-out")) --> C1["C1 norma culta"] & C2["C2 tema/repertório"] & C3["C3 argumentação"] & C4["C4 coesão"] & C5["C5 intervenção/DH"]
-    C1 & C2 & C3 & C4 & C5 --> CON["Consenso ponderado<br/>(fan-in, 0–200 ×5 = 0–1000)"]
-    CON --> AUD["Auditor vs grade INEP<br/>(Instruction Fidelity) + watchdog"]
-    AUD --> RFX["Reescritor de feedback<br/>Reflexion"]
+  subgraph PED["Pedro Escolar — porte do agente Pedro"]
+    direction TB
+    PI["Interpretar + validar<br/>(LLM extrai, código confere)"] --> PB["Buscador de itens<br/>ReAct + ToolNode"] --> PC["ViaCEP + comparar ofertas<br/>EM CÓDIGO (centavos)"] --> PP["RAG políticas + verificar<br/>+ explicar (números conferidos)"]
   end
-  SUP -->|planejar aula| COP
-  SUP -->|corrigir redação| COR
-  AUD -->|divergência > 80/compet. ou > 100 total| HITL["HITL: professor confirma nota<br/>interrupt → authorize → resume"]
-  HITL --> RFX
-  REV --> GOUT
-  RFX --> GOUT
-  GOUT --> U
+  SUP -->|planejar aula| PL
+  SUP -->|corrigir redação| FAN
+  SUP -->|comprar material| PI
+  REV -->|cotar materiais do plano| PI
+  AUD -->|discrepância INEP| H1["HITL professor<br/>interrupt → resume"]
+  PP -->|total > R$ 2.000| H2["HITL coordenação<br/>interrupt → resume"]
+  REV --> GOUT["Responder + guardrail de saída"]
+  H1 --> GOUT
+  AUD --> GOUT
+  H2 --> GOUT
+  PP --> GOUT
+  GOUT --> RESP(["Resposta composta ao professor"])
   subgraph DATA["Dados e memória"]
-    RAG[("Supabase PGVector<br/>BNCC + Cartilha INEP")]
-    CK[("Checkpointer SQLite/Postgres<br/>threads = memória compartilhada")]
-    PRIV["Estado privado de cada subgrafo<br/>(notas parciais, rascunhos)"]
+    RAG[("Supabase PGVector<br/>BNCC · INEP · políticas de compras")]
+    CK[("Checkpointer SQLite<br/>memória compartilhada por thread")]
   end
   HB -.-> RAG
-  AUD -.-> RAG
+  PP -.-> RAG
   SUP -.-> CK
-  COR -.-> PRIV
-  EXT["Escola/plataforma parceira<br/>cliente A2A (Task assíncrona)"] -. A2A .-> COR
-  OBS["LangSmith: tracing + dataset Essay-BR<br/>avaliação resposta · passo · trajetória"] -.-> SUP

@@ -1,9 +1,16 @@
 """Grafo PAI do Aula Viva (R1–R4, R7, R8).
 
     START ─► higienizar (trim/RemoveMessage) ─► guardrail_entrada ─► roteador (Agent Router + whitelist)
-          ─┬─► copiloto  (SUBGRAFO: Plan-and-Execute + ReAct + Reflexion) ─┐
-           ├─► corretor  (SUBGRAFO: fan-out C1..C5, consenso, auditor, HITL) ┤─► responder (guardrail de saída) ─► END
-           └─► bloqueado ───────────────────────────────────────────────────┘
+          ─┬─► copiloto  (SUBGRAFO: Plan-and-Execute + ReAct + Reflexion) ─┬──────────────────────────┐
+           │                                   (cotar_materiais) └─► materiais_do_plano ─┐         │
+           ├─► pedro_escolar (SUBGRAFO: porte do Pedro — compras escolares, HITL) ◄──────┘         │
+           │        └──────────────────────────────────────────────────────────────────────────────┤
+           ├─► corretor  (SUBGRAFO: fan-out C1..C5, consenso, auditor, HITL) ──────────────────────┤─► responder ─► END
+           └─► bloqueado ──────────────────────────────────────────────────────────────────────────┘
+
+ORDEM FIXA DE CHAMADA (Aula 2): `guardrail_entrada` (máscara de PII) roda SEMPRE antes de qualquer nó que chame
+LLM — as arestas START→higienizar→guardrail_entrada→roteador são fixas (sem condicional), e o roteador é o 1º
+LLM. Teste: tests/test_aula_viva.py::test_ordem_fixa_pii_antes_de_qualquer_llm.
 
 Classificação (R4): no topo é um ROUTER (uma decisão de LLM escolhe o caminho, com whitelist); dentro do
 Corretor há uma CHAIN fixa (avaliar → consensuar → auditar → devolver) com paralelismo; o Copiloto contém um
@@ -23,7 +30,8 @@ from langgraph.graph import END, START, StateGraph
 from .copiloto import construir_copiloto
 from .corretor import construir_corretor
 from .estado import AulaVivaState
-from .guardrails import guardrail_entrada, guardrail_saida
+from .guardrails import AVISO_COMPRA, guardrail_entrada, guardrail_saida
+from .pedro_escolar import construir_pedro_escolar, materiais_para_plano, renderizar_compra
 from .router import extrair_intencao, rotear_v2
 
 MAX_TOKENS_HISTORICO = 1200
@@ -73,6 +81,18 @@ def bloqueado(state: AulaVivaState) -> dict:
             "trajetoria": ["bloqueado"]}
 
 
+def materiais_do_plano(state: AulaVivaState) -> dict:
+    """Fluxo entre agentes Copiloto → Pedro Escolar: o plano gerado vira um pedido de compra estruturado
+    (chave compartilhada `pedido_compra`), quantidades calculadas em código pelo nº de alunos."""
+    return {"pedido_compra": materiais_para_plano(state.get("pedido", ""), state.get("plano") or {}),
+            "trajetoria": ["materiais_do_plano"]}
+
+
+def apos_copiloto(state: AulaVivaState) -> str:
+    return "materiais_do_plano" if (state.get("intencao") or {}).get("cotar_materiais") and state.get("plano", {}).get("titulo") \
+        else "responder"
+
+
 def responder(state: AulaVivaState) -> dict:
     """Compõe a resposta final a partir do resultado do especialista + guardrail de saída."""
     if state.get("destino") == "corretor" and state.get("correcao"):
@@ -94,8 +114,12 @@ def responder(state: AulaVivaState) -> dict:
         else:
             texto = "Habilidades encontradas:\n" + "\n".join(p.get("consulta", []))
         texto = guardrail_saida(texto)
+    elif state.get("destino") == "pedro_escolar" and state.get("compra"):
+        texto = guardrail_saida(renderizar_compra(state["compra"]), AVISO_COMPRA)
     else:
         texto = state.get("resposta", "")
+    if state.get("destino") == "copiloto" and state.get("compra"):   # plano + cotação dos materiais
+        texto = texto + "\n\nMateriais necessários (cotação do Pedro Escolar):\n" + guardrail_saida(renderizar_compra(state["compra"]), AVISO_COMPRA)
     return {"resposta": texto, "messages": [AIMessage(content=texto)], "trajetoria": ["responder"]}
 
 
@@ -106,14 +130,19 @@ def construir_grafo(checkpointer=None):
     g.add_node("roteador", roteador)
     g.add_node("copiloto", construir_copiloto())
     g.add_node("corretor", construir_corretor())
+    g.add_node("pedro_escolar", construir_pedro_escolar())
+    g.add_node("materiais_do_plano", materiais_do_plano)
     g.add_node("bloqueado", bloqueado)
     g.add_node("responder", responder)
     g.add_edge(START, "higienizar")
     g.add_edge("higienizar", "guardrail_entrada")
     g.add_edge("guardrail_entrada", "roteador")
     g.add_conditional_edges("roteador", lambda s: s["destino"],
-                            {"copiloto": "copiloto", "corretor": "corretor", "bloqueado": "bloqueado"})
-    for n in ("copiloto", "corretor", "bloqueado"):
+                            {"copiloto": "copiloto", "corretor": "corretor", "pedro_escolar": "pedro_escolar",
+                             "bloqueado": "bloqueado"})
+    g.add_conditional_edges("copiloto", apos_copiloto, {"materiais_do_plano": "materiais_do_plano", "responder": "responder"})
+    g.add_edge("materiais_do_plano", "pedro_escolar")
+    for n in ("pedro_escolar", "corretor", "bloqueado"):
         g.add_edge(n, "responder")
     g.add_edge("responder", END)
     return g.compile(checkpointer=checkpointer)
@@ -129,6 +158,7 @@ def entrada(pedido: str, redacao: str | None = None, tema: str | None = None, pe
             exigir_revisao: bool = False) -> dict:
     d = {"messages": [HumanMessage(content=pedido)], "pedido": pedido, "perfil": perfil,
          "redacao": redacao or "", "tema": tema or "", "plano": {}, "correcao": {}, "intencao": {},
+         "compra": {}, "pedido_compra": {},
          "exigir_revisao": exigir_revisao}
     return d
 

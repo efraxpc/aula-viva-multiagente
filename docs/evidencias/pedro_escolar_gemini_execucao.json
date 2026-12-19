@@ -1,0 +1,158 @@
+{
+  "modo": "gemini",
+  "data": "2026-12-19 14:58",
+  "pedido": "Preciso comprar 8 kits de robótica para o 8º ano, orçamento de R$ 3.000, prazo máximo de 15 dias, entrega no CEP 01310-100",
+  "langsmith_run_id": "791c8f86-b9cf-4f00-b644-99594d98f2f6",
+  "eventos_stream": [
+    "higienizar",
+    "guardrail_entrada",
+    "roteador",
+    "pedro_escolar:cb8b5d4c-169c-ed6c-bb41-6331ddfd9c6b › interpretar",
+    "pedro_escolar:cb8b5d4c-169c-ed6c-bb41-6331ddfd9c6b › validar_pedido",
+    "pedro_escolar:cb8b5d4c-169c-ed6c-bb41-6331ddfd9c6b › buscador_agente",
+    "pedro_escolar:cb8b5d4c-169c-ed6c-bb41-6331ddfd9c6b › ferramentas",
+    "pedro_escolar:cb8b5d4c-169c-ed6c-bb41-6331ddfd9c6b › buscador_agente",
+    "pedro_escolar:cb8b5d4c-169c-ed6c-bb41-6331ddfd9c6b › coletar_itens",
+    "pedro_escolar:cb8b5d4c-169c-ed6c-bb41-6331ddfd9c6b › consultar_cep",
+    "pedro_escolar:cb8b5d4c-169c-ed6c-bb41-6331ddfd9c6b › comparar_ofertas",
+    "pedro_escolar:cb8b5d4c-169c-ed6c-bb41-6331ddfd9c6b › consultar_politicas",
+    "pedro_escolar:cb8b5d4c-169c-ed6c-bb41-6331ddfd9c6b › verificar",
+    "pedro_escolar:cb8b5d4c-169c-ed6c-bb41-6331ddfd9c6b › explicar",
+    "pedro_escolar:cb8b5d4c-169c-ed6c-bb41-6331ddfd9c6b › __interrupt__",
+    "__interrupt__",
+    "pedro_escolar:cb8b5d4c-169c-ed6c-bb41-6331ddfd9c6b › aprovacao_coordenacao",
+    "pedro_escolar:cb8b5d4c-169c-ed6c-bb41-6331ddfd9c6b › finalizar",
+    "pedro_escolar",
+    "responder"
+  ],
+  "interrupt": [
+    {
+      "tipo": "aprovacao_compra",
+      "mensagem": "Pedido de R$ 2.677,00 acima do limite de R$ 2.000,00 (ESC-ORC-01): a coordenação aprova ou rejeita? Orçamento informado: R$ 3.000,00.",
+      "total_centavos": 267700,
+      "limite_centavos": 200000,
+      "itens": [
+        {
+          "item": "Kit de robótica educacional (placa compatível com Arduino, sensores e motores)",
+          "quantidade": 8,
+          "loja": "EduMarket Marketplace (fictício)",
+          "total": "R$ 2.677,00"
+        }
+      ]
+    }
+  ],
+  "compra": {
+    "status": "aprovada_coordenacao",
+    "total_centavos": 267700,
+    "total_brl": "R$ 2.677,00",
+    "orcamento_centavos": 300000,
+    "limite_aprovacao_centavos": 200000,
+    "itens": [
+      {
+        "item_id": "ESC-ROB-01",
+        "nome": "Kit de robótica educacional (placa compatível com Arduino, sensores e motores)",
+        "quantidade": 8,
+        "vencedora": {
+          "oferta_id": "O-ROB-01-L02",
+          "loja": "EduMarket Marketplace (fictício)",
+          "total_centavos": 267700,
+          "total_brl": "R$ 2.677,00",
+          "prazo_dias": 7
+        },
+        "alternativas": [
+          {
+            "oferta_id": "O-ROB-01-L02",
+            "loja": "EduMarket Marketplace (fictício)",
+            "total_brl": "R$ 2.677,00",
+            "atende": true,
+            "motivos": []
+          },
+          {
+            "oferta_id": "O-ROB-01-L04",
+            "loja": "GlobalKids Import (fictícia)",
+            "total_brl": "R$ 2.319,20",
+            "atende": false,
+            "motivos": [
+              "prazo"
+            ]
+          },
+          {
+            "oferta_id": "O-ROB-01-L03",
+            "loja": "TecnoSala Loja Online (fictícia)",
+            "total_brl": "R$ 2.609,90",
+            "atende": false,
+            "motivos": [
+              "estoque"
+            ]
+          },
+          {
+            "oferta_id": "O-ROB-01-L01",
+            "loja": "Papelaria Saber (fictícia)",
+            "total_brl": "R$ 2.792,00",
+            "atende": false,
+            "motivos": [
+              "pedido_minimo"
+            ]
+          }
+        ]
+      }
+    ],
+    "cep": {
+      "estado": "ok",
+      "cep": "01310100",
+      "cidade": "São Paulo",
+      "uf": "SP",
+      "modo": "real",
+      "fonte": "ViaCEP:01310100"
+    },
+    "politicas": [
+      {
+        "fonte_id": "ESC-ORC-01#aprovacao-da-coordenacao",
+        "secao": "Aprovação da coordenação",
+        "backend": "supabase-pgvector"
+      },
+      {
+        "fonte_id": "ESC-ORC-01#orcamento-por-turma",
+        "secao": "Orçamento por turma",
+        "backend": "supabase-pgvector"
+      }
+    ],
+    "explicacao": "Professor, o item de kit de robótica foi vencido pela EduMarket Marketplace com o total de R$ 2.677,00, mantendo-se dentro do orçamento de R$ 3.000,00. As concorrentes foram descartadas por problemas de prazo (GlobalKids Import, total R$ 2.319,20), estoque insuficiente (TecnoSala Loja Online, total R$ 2.609,90) e pedido mínimo de 10 unidades (Papelaria Saber, total R$ 2.792,00). Como o valor superou o limite de R$ 2.000,00, aplica-se a regra [ESC-ORC-01#aprovacao-da-coordenacao].",
+    "fonte_explicacao": "llm verificado",
+    "coordenacao": {
+      "acao": "aprovar",
+      "coordenador": "coord-demo"
+    },
+    "origem_pedido": "professor",
+    "avisos": [],
+    "aviso_ficticio": "Catálogo e políticas FICTÍCIOS (demonstração)."
+  },
+  "trajetoria": [
+    "higienizar",
+    "guardrail_entrada",
+    "roteador",
+    "pedro_escolar.interpretar",
+    "pedro_escolar.validar_pedido",
+    "pedro_escolar.buscador_agente",
+    "pedro_escolar.buscador_agente",
+    "pedro_escolar.coletar_itens",
+    "pedro_escolar.consultar_cep",
+    "pedro_escolar.comparar_ofertas",
+    "pedro_escolar.consultar_politicas",
+    "pedro_escolar.verificar",
+    "pedro_escolar.explicar",
+    "pedro_escolar.aprovacao_coordenacao",
+    "pedro_escolar.finalizar",
+    "responder"
+  ],
+  "resposta": "• 8 × Kit de robótica educacional (placa compatível com Arduino, sensores e motores) → EduMarket Marketplace (fictício): R$ 2.677,00 (prazo 7 dias) [O-ROB-01-L02]\n    - GlobalKids Import (fictícia): R$ 2.319,20 — descartada por prazo\n    - TecnoSala Loja Online (fictícia): R$ 2.609,90 — descartada por estoque insuficiente\n    - Papelaria Saber (fictícia): R$ 2.792,00 — descartada por pedido mínimo\nEntrega: CEP 01310100 → São Paulo/SP (ViaCEP, modo real).\nTotal geral: R$ 2.677,00  ·  status: aprovada_coordenacao (coordenação: coord-demo)\nPedro Escolar: Professor, o item de kit de robótica foi vencido pela EduMarket Marketplace com o total de R$ 2.677,00, mantendo-se dentro do orçamento de R$ 3.000,00. As concorrentes foram descartadas por problemas de prazo (GlobalKids Import, total R$ 2.319,20), estoque insuficiente (TecnoSala Loja Online, total R$ 2.609,90) e pedido mínimo de 10 unidades (Papelaria Saber, total R$ 2.792,00). Como o valor superou o limite de R$ 2.000,00, aplica-se a regra [ESC-ORC-01#aprovacao-da-coordenacao].\nPolíticas consultadas: ESC-ORC-01#aprovacao-da-coordenacao, ESC-ORC-01#orcamento-por-turma\nCatálogo e políticas FICTÍCIOS (demonstração).\n\n⚠️ Cotação de referência gerada com apoio de IA (Aula Viva · Pedro Escolar) sobre catálogo e políticas fictícios; a decisão de compra é da escola (coordenação/secretaria).",
+  "lat_s": 5.58,
+  "trace_local": {
+    "runs": 40,
+    "chamadas_llm": 5,
+    "tools": 1,
+    "erros": [],
+    "tokens": 2125,
+    "latencia_llm_s": 3.63
+  }
+}

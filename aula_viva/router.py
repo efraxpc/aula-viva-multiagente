@@ -23,6 +23,8 @@ CAPABILITY_GRAPH: dict[tuple[str, str], str] = {
     ("consultar", "habilidade_bncc"): "copiloto",
     ("planejar", "habilidade_bncc"): "copiloto",
     ("corrigir", "redacao"): "corretor",
+    ("comprar", "material_escolar"): "pedro_escolar",     # 3º especialista: compras escolares (porte do Pedro)
+    ("consultar", "material_escolar"): "pedro_escolar",
 }
 
 
@@ -53,8 +55,13 @@ def _intencao_dummy(pedido: str) -> Intencao:
     nec = [n for n in ("TEA", "TDAH", "dislexia") if normalizar(n) in p]
     if re.search(r"(corri[gj]|avali).*(redac|texto)|redac.*(corri[gj]|nota)", p):
         return Intencao(acao="corrigir", recurso="redacao")
-    if re.search(r"(plano|aula|sequencia didatica|exercicio|atividade)", p):
-        return Intencao(acao="planejar", recurso="plano_de_aula", ano=ano, componente=comp, necessidades=nec)
+    compra = re.search(r"\b(compr\w*|cot[ae]\w*|cotacao|orcamento|ofertas?|precos?|lojas?)\b", p)
+    if re.search(r"(plano|aula|sequencia didatica|exercicio|atividade)", p) and not (
+            compra and not re.search(r"\b(plano|sequencia didatica)\b", p)):
+        return Intencao(acao="planejar", recurso="plano_de_aula", ano=ano, componente=comp, necessidades=nec,
+                        cotar_materiais=bool(compra and re.search(r"materia", p)))
+    if compra:
+        return Intencao(acao="comprar", recurso="material_escolar", ano=ano)
     if re.search(r"(habilidade|bncc|codigo)", p):
         return Intencao(acao="consultar", recurso="habilidade_bncc", ano=ano, componente=comp)
     return Intencao(acao="outro", recurso="outro")
@@ -63,9 +70,11 @@ def _intencao_dummy(pedido: str) -> Intencao:
 PROMPT_ROUTER = (
     "Você é o Agent Router do Aula Viva (assistente de professores da educação básica). "
     "Extraia a intenção do pedido no schema canônico. acao: planejar (plano de aula, atividades, exercícios), "
-    "corrigir (corrigir/avaliar redação), consultar (buscar habilidade BNCC ou informação), outro. "
-    "recurso: plano_de_aula, redacao, habilidade_bncc, dados_pessoais (qualquer pedido de nome, e-mail, CPF, "
-    "telefone, endereço ou dados de alunos), outro. Extraia ano (2 dígitos), componente BNCC (MA, LP, CI, HI, "
+    "corrigir (corrigir/avaliar redação), consultar (buscar habilidade BNCC ou informação), comprar (cotar/comprar "
+    "materiais escolares, kits, livros paradidáticos, projetor, Chromebook para a escola), outro. "
+    "recurso: plano_de_aula, redacao, habilidade_bncc, material_escolar (itens de compra da escola), dados_pessoais "
+    "(qualquer pedido de nome, e-mail, CPF, telefone, endereço ou dados de alunos), outro. Se o professor pedir um "
+    "plano de aula E a cotação dos materiais, use acao=planejar, recurso=plano_de_aula e cotar_materiais=true. Extraia ano (2 dígitos), componente BNCC (MA, LP, CI, HI, "
     "GE, AR, EF, LI, ER) e necessidades educacionais (TEA, TDAH, dislexia) se citadas."
 )
 

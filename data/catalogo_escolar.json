@@ -1,0 +1,529 @@
+{
+ "aviso": "CATÁLOGO FICTÍCIO de demonstração (Aula Viva · Pedro Escolar). Lojas, preços, estoques e prazos são inventados; não representam empresas nem ofertas reais.",
+ "versao": "2026-12-19",
+ "moeda": "BRL (centavos inteiros)",
+ "uso": {
+  "por_aluno": "1 unidade por aluno",
+  "por_grupo_2": "1 unidade por dupla",
+  "por_grupo_4": "1 unidade por grupo de 4 alunos",
+  "por_turma": "1 unidade por turma"
+ },
+ "lojas": [
+  {
+   "id": "L01",
+   "nome": "Papelaria Saber (fictícia)",
+   "nacional": true,
+   "entrega_ufs": [
+    "SP",
+    "RJ",
+    "MG"
+   ]
+  },
+  {
+   "id": "L02",
+   "nome": "EduMarket Marketplace (fictício)",
+   "nacional": true,
+   "entrega_ufs": [
+    "*"
+   ]
+  },
+  {
+   "id": "L03",
+   "nome": "TecnoSala Loja Online (fictícia)",
+   "nacional": true,
+   "entrega_ufs": [
+    "SP",
+    "PR",
+    "SC",
+    "RS",
+    "RJ"
+   ]
+  },
+  {
+   "id": "L04",
+   "nome": "GlobalKids Import (fictícia)",
+   "nacional": false,
+   "entrega_ufs": [
+    "*"
+   ]
+  }
+ ],
+ "itens": [
+  {
+   "id": "ESC-ROB-01",
+   "nome": "Kit de robótica educacional (placa compatível com Arduino, sensores e motores)",
+   "categoria": "STEM",
+   "uso": "por_grupo_4",
+   "tags": [
+    "kit",
+    "kits",
+    "robotica",
+    "arduino",
+    "programacao",
+    "sensores",
+    "motores",
+    "circuito",
+    "circuitos"
+   ]
+  },
+  {
+   "id": "ESC-STE-02",
+   "nome": "Kit de eletrônica básica (protoboard, LEDs, resistores e jumpers)",
+   "categoria": "STEM",
+   "uso": "por_grupo_4",
+   "tags": [
+    "kit",
+    "kits",
+    "eletronica",
+    "circuito",
+    "circuitos",
+    "eletrico",
+    "eletricos",
+    "led",
+    "protoboard",
+    "robotica"
+   ]
+  },
+  {
+   "id": "ESC-MAT-03",
+   "nome": "Material dourado (611 peças em madeira)",
+   "categoria": "material_didatico",
+   "uso": "por_grupo_4",
+   "tags": [
+    "material",
+    "dourado",
+    "matematica",
+    "numeros",
+    "decimal",
+    "sistema",
+    "contagem"
+   ]
+  },
+  {
+   "id": "ESC-MAT-04",
+   "nome": "Kit de frações em círculos (EVA, 51 peças)",
+   "categoria": "material_didatico",
+   "uso": "por_grupo_2",
+   "tags": [
+    "kit",
+    "kits",
+    "fracao",
+    "fracoes",
+    "equivalentes",
+    "matematica"
+   ]
+  },
+  {
+   "id": "ESC-CIE-05",
+   "nome": "Microscópio escolar 40x–640x",
+   "categoria": "STEM",
+   "uso": "por_grupo_4",
+   "tags": [
+    "microscopio",
+    "microscopios",
+    "ciencias",
+    "celula",
+    "celulas",
+    "biologia",
+    "laboratorio"
+   ]
+  },
+  {
+   "id": "ESC-LIV-06",
+   "nome": "Livro paradidático \"Histórias do Céu de Cada Dia\" (título fictício)",
+   "categoria": "livro_paradidatico",
+   "uso": "por_aluno",
+   "tags": [
+    "livro",
+    "livros",
+    "paradidatico",
+    "leitura",
+    "literatura",
+    "lingua",
+    "portuguesa"
+   ]
+  },
+  {
+   "id": "ESC-EQP-07",
+   "nome": "Projetor multimídia 3.500 lumens (HDMI)",
+   "categoria": "equipamento_sala",
+   "uso": "por_turma",
+   "tags": [
+    "projetor",
+    "projetores",
+    "multimidia",
+    "datashow",
+    "sala",
+    "equipamento"
+   ]
+  },
+  {
+   "id": "ESC-EQP-08",
+   "nome": "Chromebook educacional 11,6\" (gerenciado pela escola)",
+   "categoria": "equipamento_sala",
+   "uso": "por_aluno",
+   "tags": [
+    "chromebook",
+    "chromebooks",
+    "notebook",
+    "notebooks",
+    "computador",
+    "informatica",
+    "laptop"
+   ]
+  },
+  {
+   "id": "ESC-PAP-09",
+   "nome": "Caixa de lápis de cor (24 cores)",
+   "categoria": "papelaria",
+   "uso": "por_aluno",
+   "tags": [
+    "lapis",
+    "cor",
+    "cores",
+    "caixa",
+    "caixas",
+    "colorir",
+    "arte",
+    "papelaria"
+   ]
+  },
+  {
+   "id": "ESC-PAP-10",
+   "nome": "Caderno brochura 96 folhas",
+   "categoria": "papelaria",
+   "uso": "por_aluno",
+   "tags": [
+    "caderno",
+    "cadernos",
+    "brochura",
+    "folhas",
+    "papelaria"
+   ]
+  }
+ ],
+ "ofertas": [
+  {
+   "id": "O-ROB-01-L01",
+   "item_id": "ESC-ROB-01",
+   "loja_id": "L01",
+   "preco_unitario_centavos": 34900,
+   "frete_centavos": 0,
+   "estoque": 20,
+   "prazo_dias": 5,
+   "pedido_minimo": 10
+  },
+  {
+   "id": "O-ROB-01-L02",
+   "item_id": "ESC-ROB-01",
+   "loja_id": "L02",
+   "preco_unitario_centavos": 32900,
+   "frete_centavos": 4500,
+   "estoque": 12,
+   "prazo_dias": 7,
+   "pedido_minimo": 1,
+   "preco_anterior_centavos": 34500,
+   "preco_medio_centavos": 33900,
+   "meses_historico": 6
+  },
+  {
+   "id": "O-ROB-01-L03",
+   "item_id": "ESC-ROB-01",
+   "loja_id": "L03",
+   "preco_unitario_centavos": 31500,
+   "frete_centavos": 8990,
+   "estoque": 6,
+   "prazo_dias": 10,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-ROB-01-L04",
+   "item_id": "ESC-ROB-01",
+   "loja_id": "L04",
+   "preco_unitario_centavos": 28990,
+   "frete_centavos": 0,
+   "estoque": 50,
+   "prazo_dias": 35,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-STE-02-L02",
+   "item_id": "ESC-STE-02",
+   "loja_id": "L02",
+   "preco_unitario_centavos": 8990,
+   "frete_centavos": 2500,
+   "estoque": 40,
+   "prazo_dias": 7,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-STE-02-L03",
+   "item_id": "ESC-STE-02",
+   "loja_id": "L03",
+   "preco_unitario_centavos": 7990,
+   "frete_centavos": 3990,
+   "estoque": 30,
+   "prazo_dias": 4,
+   "pedido_minimo": 1,
+   "preco_anterior_centavos": 8290,
+   "preco_medio_centavos": 8100,
+   "meses_historico": 6
+  },
+  {
+   "id": "O-STE-02-L04",
+   "item_id": "ESC-STE-02",
+   "loja_id": "L04",
+   "preco_unitario_centavos": 6490,
+   "frete_centavos": 0,
+   "estoque": 100,
+   "prazo_dias": 30,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-MAT-03-L01",
+   "item_id": "ESC-MAT-03",
+   "loja_id": "L01",
+   "preco_unitario_centavos": 12900,
+   "frete_centavos": 1500,
+   "estoque": 15,
+   "prazo_dias": 4,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-MAT-03-L02",
+   "item_id": "ESC-MAT-03",
+   "loja_id": "L02",
+   "preco_unitario_centavos": 11900,
+   "frete_centavos": 2900,
+   "estoque": 25,
+   "prazo_dias": 6,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-MAT-03-L04",
+   "item_id": "ESC-MAT-03",
+   "loja_id": "L04",
+   "preco_unitario_centavos": 9900,
+   "frete_centavos": 0,
+   "estoque": 60,
+   "prazo_dias": 28,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-MAT-04-L01",
+   "item_id": "ESC-MAT-04",
+   "loja_id": "L01",
+   "preco_unitario_centavos": 3490,
+   "frete_centavos": 1200,
+   "estoque": 40,
+   "prazo_dias": 3,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-MAT-04-L02",
+   "item_id": "ESC-MAT-04",
+   "loja_id": "L02",
+   "preco_unitario_centavos": 2990,
+   "frete_centavos": 1990,
+   "estoque": 100,
+   "prazo_dias": 5,
+   "pedido_minimo": 1,
+   "preco_anterior_centavos": 2990,
+   "preco_medio_centavos": 3050,
+   "meses_historico": 6
+  },
+  {
+   "id": "O-MAT-04-L03",
+   "item_id": "ESC-MAT-04",
+   "loja_id": "L03",
+   "preco_unitario_centavos": 3290,
+   "frete_centavos": 0,
+   "estoque": 18,
+   "prazo_dias": 6,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-CIE-05-L02",
+   "item_id": "ESC-CIE-05",
+   "loja_id": "L02",
+   "preco_unitario_centavos": 45900,
+   "frete_centavos": 6000,
+   "estoque": 10,
+   "prazo_dias": 8,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-CIE-05-L03",
+   "item_id": "ESC-CIE-05",
+   "loja_id": "L03",
+   "preco_unitario_centavos": 42900,
+   "frete_centavos": 9900,
+   "estoque": 4,
+   "prazo_dias": 12,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-CIE-05-L04",
+   "item_id": "ESC-CIE-05",
+   "loja_id": "L04",
+   "preco_unitario_centavos": 38900,
+   "frete_centavos": 0,
+   "estoque": 30,
+   "prazo_dias": 40,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-LIV-06-L01",
+   "item_id": "ESC-LIV-06",
+   "loja_id": "L01",
+   "preco_unitario_centavos": 3990,
+   "frete_centavos": 800,
+   "estoque": 200,
+   "prazo_dias": 3,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-LIV-06-L02",
+   "item_id": "ESC-LIV-06",
+   "loja_id": "L02",
+   "preco_unitario_centavos": 3590,
+   "frete_centavos": 1500,
+   "estoque": 500,
+   "prazo_dias": 6,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-LIV-06-L04",
+   "item_id": "ESC-LIV-06",
+   "loja_id": "L04",
+   "preco_unitario_centavos": 2990,
+   "frete_centavos": 0,
+   "estoque": 1000,
+   "prazo_dias": 25,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-EQP-07-L02",
+   "item_id": "ESC-EQP-07",
+   "loja_id": "L02",
+   "preco_unitario_centavos": 289900,
+   "frete_centavos": 0,
+   "estoque": 5,
+   "prazo_dias": 10,
+   "pedido_minimo": 1,
+   "preco_anterior_centavos": 269900,
+   "preco_medio_centavos": 275000,
+   "meses_historico": 6
+  },
+  {
+   "id": "O-EQP-07-L03",
+   "item_id": "ESC-EQP-07",
+   "loja_id": "L03",
+   "preco_unitario_centavos": 279900,
+   "frete_centavos": 15000,
+   "estoque": 3,
+   "prazo_dias": 7,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-EQP-07-L04",
+   "item_id": "ESC-EQP-07",
+   "loja_id": "L04",
+   "preco_unitario_centavos": 249900,
+   "frete_centavos": 0,
+   "estoque": 20,
+   "prazo_dias": 45,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-EQP-08-L02",
+   "item_id": "ESC-EQP-08",
+   "loja_id": "L02",
+   "preco_unitario_centavos": 159900,
+   "frete_centavos": 0,
+   "estoque": 40,
+   "prazo_dias": 12,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-EQP-08-L03",
+   "item_id": "ESC-EQP-08",
+   "loja_id": "L03",
+   "preco_unitario_centavos": 149900,
+   "frete_centavos": 9900,
+   "estoque": 25,
+   "prazo_dias": 9,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-EQP-08-L04",
+   "item_id": "ESC-EQP-08",
+   "loja_id": "L04",
+   "preco_unitario_centavos": 129900,
+   "frete_centavos": 0,
+   "estoque": 200,
+   "prazo_dias": 50,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-PAP-09-L01",
+   "item_id": "ESC-PAP-09",
+   "loja_id": "L01",
+   "preco_unitario_centavos": 1290,
+   "frete_centavos": 900,
+   "estoque": 300,
+   "prazo_dias": 2,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-PAP-09-L02",
+   "item_id": "ESC-PAP-09",
+   "loja_id": "L02",
+   "preco_unitario_centavos": 1190,
+   "frete_centavos": 1490,
+   "estoque": 1000,
+   "prazo_dias": 4,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-PAP-09-L03",
+   "item_id": "ESC-PAP-09",
+   "loja_id": "L03",
+   "preco_unitario_centavos": 1350,
+   "frete_centavos": 0,
+   "estoque": 80,
+   "prazo_dias": 5,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-PAP-10-L01",
+   "item_id": "ESC-PAP-10",
+   "loja_id": "L01",
+   "preco_unitario_centavos": 1590,
+   "frete_centavos": 900,
+   "estoque": 500,
+   "prazo_dias": 2,
+   "pedido_minimo": 1
+  },
+  {
+   "id": "O-PAP-10-L02",
+   "item_id": "ESC-PAP-10",
+   "loja_id": "L02",
+   "preco_unitario_centavos": 1390,
+   "frete_centavos": 1990,
+   "estoque": 2000,
+   "prazo_dias": 4,
+   "pedido_minimo": 12
+  },
+  {
+   "id": "O-PAP-10-L03",
+   "item_id": "ESC-PAP-10",
+   "loja_id": "L03",
+   "preco_unitario_centavos": 1490,
+   "frete_centavos": 0,
+   "estoque": 150,
+   "prazo_dias": 5,
+   "pedido_minimo": 1
+  }
+ ]
+}

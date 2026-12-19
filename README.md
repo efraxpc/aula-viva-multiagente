@@ -1,6 +1,6 @@
 # Aula Viva — sistema multiagente (LangGraph)
 
-Projeto final da disciplina *Arquiteturas Multiagentes com LangGraph* (Infnet). Copiloto do professor (planos BNCC + DUA) e Corretor de redação ENEM (avaliadores C1–C5 em paralelo, consenso ponderado, auditor, watchdog e HITL do professor pela regra de discrepância do INEP), coordenados por um Agent Router com guardrails para menores/LGPD. **Todas as redações são sintéticas.**
+Projeto final da disciplina *Arquiteturas Multiagentes com LangGraph* (Infnet). Copiloto do professor (planos BNCC + DUA) e Corretor de redação ENEM (avaliadores C1–C5 em paralelo, consenso ponderado, auditor, watchdog e HITL do professor pela regra de discrepância do INEP), e **Pedro Escolar** (compras escolares: o agente Pedro do bloco anterior portado como subgrafo, com comparação de ofertas em código, RAG de políticas e aprovação da coordenação), coordenados por um Agent Router com guardrails para menores/LGPD. **Todas as redações são sintéticas; o catálogo de lojas e as políticas de compras são fictícios.**
 
 ## Instalação em 4 passos
 
@@ -46,7 +46,14 @@ Abra o arquivo `.env` e preencha:
 ./project.sh demo
 ```
 
-Mostra em streaming o roteador, o Copiloto BNCC e o Corretor ENEM. Quando a nota for discrepante, o sistema pausa e pede a decisão do professor (aprovar, rejeitar ou editar).
+Mostra em streaming o roteador, o Copiloto BNCC, o Corretor ENEM e o Pedro Escolar. Quando a nota for discrepante, o sistema pausa e pede a decisão do professor (aprovar, rejeitar ou editar); quando uma compra passa de R$ 2.000, pausa e pede a aprovação da coordenação.
+
+Só o Pedro Escolar (compra de 8 kits de robótica + plano de robótica → cotação dos materiais):
+
+```bash
+./project.sh demo --pedro          # interativo: a coordenação aprova/rejeita no teclado
+./project.sh demo --pedro --auto   # sem perguntas
+```
 
 ## Primeiro teste
 
@@ -54,7 +61,7 @@ Mostra em streaming o roteador, o Copiloto BNCC e o Corretor ENEM. Quando a nota
 ./project.sh test
 ```
 
-A resposta esperada é `18 passed` (offline, sem chave).
+A resposta esperada é `30 passed, 1 skipped` (offline, sem chave; o teste pulado é o de integração com o Supabase, opt-in).
 
 ## Comandos do dia a dia
 
@@ -72,6 +79,8 @@ A resposta esperada é `18 passed` (offline, sem chave).
 | Testar o servidor ponta a ponta (com ele ativo) | `uv run python scripts/cliente_deploy.py` |
 | Rodar os testes | `./project.sh test` |
 | Avaliação em 3 granularidades | `./project.sh avaliar` (`--langsmith` para enviar) |
+| Demo só do Pedro Escolar | `./project.sh demo --pedro` |
+| Avaliação do Pedro Escolar (5 pedidos) | `./project.sh avaliar-pedro` (`--langsmith --evidencia`) |
 
 Outros experimentos: `scripts/benchmark_double_texting.py`, `scripts/experimento_agenttool.py`, `scripts/demo_a2a.py`, `frameworks/adk_avaliador_c1.py` (Google ADK), `scripts/gerar_graficos.py` — todos com `uv run python <arquivo>`.
 
@@ -82,14 +91,18 @@ Outros experimentos: `scripts/benchmark_double_texting.py`, `scripts/experimento
 
 ## Estrutura
 ```
-aula_viva/   grafo.py (pai) · copiloto.py · corretor.py · router.py · guardrails.py · estado.py
+aula_viva/   grafo.py (pai) · copiloto.py · corretor.py · pedro_escolar.py · router.py · guardrails.py · estado.py
              a2a.py · double_texting.py · agent_tool.py · observabilidade.py · dados.py · llm.py
              servidor.py + webapp.py (deploy langgraph dev)
 avaliacao/   datasets.py · avaliadores.py
 data/        bncc_habilidades.json (MEC) · inep_grade.json (INEP 2025) · redacoes_sinteticas.json
+             catalogo_escolar.json + politicas_compras_escolares/ (FICTÍCIOS, Pedro Escolar)
 frameworks/  adk_avaliador_c1.py (Google ADK)
 infra/       supabase_pgvector.sql
 docs/        relatório, rubrica, roteiro, figuras/, evidencias/
 ```
 
-Dados: BNCC e Cartilha INEP são documentos públicos oficiais; as redações são **sintéticas** (nenhum dado real de estudante).
+Dados: BNCC e Cartilha INEP são documentos públicos oficiais; as redações são **sintéticas** (nenhum dado real de estudante); lojas, ofertas e políticas de compras do Pedro Escolar são **fictícias**.
+
+## Continuidade com o projeto anterior
+O Pedro Escolar reproduz, nó a nó, os passos de raciocínio do agente Pedro ([efraxpc/pedro_asistente_de_compras](https://github.com/efraxpc/pedro_asistente_de_compras)): interpretar → validar → localizar item (ReAct) → CEP → comparar ofertas em código → políticas (RAG) → verificar → explicar. A tabela de mapeamento está em [`docs/RELATORIO.md` §1.1](docs/RELATORIO.md).

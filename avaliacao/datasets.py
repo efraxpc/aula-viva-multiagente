@@ -66,3 +66,19 @@ PLANOS = [
 def dataset_planos() -> list[dict]:
     return [{"inputs": {"pedido": p}, "reference_outputs": {"componente": c, "ano": a, "necessidades": n},
              "id": f"PL{i + 1:02d}"} for i, (p, c, a, n) in enumerate(PLANOS)]
+
+
+def dataset_pedro() -> list[dict]:
+    """5 pedidos de compra escolar com a recomendação de REFERÊNCIA congelada (calculada à mão a partir de
+    data/catalogo_escolar.json — fictício). Avalia se o Pedro Escolar recomenda a oferta certa e o total exato."""
+    casos = [
+        ("PE1", "Preciso comprar 8 kits de robótica para o 8º ano, orçamento de R$ 3.000, prazo máximo de 15 dias, "
+                "entrega no CEP 01310-100", ["O-ROB-01-L02"], 267700, True),
+        ("PE2", "Cotar um projetor para a sala de vídeo, prazo de 10 dias, CEP 01310-100", ["O-EQP-07-L02"], 289900, True),
+        ("PE3", "Cotar 30 cadernos para a turma do 3º ano, CEP 30130-010", ["O-PAP-10-L02"], 43690, False),
+        ("PE4", "Quero comprar 16 kits de frações para o 6º ano com prazo de 4 dias, CEP 01310-100", ["O-MAT-04-L01"], 57040, False),
+        ("PE5", "Cotar 4 microscópios para o laboratório, orçamento de R$ 1.800, CEP 01310-100", ["O-CIE-05-L04"], 155600, False),
+    ]
+    return [{"id": i, "inputs": {"pedido": p},
+             "reference_outputs": {"ofertas_vencedoras": v, "total_centavos": t, "precisa_aprovacao": a,
+                                   "destino": "pedro_escolar"}} for i, p, v, t, a in casos]

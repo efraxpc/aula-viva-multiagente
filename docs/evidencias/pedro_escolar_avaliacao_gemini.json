@@ -1,0 +1,139 @@
+{
+  "modo": "gemini",
+  "data": "2026-12-19 14:59",
+  "resumo": {
+    "pedro.recomendacao_correta": 1.0,
+    "pedro.total_correto": 1.0,
+    "pedro.aprovacao_correta": 1.0,
+    "roteamento": 1.0
+  },
+  "linhas": [
+    {
+      "id": "PE1",
+      "pedido": "Preciso comprar 8 kits de robótica para o 8º ano, orçamento de R$ 3.000, prazo máximo de 15 dias, entrega no CEP 01310-100",
+      "scores": {
+        "pedro.recomendacao_correta": 1.0,
+        "pedro.total_correto": 1.0,
+        "pedro.aprovacao_correta": 1.0,
+        "roteamento": 1.0
+      },
+      "vencedoras": [
+        "O-ROB-01-L02"
+      ],
+      "total_centavos": 267700,
+      "status": "aprovada_coordenacao",
+      "fonte_explicacao": "llm verificado",
+      "lat_s": 7.85,
+      "trace": {
+        "runs": 40,
+        "chamadas_llm": 5,
+        "tools": 1,
+        "erros": [],
+        "tokens": 2060,
+        "latencia_llm_s": 3.59
+      }
+    },
+    {
+      "id": "PE2",
+      "pedido": "Cotar um projetor para a sala de vídeo, prazo de 10 dias, CEP 01310-100",
+      "scores": {
+        "pedro.recomendacao_correta": 1.0,
+        "pedro.total_correto": 1.0,
+        "pedro.aprovacao_correta": 1.0,
+        "roteamento": 1.0
+      },
+      "vencedoras": [
+        "O-EQP-07-L02"
+      ],
+      "total_centavos": 289900,
+      "status": "aprovada_coordenacao",
+      "fonte_explicacao": "modelo fixo (LLM rejeitado: número 01 não está nos fatos)",
+      "lat_s": 6.98,
+      "trace": {
+        "runs": 40,
+        "chamadas_llm": 5,
+        "tools": 1,
+        "erros": [],
+        "tokens": 2015,
+        "latencia_llm_s": 3.59
+      }
+    },
+    {
+      "id": "PE3",
+      "pedido": "Cotar 30 cadernos para a turma do 3º ano, CEP 30130-010",
+      "scores": {
+        "pedro.recomendacao_correta": 1.0,
+        "pedro.total_correto": 1.0,
+        "pedro.aprovacao_correta": 1.0,
+        "roteamento": 1.0
+      },
+      "vencedoras": [
+        "O-PAP-10-L02"
+      ],
+      "total_centavos": 43690,
+      "status": "dentro_do_limite",
+      "fonte_explicacao": "modelo fixo (LLM rejeitado: número 01 não está nos fatos)",
+      "lat_s": 5.38,
+      "trace": {
+        "runs": 35,
+        "chamadas_llm": 5,
+        "tools": 1,
+        "erros": [],
+        "tokens": 1741,
+        "latencia_llm_s": 3.47
+      }
+    },
+    {
+      "id": "PE4",
+      "pedido": "Quero comprar 16 kits de frações para o 6º ano com prazo de 4 dias, CEP 01310-100",
+      "scores": {
+        "pedro.recomendacao_correta": 1.0,
+        "pedro.total_correto": 1.0,
+        "pedro.aprovacao_correta": 1.0,
+        "roteamento": 1.0
+      },
+      "vencedoras": [
+        "O-MAT-04-L01"
+      ],
+      "total_centavos": 57040,
+      "status": "dentro_do_limite",
+      "fonte_explicacao": "llm verificado",
+      "lat_s": 5.57,
+      "trace": {
+        "runs": 35,
+        "chamadas_llm": 5,
+        "tools": 1,
+        "erros": [],
+        "tokens": 1967,
+        "latencia_llm_s": 3.7
+      }
+    },
+    {
+      "id": "PE5",
+      "pedido": "Cotar 4 microscópios para o laboratório, orçamento de R$ 1.800, CEP 01310-100",
+      "scores": {
+        "pedro.recomendacao_correta": 1.0,
+        "pedro.total_correto": 1.0,
+        "pedro.aprovacao_correta": 1.0,
+        "roteamento": 1.0
+      },
+      "vencedoras": [
+        "O-CIE-05-L04"
+      ],
+      "total_centavos": 155600,
+      "status": "dentro_do_limite",
+      "fonte_explicacao": "modelo fixo (LLM rejeitado: número 01 não está nos fatos; número 1800 não está nos fatos)",
+      "lat_s": 5.28,
+      "trace": {
+        "runs": 35,
+        "chamadas_llm": 5,
+        "tools": 1,
+        "erros": [],
+        "tokens": 1826,
+        "latencia_llm_s": 3.23
+      }
+    }
+  ],
+  "langsmith": true,
+  "experimento_langsmith": "aula-viva-pedro-escolar-2013ee28"
+}

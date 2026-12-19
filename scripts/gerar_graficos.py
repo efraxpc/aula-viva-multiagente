@@ -194,3 +194,43 @@ if v1 and av:
     fig.tight_layout()
     fig.savefig(FIG / "f9_consenso_v1_v2.png")
     print("f9 ok")
+
+
+# 10) Pedro Escolar: avaliação real (v1 → v2) e onde o LLM entra no trace real (tokens por nó)
+pv1, pv2 = carregar("pedro_escolar_avaliacao_gemini_v1_um_projetor.json"), carregar("pedro_escolar_avaliacao_gemini.json")
+ls_txt = EV / "pedro_escolar_langsmith.txt"
+if pv1 and pv2 and ls_txt.exists():
+    import re as _re
+    fig, axs = plt.subplots(1, 2, figsize=(7.5, 2.9), gridspec_kw={"width_ratios": [1, 1.3]})
+    ks = ["pedro.recomendacao_correta", "pedro.total_correto", "pedro.aprovacao_correta"]
+    rot = ["oferta\ncorreta", "total\nexato", "HITL\ncorreto"]
+    xs = range(len(ks))
+    axs[0].bar([i - 0.2 for i in xs], [pv1["resumo"][k] for k in ks], 0.4, color=LA, label="v1 (\"um projetor\" → sem qtd)")
+    axs[0].bar([i + 0.2 for i in xs], [pv2["resumo"][k] for k in ks], 0.4, color=AZ, label="v2 (regra \"um/uma\" = 1)")
+    axs[0].set_xticks(list(xs), rot)
+    axs[0].set_ylim(0, 1.15)
+    axs[0].set_title("5 pedidos reais (Gemini)")
+    axs[0].legend(frameon=False, fontsize=6.5, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=1)
+    linhas = ls_txt.read_text(encoding="utf-8").splitlines()
+    nos, atual = {}, None
+    ordem = ["roteador", "interpretar", "validar_pedido", "buscador_agente", "coletar_itens", "consultar_cep",
+             "comparar_ofertas", "consultar_politicas", "verificar", "explicar", "aprovacao_coordenacao"]
+    for l in linhas:
+        m = _re.match(r"\s*- (\w+) \[chain\]", l)
+        if m and m.group(1) in ordem:
+            atual = m.group(1)
+            nos.setdefault(atual, 0)
+        t = _re.search(r"ChatGoogleGenerativeAI \[llm\] tokens=(\d+)", l)
+        if t and atual:
+            nos[atual] += int(t.group(1))
+    ys = [n for n in ordem if n in nos]
+    axs[1].barh(ys, [nos[n] for n in ys], color=[LA if nos[n] else VE for n in ys])
+    for i, n in enumerate(ys):
+        rot_n = f"{nos[n]}" if nos[n] else ("só embedding (RAG)" if n == "consultar_politicas" else "código (0 LLM)")
+        axs[1].text(nos[n] + 10, i, rot_n, va="center", fontsize=7)
+    axs[1].invert_yaxis()
+    axs[1].set_title("tokens de LLM por nó (trace real)")
+    axs[1].set_xlim(0, max(nos.values()) * 1.45)
+    fig.tight_layout()
+    fig.savefig(FIG / "f10_pedro_escolar.png")
+    print("f10 ok")

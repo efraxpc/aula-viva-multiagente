@@ -88,8 +88,12 @@ AVISO_IA = ("⚠️ Devolutiva gerada com apoio de IA (Aula Viva) e sujeita à r
             "a nota oficial é atribuída pelo(a) professor(a).")
 
 
-def guardrail_saida(texto: str) -> str:
+AVISO_COMPRA = ("⚠️ Cotação de referência gerada com apoio de IA (Aula Viva · Pedro Escolar) sobre catálogo e "
+                "políticas fictícios; a decisão de compra é da escola (coordenação/secretaria).")
+
+
+def guardrail_saida(texto: str, aviso: str = AVISO_IA) -> str:
     limpo, _ = mascarar_pii(texto)
-    if AVISO_IA not in limpo:
-        limpo = f"{limpo}\n\n{AVISO_IA}"
+    if aviso not in limpo:
+        limpo = f"{limpo}\n\n{aviso}"
     return limpo

@@ -32,7 +32,7 @@ h2 { color: #1f4e79; font-size: 14pt; margin-top: 18px; border-bottom: 1px solid
 h3 { color: #2b5d8a; font-size: 11.5pt; page-break-after: avoid; }
 table { border-collapse: collapse; width: 100%; font-size: 8.6pt; margin: 6px 0 10px; page-break-inside: avoid; }
 th { background: #e8eef6; } th, td { border: 1px solid #c9d3e0; padding: 3px 5px; vertical-align: top; }
-img { max-width: 100%; display: block; margin: 8px auto 2px; page-break-inside: avoid; }
+img { max-width: 100%; max-height: 225mm; width: auto; height: auto; display: block; margin: 8px auto 2px; page-break-inside: avoid; }
 p:has(> img) { page-break-inside: avoid; }
 code { background: #f2f4f7; padding: 0 2px; font-size: 8.6pt; }
 pre { background: #f2f4f7; padding: 6px 8px; font-size: 8pt; white-space: pre-wrap; page-break-inside: avoid; }

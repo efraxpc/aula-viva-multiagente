@@ -1,0 +1,116 @@
+Aula Viva — modo LLM: gemini | LangSmith: ON
+
+══════════════════════════════════════════════════════════════════════════════
+ CENA 5 — Pedro Escolar (porte do agente Pedro): compra escolar, comparação em código, RAG, HITL coordenação
+══════════════════════════════════════════════════════════════════════════════
+(catálogo e políticas FICTÍCIOS: data/catalogo_escolar.json, data/politicas_compras_escolares/)
+ • higienizar 
+ • guardrail_entrada ok
+ • roteador → intenção comprar/material_escolar ⇒ delega a 'pedro_escolar'
+ • pedro_escolar › interpretar 
+ • pedro_escolar › validar_pedido itens=[(8, 'kits de robótica')] orçamento=300000 prazo=15 CEP=01310100
+ • pedro_escolar › buscador_agente tool_call → buscar_itens_catalogo({"consulta": "kits de robótica"})
+ • pedro_escolar › ferramentas 
+ • pedro_escolar › buscador_agente decidiu: encerrar o ReAct (sem tool_call)
+ • pedro_escolar › coletar_itens ['ESC-ROB-01']
+ • pedro_escolar › consultar_cep São Paulo/SP (real)
+ • pedro_escolar › comparar_ofertas ESC-ROB-01: vence O-ROB-01-L02 (descartes: 3)
+ • pedro_escolar › consultar_politicas ['ESC-ORC-01#aprovacao-da-coordenacao', 'ESC-ORC-01#orcamento-por-turma']
+ • pedro_escolar › verificar totais recalculados conferem
+ • pedro_escolar › explicar 
+
+✋ APROVAÇÃO DA COORDENAÇÃO (interrupt) — Pedido de R$ 2.677,00 acima do limite de R$ 2.000,00 (ESC-ORC-01): a coordenação aprova ou rejeita? Orçamento informado: R$ 3.000,00.
+   - 8 × Kit de robótica educacional (placa compatível com  → EduMarket Marketplace (fictício) R$ 2.677,00
+   ↩ resume com decisão: {'acao': 'aprovar', 'coordenador': 'coord-demo (auto)'}
+ • pedro_escolar › aprovacao_coordenacao 
+ • pedro_escolar › finalizar 
+ • pedro_escolar 
+ • responder 
+
+Resposta composta pelo sistema:
+• 8 × Kit de robótica educacional (placa compatível com Arduino, sensores e motores) → EduMarket Marketplace (fictício): R$ 2.677,00 (prazo 7 dias) [O-ROB-01-L02]
+    - GlobalKids Import (fictícia): R$ 2.319,20 — descartada por prazo
+    - TecnoSala Loja Online (fictícia): R$ 2.609,90 — descartada por estoque insuficiente
+    - Papelaria Saber (fictícia): R$ 2.792,00 — descartada por pedido mínimo
+Entrega: CEP 01310100 → São Paulo/SP (ViaCEP, modo real).
+Total geral: R$ 2.677,00  ·  status: aprovada_coordenacao (coordenação: coord-demo (auto))
+Pedro Escolar: Professor, a vencedora do item foi a EduMarket Marketplace com o total de R$ 2.677,00. As outras lojas foram descartadas pelos seguintes motivos: GlobalKids Import pelo prazo, TecnoSala Loja Online por estoque insuficiente, e Papelaria Saber por não atingir o pedido mínimo (10 un.). Como o valor total supera o limite, aplica-se a política [ESC-ORC-01#aprovacao-da-coordenacao].
+Políticas consultadas: ESC-ORC-01#aprovacao-da-coordenacao, ESC-ORC-01#orcamento-por-turma
+Catálogo e políticas FICTÍCIOS (demonstração).
+
+⚠️ Cotação de referência gerada com apoio de IA (Aula Viva · Pedro Escolar) sobre catálogo e políticas fictícios; a decisão de compra é da escola (coordenação/secretaria).
+trajetória: higienizar → guardrail_entrada → roteador → pedro_escolar.interpretar → pedro_escolar.validar_pedido → pedro_escolar.buscador_agente → pedro_escolar.buscador_agente → pedro_escolar.coletar_itens → pedro_escolar.consultar_cep → pedro_escolar.comparar_ofertas → pedro_escolar.consultar_politicas → pedro_escolar.verificar → pedro_escolar.explicar → pedro_escolar.aprovacao_coordenacao → pedro_escolar.finalizar → responder
+
+══════════════════════════════════════════════════════════════════════════════
+ CENA 5b — Fluxo entre agentes: Copiloto (plano de robótica) → materiais do plano → Pedro Escolar
+══════════════════════════════════════════════════════════════════════════════
+ • higienizar 
+ • guardrail_entrada ok
+ • roteador → intenção planejar/plano_de_aula ⇒ delega a 'copiloto'
+ • copiloto › planejador plano: ['buscar_habilidades', 'gerar_plano', 'revisar']
+ • copiloto › buscador_agente tool_call → buscar_habilidade_bncc({"ano": "08", "consulta": "circuitos elétricos energia elétrica uso co)
+ • copiloto › ferramentas 
+ • copiloto › buscador_agente tool_call → consultar_codigo_bncc({"codigo": "EF08CI02"})
+ • copiloto › ferramentas 
+ • copiloto › buscador_agente tool_call → consultar_codigo_bncc({"codigo": "EF08CI03"})
+ • copiloto › ferramentas 
+ • copiloto › buscador_agente decidiu: encerrar o ReAct (sem tool_call)
+ • copiloto › coletar_habilidades ['EF08CI03', 'EF08CI04', 'EF08CI05', 'EF08CI02']
+ • copiloto › replanejar 
+ • copiloto › gerador 
+ • copiloto › replanejar 
+ • copiloto › revisor críticas: aprovado
+ • copiloto › replanejar 
+ • copiloto › finalizar 
+ • copiloto 
+ • materiais_do_plano handoff → [('ESC-ROB-01', 8), ('ESC-STE-02', 8)]
+ • pedro_escolar › interpretar 
+ • pedro_escolar › validar_pedido itens=[(8, 'Kit de robótica educacional (p'), (8, 'Kit de eletrônica básica (prot')] orçamento=None prazo=21 CEP=01310100
+ • pedro_escolar › buscador_agente decidiu: encerrar o ReAct (sem tool_call)
+ • pedro_escolar › coletar_itens ['ESC-ROB-01', 'ESC-STE-02']
+ • pedro_escolar › consultar_cep São Paulo/SP (real)
+ • pedro_escolar › comparar_ofertas ESC-ROB-01: vence O-ROB-01-L02 (descartes: 3) | ESC-STE-02: vence O-STE-02-L03 (descartes: 1)
+ • pedro_escolar › consultar_politicas ['ESC-ORC-01#aprovacao-da-coordenacao', 'ESC-ORC-01#orcamento-por-turma', 'ESC-ORC-01#prazo-para-materiais-de-aula', 'ESC-LGPD-01#entrega']
+ • pedro_escolar › verificar totais recalculados conferem
+ • pedro_escolar › explicar 
+
+✋ APROVAÇÃO DA COORDENAÇÃO (interrupt) — Pedido de R$ 3.356,10 acima do limite de R$ 2.000,00 (ESC-ORC-01): a coordenação aprova ou rejeita?
+   - 8 × Kit de robótica educacional (placa compatível com  → EduMarket Marketplace (fictício) R$ 2.677,00
+   - 8 × Kit de eletrônica básica (protoboard, LEDs, resist → TecnoSala Loja Online (fictícia) R$ 679,10
+   ↩ resume com decisão: {'acao': 'aprovar', 'coordenador': 'coord-demo (auto)'}
+ • pedro_escolar › aprovacao_coordenacao 
+ • pedro_escolar › finalizar 
+ • pedro_escolar 
+ • responder 
+
+Resposta composta pelo sistema:
+Circuitos Elétricos, Robótica e Eficiência Energética — Ciências 8º ano (100 min)
+Habilidades BNCC: EF08CI02, EF08CI03, EF08CI04, EF08CI05
+Etapas: Abertura (20 min): Apresentação dos conceitos fundamentais de circuitos elétricos (tensão, corrente, resistência) usando exemplos do cotidiano e protótipos de robótica. | Desenvolvimento (50 min): Divisão dos 32 alunos em 8 grupos de 4 integrantes para a montagem prática de circuitos elétricos com baterias, LEDs, buzinas e micro-motores em protoboards. | Fechamento (30 min): Resolução de problemas práticos focados no cálculo do consumo de energia de aparelhos e discussão sobre soluções sustentáveis de consumo consciente.
+Exercícios:
+  1. [EF08CI02|fácil] Utilizando uma bateria de 9V, fios condutores e um LED, monte um circuito elétrico simples e explique a função da fonte de energia e do receptor no circuito comparando-os com uma instalação residencial.
+  2. [EF08CI03|fácil] Classifique o tipo principal de transformação de energia elétrica envolvido em cada um dos seguintes componentes de um protótipo de robótica: a) LED; b) Buzzer sonoro; c) Micro-motor DC; d) Resistor aquecedor.
+  3. [EF08CI04|médio] Um kit de robótica consome uma potência de 60 Watts e permanece ligado durante 3 horas diárias no laboratório de ciências. Calcule o consumo diário em kWh e o consumo mensal aproximado considerando 30 dias de uso.
+  4. [EF08CI05|desafio] Elabore um plano de ação coletivo com três propostas práticas para otimizar o consumo de energia elétrica no laboratório de robótica e na escola, fundamentando suas escolhas nos critérios de eficiência energética e sustentabilidade.
+Adaptações DUA: Disponibilizar diagramas esquemáticos táteis e coloridos com código de cores para facilidade de identificação dos componentes por alunos com dislexia ou TEA.; Dividir a atividade prática em etapas sequenciais curtas com checklists visuais para apoiar a autorregulação de alunos com TDAH.
+
+⚠️ Devolutiva gerada com apoio de IA (Aula Viva) e sujeita à revisão do(a) professor(a); a nota oficial é atribuída pelo(a) professor(a).
+
+Materiais necessários (cotação do Pedro Escolar):
+• 8 × Kit de robótica educacional (placa compatível com Arduino, sensores e motores) → EduMarket Marketplace (fictício): R$ 2.677,00 (prazo 7 dias) [O-ROB-01-L02]
+    - GlobalKids Import (fictícia): R$ 2.319,20 — descartada por prazo
+    - TecnoSala Loja Online (fictícia): R$ 2.609,90 — descartada por estoque insuficiente
+    - Papelaria Saber (fictícia): R$ 2.792,00 — descartada por pedido mínimo
+• 8 × Kit de eletrônica básica (protoboard, LEDs, resistores e jumpers) → TecnoSala Loja Online (fictícia): R$ 679,10 (prazo 4 dias) [O-STE-02-L03]
+    - GlobalKids Import (fictícia): R$ 519,20 — descartada por prazo
+Entrega: CEP 01310100 → São Paulo/SP (ViaCEP, modo real).
+Total geral: R$ 3.356,10  ·  status: aprovada_coordenacao (coordenação: coord-demo (auto))
+Pedro Escolar: Professor, o item de kit de robótica foi vencido pela EduMarket Marketplace, enquanto GlobalKids Import e TecnoSala Loja Online foram descartadas por prazo e estoque insuficiente, e a Papelaria Saber por pedido mínimo (10 un.). O kit de eletrônica básica teve a vitória da TecnoSala Loja Online, descartando a GlobalKids Import pelo motivo de prazo. Como o total geral do pedido foi de R$ 3.356,10, ele ultrapassa o limite sem aprovação da coordenação e está sujeito a [ESC-ORC-01#aprovacao-da-coordenacao].
+Políticas consultadas: ESC-ORC-01#aprovacao-da-coordenacao, ESC-ORC-01#orcamento-por-turma, ESC-ORC-01#prazo-para-materiais-de-aula, ESC-LGPD-01#entrega
+Catálogo e políticas FICTÍCIOS (demonstração).
+
+⚠️ Cotação de referência gerada com apoio de IA (Aula Viva · Pedro Escolar) sobre catálogo e políticas fictícios; a decisão de compra é da escola (coordenação/secretaria).
+trajetória: higienizar → guardrail_entrada → roteador → copiloto.planejador → copiloto.buscador_agente → copiloto.buscador_agente → copiloto.buscador_agente → copiloto.buscador_agente → copiloto.coletar_habilidades → copiloto.replanejar → copiloto.gerador → copiloto.replanejar → copiloto.revisor → copiloto.replanejar → copiloto.finalizar → materiais_do_plano → pedro_escolar.interpretar → pedro_escolar.validar_pedido → pedro_escolar.buscador_agente → pedro_escolar.coletar_itens → pedro_escolar.consultar_cep → pedro_escolar.comparar_ofertas → pedro_escolar.consultar_politicas → pedro_escolar.verificar → pedro_escolar.explicar → pedro_escolar.aprovacao_coordenacao → pedro_escolar.finalizar → responder
+
+trace local: C:\Users\efrai\projetos\aula-viva-multiagente\traces\demo_150552.jsonl
+Para a CENA 4 (persistência), rode em outro processo: uv run python demo.py --retomar

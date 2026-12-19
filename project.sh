@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Aula Viva — comandos do dia a dia (mesmo padrão do projeto Pedro).
-# Uso: ./project.sh {setup|start|status|stop|restart|demo|retomar|test|avaliar|help}
+# Uso: ./project.sh {setup|start|status|stop|restart|demo|retomar|test|avaliar|avaliar-pedro|help}
 set -euo pipefail
 
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -85,15 +85,18 @@ case "${1:-help}" in
     retomar) ensure_setup; uv run python demo.py --retomar ;;
     test)    ensure_setup; uv run pytest -q ;;
     avaliar) ensure_setup; shift; uv run python scripts/avaliar.py "$@" ;;
+    avaliar-pedro) ensure_setup; shift; uv run python scripts/avaliar_pedro.py "$@" ;;
     *) cat <<EOF
 Aula Viva — comandos
   ./project.sh setup     instala tudo e cria o .env
   ./project.sh demo      demo completa no terminal (streaming + HITL)
+  ./project.sh demo --pedro   só o Pedro Escolar (compras escolares + aprovação da coordenação)
   ./project.sh retomar   retoma a conversa salva (memória SQLite)
   ./project.sh start     sobe o servidor LangGraph (deploy) na porta $PORT
   ./project.sh status | stop | restart
   ./project.sh test      roda os testes (offline)
   ./project.sh avaliar   avaliação em 3 granularidades (--langsmith para enviar)
+  ./project.sh avaliar-pedro  avaliação do Pedro Escolar (5 pedidos; --langsmith --evidencia)
 EOF
     ;;
 esac

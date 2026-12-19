@@ -12,9 +12,11 @@ Cada entrada = uma iteração com commit. Datas em 19/12/2026 (sábado).
 | docs figuras | — | 8 figuras geradas das evidências; SQL Supabase/PGVector + indexador | — |
 | fix consenso | 7 — R26 | Debate livre inflava notas (6/9 debates subiram para a nota mais alta; viés +24…+32) → ajuste ponderado (`ConsensusAdjustment` da Aula 7) com pesos calibrados | MAE total 112 → 72; HITL 4/10 → 7/10 |
 | docs relatório | 8 | RELATORIO (+PDF), RUBRICA com evidências, ROTEIRO_VIDEO, README | Pendências: LangSmith e Supabase (credenciais) |
+| R1 continuidade | 9 | Agente Pedro (bloco anterior) portado como subgrafo `pedro_escolar`: 13 passos → nós, comparação em código, RAG de políticas (Supabase), HITL da coordenação, fluxo Copiloto → Pedro | avaliação real 0,8 → 1,0 ("um projetor" sem quantidade) |
 
 ## Decisões
 - Gemini (`gemini-3.5-flash` / `-flash-lite`): únicos modelos disponíveis com a chave; `gemini-2.5-*` retornou 404.
 - Redações sintéticas em vez de Essay-BR: evita qualquer dado de menor e dúvida de licença da versão estendida.
 - Subgrafos adicionados como nós (não wrapper) para que `interrupt()` dentro do Corretor funcione com o checkpointer do pai e a memória privada seja garantida pelo schema.
+- Pedro Escolar com catálogo e políticas fictícios de compras escolares: mantém um único sistema educacional e permite o fluxo plano de aula → cotação dos materiais.
 - Google ADK em venv separado (`frameworks/.venv-adk`) para não conflitar dependências.

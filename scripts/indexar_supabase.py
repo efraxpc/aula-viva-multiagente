@@ -1,7 +1,8 @@
 """Indexa as 1.303 habilidades BNCC + grade INEP no Supabase/pgvector (R20).
 Requer SUPABASE_DB_URL (Session pooler: postgresql://postgres.<ref>:***@aws-N-<regiao>.pooler.supabase.com:5432/postgres)
 
-    uv run python scripts/indexar_supabase.py
+    uv run python scripts/indexar_supabase.py              # BNCC + grade INEP + políticas do Pedro Escolar
+    uv run python scripts/indexar_supabase.py --politicas  # só as políticas de compras escolares (fictícias)
 Depois, com SUPABASE_DB_URL no .env, `aula_viva.dados.obter_store()` passa a usar o PGVector automaticamente.
 """
 import os
@@ -19,10 +20,23 @@ if not dsn:
 import psycopg  # noqa: E402
 from langchain_google_genai import GoogleGenerativeAIEmbeddings  # noqa: E402
 
+from aula_viva.pedro_escolar import trechos_politicas  # noqa: E402
+
 emb = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001", output_dimensionality=768)
-habs = bncc()
+habs = [] if "--politicas" in sys.argv else bncc()
 with psycopg.connect(dsn) as con:
     con.execute(pathlib.Path("infra/supabase_pgvector.sql").read_text(encoding="utf-8"))
+    pol = trechos_politicas()
+    vets = emb.embed_documents([f"{t['secao']}. {t['texto']}" for t in pol])
+    with con.cursor() as cur:
+        cur.executemany("insert into politicas_compras_escolares values (%s,%s,%s,%s,%s::vector) on conflict (fonte_id) do update "
+                        "set texto = excluded.texto, embedding = excluded.embedding",
+                        [(t["fonte_id"], t["fonte"], t["secao"], t["texto"], str(v)) for t, v in zip(pol, vets)])
+    print(f"políticas Pedro Escolar: {len(pol)} seções")
+    if "--politicas" in sys.argv:
+        con.commit()
+        print("ok")
+        sys.exit(0)
     for i in range(0, len(habs), 100):
         lote = habs[i:i + 100]
         vets = emb.embed_documents([f"{h['codigo']} {h['texto']}" for h in lote])

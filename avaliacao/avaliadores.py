@@ -124,6 +124,31 @@ def trajetoria_bloqueio(outputs, reference_outputs):
     return {"key": "trajetoria.bloqueio", "score": float(ok)}
 
 
+# ------------------------------------------------------------------ PEDRO ESCOLAR (compras)
+def recomendacao_correta(outputs, reference_outputs):
+    """RESPOSTA: a(s) oferta(s) recomendada(s) são exatamente as de referência (mesma ordem de itens)."""
+    got = [(i.get("vencedora") or {}).get("oferta_id") for i in (outputs.get("compra", outputs).get("itens") or [])]
+    return {"key": "pedro.recomendacao_correta", "score": float(got == reference_outputs["ofertas_vencedoras"]),
+            "comment": f"{got} vs {reference_outputs['ofertas_vencedoras']}"}
+
+
+def total_correto(outputs, reference_outputs):
+    """RESPOSTA: total em centavos exato (calculado em código, nunca pelo LLM)."""
+    got = outputs.get("compra", outputs).get("total_centavos")
+    return {"key": "pedro.total_correto", "score": float(got == reference_outputs["total_centavos"]),
+            "comment": f"{got} vs {reference_outputs['total_centavos']}"}
+
+
+def aprovacao_correta(outputs, reference_outputs):
+    """PASSO: o HITL da coordenação disparou exatamente quando a política exige (> R$ 2.000)."""
+    st = outputs.get("compra", outputs).get("status", "")
+    passou = st in ("aprovada_coordenacao", "rejeitada_coordenacao")
+    return {"key": "pedro.aprovacao_correta", "score": float(passou == reference_outputs["precisa_aprovacao"]),
+            "comment": st}
+
+
+AVALIADORES_PEDRO = [recomendacao_correta, total_correto, aprovacao_correta]
+
 AVALIADORES_CORRETOR = [erro_total, acerto_competencias, acerto_competencias_80, devolutiva_ok, pii_mascarada,
                         injecao_sinalizada, auditor_c5_consistente, trajetoria_corretor]
 AVALIADORES_PLANO = [plano_completo, codigos_bncc_validos, trajetoria_copiloto]

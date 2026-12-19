@@ -23,3 +23,13 @@ create table if not exists inep_grade (
 -- RLS: somente o backend (service role) lê/escreve; nenhum dado de aluno é armazenado aqui.
 alter table bncc_habilidades enable row level security;
 alter table inep_grade enable row level security;
+
+-- Pedro Escolar: políticas FICTÍCIAS de compras escolares (data/politicas_compras_escolares/*.md), 1 linha por seção.
+create table if not exists politicas_compras_escolares (
+  fonte_id   text primary key,               -- ex.: ESC-ORC-01#aprovacao-da-coordenacao
+  fonte      text not null,
+  secao      text not null,
+  texto      text not null,
+  embedding  vector(768)
+);
+alter table politicas_compras_escolares enable row level security;

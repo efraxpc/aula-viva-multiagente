@@ -8,18 +8,23 @@ graph TD;
 	higienizar(higienizar)
 	guardrail_entrada(guardrail_entrada)
 	roteador(roteador)
+	materiais_do_plano(materiais_do_plano)
 	bloqueado(bloqueado)
 	responder(responder)
 	__end__([<p>__end__</p>]):::last
 	__start__ --> higienizar;
 	bloqueado --> responder;
-	copiloto\3afinalizar --> responder;
+	copiloto\3afinalizar -.-> materiais_do_plano;
+	copiloto\3afinalizar -.-> responder;
 	corretor\3acompor --> responder;
 	guardrail_entrada --> roteador;
 	higienizar --> guardrail_entrada;
+	materiais_do_plano --> pedro_escolar\3ainterpretar;
+	pedro_escolar\3a__end__ --> responder;
 	roteador -.-> bloqueado;
 	roteador -.-> copiloto\3aplanejador;
 	roteador -.-> corretor\3apreparar;
+	roteador -.-> pedro_escolar\3ainterpretar;
 	responder --> __end__;
 	subgraph copiloto
 	copiloto\3aplanejador(planejador)
@@ -66,6 +71,39 @@ graph TD;
 	corretor\3adevolutiva --> corretor\3acompor;
 	corretor\3ahitl --> corretor\3adevolutiva;
 	corretor\3apreparar -.-> corretor\3aavaliador;
+	end
+	subgraph pedro_escolar
+	pedro_escolar\3ainterpretar(interpretar)
+	pedro_escolar\3avalidar_pedido(validar_pedido)
+	pedro_escolar\3aesclarecer(esclarecer)
+	pedro_escolar\3abuscador_agente(buscador_agente)
+	pedro_escolar\3acoletar_itens(coletar_itens)
+	pedro_escolar\3aconsultar_cep(consultar_cep)
+	pedro_escolar\3acomparar_ofertas(comparar_ofertas)
+	pedro_escolar\3aconsultar_politicas(consultar_politicas)
+	pedro_escolar\3averificar(verificar)
+	pedro_escolar\3aexplicar(explicar)
+	pedro_escolar\3aaprovacao_coordenacao(aprovacao_coordenacao)
+	pedro_escolar\3afinalizar(finalizar)
+	pedro_escolar\3aferramentas(ferramentas<hr/><small><em>__tools = buscar_itens_catalogo, ver_ofertas</em></small>)
+	pedro_escolar\3a__end__(<p>__end__</p>)
+	pedro_escolar\3aaprovacao_coordenacao --> pedro_escolar\3afinalizar;
+	pedro_escolar\3abuscador_agente -. &nbsp;__end__&nbsp; .-> pedro_escolar\3acoletar_itens;
+	pedro_escolar\3abuscador_agente -. &nbsp;tools&nbsp; .-> pedro_escolar\3aferramentas;
+	pedro_escolar\3acoletar_itens -.-> pedro_escolar\3aconsultar_cep;
+	pedro_escolar\3acoletar_itens -.-> pedro_escolar\3aesclarecer;
+	pedro_escolar\3acomparar_ofertas --> pedro_escolar\3aconsultar_politicas;
+	pedro_escolar\3aconsultar_cep --> pedro_escolar\3acomparar_ofertas;
+	pedro_escolar\3aconsultar_politicas --> pedro_escolar\3averificar;
+	pedro_escolar\3aexplicar -.-> pedro_escolar\3aaprovacao_coordenacao;
+	pedro_escolar\3aexplicar -.-> pedro_escolar\3afinalizar;
+	pedro_escolar\3aferramentas --> pedro_escolar\3abuscador_agente;
+	pedro_escolar\3ainterpretar --> pedro_escolar\3avalidar_pedido;
+	pedro_escolar\3avalidar_pedido -.-> pedro_escolar\3abuscador_agente;
+	pedro_escolar\3avalidar_pedido -.-> pedro_escolar\3aesclarecer;
+	pedro_escolar\3averificar --> pedro_escolar\3aexplicar;
+	pedro_escolar\3aesclarecer --> pedro_escolar\3a__end__;
+	pedro_escolar\3afinalizar --> pedro_escolar\3a__end__;
 	end
 	classDef default fill:#f2f0ff,line-height:1.2
 	classDef first fill-opacity:0

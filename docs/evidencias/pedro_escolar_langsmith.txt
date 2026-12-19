@@ -1,0 +1,32 @@
+LangSmith — trace real do Pedro Escolar (Gemini), projeto aula-viva, região aws
+URL: https://aws.smith.langchain.com/o/4e5f73de-b05c-4c63-ba51-f5e235f83db1/projects/p/601b9e1e-4997-4205-b293-0e585741ccff/r/791c8f86-b9cf-4f00-b644-99594d98f2f6?poll=true
+run raiz: aula-viva/pedro-escolar  status=success  tokens=2125  início=2026-12-19 17:58:29 UTC  duração=5.6s
+runs na árvore: 34  (o resume após o interrupt é um 2º trace: aula-viva/pedro-escolar (resume))
+
+- aula-viva/pedro-escolar [chain]
+  - higienizar [chain]
+  - guardrail_entrada [chain]
+  - roteador [chain]
+    - ChatGoogleGenerativeAI [llm] tokens=343
+  - pedro_escolar [chain]
+    - LangGraph [chain]
+      - interpretar [chain]
+        - ChatGoogleGenerativeAI [llm] tokens=229
+      - validar_pedido [chain]
+        - apos_validar [chain]
+      - buscador_agente [chain]
+        - ChatGoogleGenerativeAI [llm] tokens=333
+      - ferramentas [chain]
+        - buscar_itens_catalogo [tool]
+      - buscador_agente [chain]
+        - ChatGoogleGenerativeAI [llm] tokens=517
+      - coletar_itens [chain]
+        - apos_coletar [chain]
+      - consultar_cep [chain]
+      - comparar_ofertas [chain]
+      - consultar_politicas [chain]
+      - verificar [chain]
+      - explicar [chain]
+        - ChatGoogleGenerativeAI [llm] tokens=703
+        - apos_explicar [chain]
+      - aprovacao_coordenacao [chain]
