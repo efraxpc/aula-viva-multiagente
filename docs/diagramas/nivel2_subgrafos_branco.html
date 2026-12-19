@@ -1,0 +1,56 @@
+<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>Aula Viva — Nível 2</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;background:#ffffff;color:#1e293b;font-family:'JetBrains Mono',Consolas,monospace;
+ background-image:linear-gradient(#e2e8f033 1px,transparent 1px),linear-gradient(90deg,#e2e8f033 1px,transparent 1px);
+ background-size:40px 40px;padding:36px 48px}
+h1{font-size:40px;color:#0f172a}h1 small{font-size:22px;color:#475569;font-weight:400;margin-left:14px}
+.mn{margin:14px 0 22px;font-size:24px;color:#92400e;background:#fef3c7;border:1px dashed #d97706;border-radius:10px;padding:10px 18px;display:inline-block}
+.mn b{color:#0f172a;font-size:28px}
+.box{border:2.5px solid;border-radius:12px;padding:12px 16px;background:#ffffff;position:relative}
+.box h3{font-size:22px;margin-bottom:4px}.box p{font-size:17px;color:#334155;line-height:1.35}
+.code{font-size:15px;color:#475569}
+.G{border-color:#e11d48;background:#fff1f2}.G h3{color:#e11d48}
+.R{border-color:#d97706;background:#fffbeb}.R h3{color:#d97706}
+.A{border-color:#7c3aed;background:#f5f3ff}.A h3{color:#6d28d9}
+.T{border-color:#059669;background:#ecfdf5}.T h3{color:#059669}
+.H{border-color:#0891b2;background:#ecfeff}.H h3{color:#0891b2}
+.O{border-color:#475569;background:#f8fafc}.O h3{color:#334155}
+.U{border-color:#0f172a;background:#e2e8f0}.U h3{color:#0f172a}
+.arr{font-size:34px;color:#64748b;align-self:center;text-align:center;line-height:1}
+.row{display:flex;gap:14px;align-items:stretch}
+.col{display:flex;flex-direction:column;gap:12px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:17px}
+.legend span{display:flex;align-items:center;gap:8px}.legend i{width:22px;height:22px;border-radius:5px;border:2.5px solid;display:inline-block}
+.letter{position:absolute;top:-16px;left:-14px;width:34px;height:34px;border-radius:50%;background:#d97706;color:#ffffff;
+ font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
+.tag{display:inline-block;font-size:14px;border-radius:6px;padding:1px 7px;margin:2px 3px 0 0;background:#f8fafc;border:1px solid #94a3b8;color:#1e293b}
+.priv{border-left:4px solid #db2777}.shared{border-left:4px solid #0284c7}
+.letter{color:#fff!important}.O{background:#f8fafc!important}</style></head><body>
+<h1>Nível 2 — Por dentro de cada subgrafo <small>micro: os nós reais do código</small></h1>
+<div class="mn">Mnemônico: <b>Copiloto P-B-G-D-R</b> (Planeja, Busca, Gera, DUA, Revisa) ·
+<b>Corretor P-D-C-A-H-D</b> ("PDCA + Humano + Devolutiva") · <b>Pedro I-V-B-C-C-P-E</b> (Interpreta, Valida, Busca, CEP, Compara, Políticas, Explica)</div>
+<div class="row" style="gap:26px">
+ <div style="flex:1"><div class="box A" style="padding:14px"><h3 style="font-size:26px">📘 copiloto <span class="code">copiloto.py</span></h3><div class='col' style='gap:4px'><div class='box A'><h3>1 · planejador</h3><p>Plan-and-Execute: lista de passos → <b>despachar</b></p></div><div class='arr' style='font-size:26px'>↓</div><div class='box T'><h3>2 · buscador_agente ⇄ ferramentas</h3><p>ReAct: ToolNode + tools_condition<br>buscar_habilidade_bncc · consultar_codigo_bncc → <b>coletar_habilidades</b></p></div><div class='arr' style='font-size:26px'>↓</div><div class='box A'><h3>3 · gerador</h3><p>plano + exercícios (Pydantic)</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box A'><h3>4 · adaptador_dua</h3><p>adaptações TEA / TDAH / dislexia</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box A'><h3>5 · revisor 🔁</h3><p>Reflexion: crítica → volta ao <b>gerador</b> (loop) ou segue</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box A'><h3>6 · replanejar → finalizar</h3><p>cada passo volta ao <b>replanejar</b>; sai <b>plano</b></p></div></div>
+   <p class="code" style="margin-top:8px">Padrão: Plan-and-Execute + ReAct + Reflexion</p></div></div>
+ <div style="flex:1"><div class="box A" style="padding:14px"><h3 style="font-size:26px">📝 corretor <span class="code">corretor.py</span></h3><div class='col' style='gap:4px'><div class='box A'><h3>1 · preparar</h3><p>usa a redação já mascarada</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box A'><h3>2 · distribuir → avaliador ×10</h3><p><b>Send</b> fan-out: C1..C5 × (analítica, holística) em paralelo<br>⏱ watchdog: timeout + retry backoff</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box A'><h3>3 · consenso</h3><p>média ponderada (0,565 / 0,435); |A−B|&gt;40 → fator de ajuste</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box R'><h3>4 · auditor</h3><p>regra INEP: &gt;80 numa comp. ou &gt;100 no total = discrepância</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box H'><h3>5 · hitl ✋</h3><p><b>interrupt()</b> → professor decide → resume</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box A'><h3>6 · devolutiva 🔁 → compor</h3><p>feedback com crítica (Reflexion); sai <b>correcao</b></p></div></div>
+   <p class="code" style="margin-top:8px">Padrão: chain fixa + paralelismo (Send) + auditor + HITL</p></div></div>
+ <div style="flex:1"><div class="box A" style="padding:14px"><h3 style="font-size:26px">🛒 pedro_escolar <span class="code">pedro_escolar.py</span></h3><div class='col' style='gap:4px'><div class='box A'><h3>1 · interpretar</h3><p>LLM extrai itens, orçamento, prazo, CEP</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box G'><h3>2 · validar_pedido</h3><p>código confere números · falta algo → <b>esclarecer</b></p></div><div class='arr' style='font-size:26px'>↓</div><div class='box T'><h3>3 · buscador_agente ⇄ ferramentas</h3><p>ReAct: buscar_itens_catalogo · ver_ofertas → <b>coletar_itens</b></p></div><div class='arr' style='font-size:26px'>↓</div><div class='box T'><h3>4 · consultar_cep</h3><p>ViaCEP (frete/região)</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box A'><h3>5 · comparar_ofertas</h3><p>EM CÓDIGO, centavos (não é LLM)</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box T'><h3>6 · consultar_politicas → verificar</h3><p>RAG políticas (pgvector) + checagem</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box A'><h3>7 · explicar → aprovacao_coordenacao ✋ → finalizar</h3><p>&gt; R$ 2.000 → interrupt; sai <b>compra</b></p></div></div>
+   <p class="code" style="margin-top:8px">13 nós do Pedro em 7 fases · LLM interpreta/explica, código calcula</p></div></div>
+</div>
+<div class="row" style="margin-top:22px;gap:22px">
+ <div class="box O shared" style="flex:1"><h3 style="color:#0284c7">🔵 Memória COMPARTILHADA (AulaVivaState, no checkpointer)</h3>
+  <p><span class="tag">messages</span><span class="tag">pedido</span><span class="tag">intencao</span><span class="tag">destino</span><span class="tag">redacao</span><span class="tag">guardrail</span>
+  <span class="tag">plano</span><span class="tag">correcao</span><span class="tag">compra</span><span class="tag">pedido_compra</span><span class="tag">preferencias_compra</span><span class="tag">trajetoria</span></p></div>
+ <div class="box O priv" style="flex:1"><h3 style="color:#db2777">🔒 Memória PRIVADA (só no schema do subgrafo — não volta ao pai)</h3>
+  <p>Copiloto: <span class="tag">msgs_react</span><span class="tag">habilidades</span><span class="tag">rascunho</span><span class="tag">criticas</span>
+  · Corretor: <span class="tag">avaliacoes</span><span class="tag">consenso</span><span class="tag">discrepancia</span>
+  · Pedro: <span class="tag">solicitacao</span><span class="tag">comparacoes</span><span class="tag">politicas</span></p></div>
+</div>
+<div class="legend">
+<span><i style="border-color:#e11d48;background:#fff1f2"></i>entrada / guardrails</span>
+<span><i style="border-color:#d97706;background:#fffbeb"></i>supervisor / roteador</span>
+<span><i style="border-color:#7c3aed;background:#f5f3ff"></i>subgrafos / agentes</span>
+<span><i style="border-color:#059669;background:#ecfdf5"></i>ferramentas / RAG</span>
+<span><i style="border-color:#0891b2;background:#ecfeff"></i>humano (HITL)</span>
+<span><i style="border-color:#475569;background:#fef3c7"></i>produção / observabilidade</span></div>
+</body></html>
