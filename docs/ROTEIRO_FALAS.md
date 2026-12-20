@@ -33,10 +33,11 @@
 > Eles substituíram o corretor de um prompt só, que era um ponto único de falha.
 > Aqui o watchdog pega um timeout no C3 e recupera na segunda tentativa.
 > O consenso ponderado junta as notas, e o auditor encontra uma tentativa de prompt injection.
-> Não houve discrepância entre as avaliações: a tela mostra `discrepância INEP: False`. Quem pausa é o auditor: ele registra a injection e aplica a política da escola, revisão do professor obrigatória.
+> Olhem a linha do consenso: se a diferença entre a avaliação analítica e a holística passa de 100 pontos no total ou 80 numa competência, aparece discrepância INEP True — é a mesma regra do INEP que chama um terceiro corretor. As notas mudam a cada execução, porque o modelo não é determinístico; o que importa é a regra.
+> E, de qualquer forma, o auditor registra a injection e aplica a política da escola: revisão do professor obrigatória.
 > Edito a C1 para 120 e o grafo retoma do ponto onde parou."
 **Digitar no HITL:** `e` → `C1` → `120`
-**Tem que aparecer:** `✓ avaliador Cx` · `⏱ WATCHDOG` → `recuperado` · `⚖ consenso` · `discrepância INEP: False` · `🔎 auditor: política: revisão do(a) professor(a) obrigatória` · `✋ CHECKPOINT HUMANO` · "Revisado por professor(a): sim"
+**Tem que aparecer:** `✓ avaliador Cx` · `⏱ WATCHDOG` → `recuperado` · `⚖ consenso` · `discrepância INEP: True/False` (varia) · `🔎 auditor: política: revisão do(a) professor(a) obrigatória` · `✋ CHECKPOINT HUMANO` · "Revisado por professor(a): sim"
 **Rubrica:** R11, R14, R15, R17, R26, R27, R28
 
 ## Cena 3 · 4:35–5:25 · Guardrails e PII

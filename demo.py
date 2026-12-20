@@ -20,6 +20,9 @@ import argparse
 import json
 import os
 import sys
+import warnings
+
+warnings.filterwarnings("ignore", message=".*uses fixed sampling defaults.*")
 import time
 
 from langgraph.types import Command
