@@ -938,6 +938,41 @@ with aba_bast:
         st.image(str(DOCS / "diagramas" / arq), width="stretch")
     nota_sig(sig + " Do macro (nível 1) ao micro (nível 3).")
     st.divider()
+    st.markdown("**Double texting (R16) · servidor LangGraph Platform (R18)**")
+    from aula_viva.double_texting import tabela_politica
+    st.table([{"Caso de uso": t["caso"], "multitask_strategy (API)": t["multitask_strategy"],
+               "Política do app": t["politica_app"], "Por quê": t["justificativa"]} for t in tabela_politica()])
+    nota_sig("fonte única: `aula_viva/double_texting.py::POLITICA_DOUBLE_TEXTING`; todo run criado via "
+             "langgraph_sdk usa `**kwargs_run(caso)`. Ao vivo sem Gemini: `./project.sh start-demo` (dummy + nó lento).")
+    import json as _json
+    import subprocess as _sp
+    import sys as _sys
+    import urllib.request as _url
+    try:
+        _url.urlopen("http://127.0.0.1:2024/ok", timeout=1)
+        servidor_on = True
+    except Exception:
+        servidor_on = False
+    c1, c2 = st.columns([1, 2])
+    c1.link_button("Abrir /docs (OpenAPI)", "http://127.0.0.1:2024/docs", icon=":material/api:",
+                   disabled=not servidor_on)
+    c2.caption("Servidor `langgraph dev` ativo em :2024." if servidor_on else
+               "Servidor parado — rode `./project.sh start-demo` para a demo ao vivo; abaixo, a última evidência.")
+    if st.button("Rodar demo de double texting (SDK)", icon=":material/bolt:", disabled=not servidor_on,
+                 key="bast-dt-demo"):
+        with st.spinner("Enviando 2 pedidos na mesma thread para cada estratégia…"):
+            out = _sp.run([_sys.executable, str(RAIZ / "scripts" / "double_texting_real.py"), "--video"],
+                          capture_output=True, text=True, encoding="utf-8", timeout=180, cwd=RAIZ)
+        st.code((out.stdout or out.stderr)[-3000:], language="text")
+    ev = DOCS / "evidencias" / "double_texting_dummy.json"
+    if ev.exists():
+        dados_ev = _json.loads(ev.read_text(encoding="utf-8"))
+        st.table([{"caso": c["caso"], "multitask_strategy": c["multitask_strategy"],
+                   "2º pedido": str(c["http_pedido2"]), "run 1": c["run1"], "run 2": c["run2"],
+                   "runs na thread": c["runs_na_thread"]} for c in dados_ev.get("casos", [])])
+        nota_sig("última execução gravada em `docs/evidencias/double_texting_dummy.json`: reject → 409, "
+                 "enqueue → 2 runs, interrupt → 1º interrompido, rollback → 1º apagado.")
+    st.divider()
     st.markdown("**Última execução**")
     ult = st.session_state.ultima
     if ult.get("nos") or ult.get("passos"):

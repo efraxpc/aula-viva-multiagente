@@ -1,0 +1,73 @@
+{
+  "descricao": "R16 ao vivo em modo dummy (AULA_VIVA_ATRASO_S) via langgraph_sdk",
+  "servidor": "http://127.0.0.1:2024",
+  "casos": [
+    {
+      "caso": "corretor_hitl",
+      "multitask_strategy": "reject",
+      "justificativa": "Uma correção em curso ou pausada no interrupt do professor não pode ser atropelada: o 2º envio recebe HTTP 409 e a mesma redação reenviada devolve a correção existente (idempotência por hash).",
+      "thread": "01a29583-c0f1-77fe-b453-1a2dc6d61de1",
+      "http_pedido2": 409,
+      "run1": "success",
+      "run2": "HTTP 409",
+      "runs_na_thread": 1
+    },
+    {
+      "caso": "assistente",
+      "multitask_strategy": "enqueue",
+      "justificativa": "Pedidos diferentes do professor não se perdem: entram na fila da thread e rodam em ordem, sem corromper o estado do pedido anterior.",
+      "thread": "01a29583-cbef-72b4-b189-bb319ad5bd4d",
+      "http_pedido2": 200,
+      "run1": "success",
+      "run2": "success",
+      "runs_na_thread": 2
+    },
+    {
+      "caso": "copiloto_correcao_rapida",
+      "multitask_strategy": "interrupt",
+      "justificativa": "O pedido antigo ficou obsoleto: interrompe o run ativo (fica `interrupted` no histórico) e roda o novo.",
+      "thread": "01a29583-e264-77ba-b3b7-121b3f17b1f6",
+      "http_pedido2": 200,
+      "run1": "interrupted",
+      "run2": "success",
+      "runs_na_thread": 2
+    },
+    {
+      "caso": "pedro_cotacao",
+      "multitask_strategy": "rollback",
+      "justificativa": "Uma cotação substituída não pode deixar rastro que confunda a aprovação da coordenação: o run antigo é cancelado E apagado da thread; só a cotação nova fica para aprovar.",
+      "thread": "01a29583-f092-7600-bc06-0ec69eadc3a6",
+      "http_pedido2": 200,
+      "run1": "apagado",
+      "run2": "success",
+      "runs_na_thread": 1
+    }
+  ],
+  "politica_aula_viva": {
+    "runs_criados_no_servidor": 2,
+    "resultados": [
+      {
+        "rotulo": "correção R01",
+        "status": "completed",
+        "run_id": "1a4d87e4b71d",
+        "total": 880,
+        "destino": "corretor"
+      },
+      {
+        "rotulo": "reenvio da mesma redação",
+        "status": "rejected_duplicate",
+        "run_id": "1a4d87e4b71d",
+        "total": 880,
+        "destino": "corretor"
+      },
+      {
+        "rotulo": "pedido diferente (plano)",
+        "status": "completed",
+        "run_id": "bd94fdbf5de2",
+        "total": 880,
+        "destino": "copiloto"
+      }
+    ]
+  },
+  "duracao_total_s": 21.5
+}

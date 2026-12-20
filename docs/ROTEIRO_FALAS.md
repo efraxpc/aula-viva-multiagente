@@ -1,4 +1,4 @@
-# Roteiro com falas — vídeo Aula Viva (meta 9:20, máx. 9:30)
+# Roteiro com falas — vídeo Aula Viva (meta 9:20, máx. 9:45)
 
 > Fale pouco e deixe a execução aparecer. Cada fala tem 1 a 3 frases curtas.
 > Antes de gravar (fora do vídeo): `rm -f aula_viva.sqlite` · **`uv run python demo.py --cena 1 --auto`** (cria a thread da professora Ana; sem isso a cena 4 mostra 0 checkpoints) · `./project.sh ui-start` · abrir `docs/evidencias/langsmith_erro_antes.png` numa aba · terminal com fonte grande · tela + webcam.
@@ -51,24 +51,36 @@
 **Tem que aparecer:** `checkpoints persistidos nesta thread: 7` (ou mais) · histórico da thread `prof-ana-6A` · novo plano com `EF06MA07`
 **Rubrica:** R2, R3
 
-## Cena 5 · 6:10–7:55 · Deploy, API, A2A e double-texting
-**Rodar:** aba 2 `./project.sh start` · aba 1 `uv run python scripts/cliente_deploy.py` e depois `uv run python scripts/double_texting_real.py --video` (~15 s)
+## Cena 5a · 6:10–6:40 · Deploy na LangGraph Platform (R18, 30 s)
+**Mostrar/rodar:** `langgraph.json` no editor (5 s) · aba 2 `./project.sh start-demo` · navegador `http://127.0.0.1:2024/docs` · aba 1 `uv run python scripts/cliente_sdk.py`
 **Falar:**
-> "O mesmo grafo roda como servidor. O Agent Card A2A mostra o que o corretor sabe fazer.
-> Pela API, a execução pausa no interrupt e retoma com a edição da C1, igual na interface."
-> (double-texting) "Agora dois pedidos na mesma thread, quase juntos. Com reject o servidor recusa com 409; com interrupt o primeiro para e o novo roda.
-> Na correção eu uso outra regra: a mesma redação não é corrigida duas vezes, e pedido diferente vai para a fila."
-**Plano B (sem Gemini ou sem o 409 ao vivo):** manter o comando acima como principal; se o `reject → HTTP 409` não aparecer, abrir `docs/evidencias/double_texting_real.json` por ~5 s e falar:
-> "Sem o modelo ao vivo o primeiro run termina antes do segundo chegar. A execução real com o Gemini está salva aqui: o reject devolveu 409, o interrupt parou o primeiro run e o rollback o apagou."
+> "O deploy é na LangGraph Platform. O langgraph.json publica os quatro grafos, e o langgraph dev sobe a API com documentação OpenAPI.
+> O cliente usa o SDK oficial: cria a thread, faz o run com stream nó a nó. Para produção, o Dockerfile foi gerado pelo langgraph dockerfile."
+**Tem que aparecer:** `"graphs"` com `aula_viva, copiloto, corretor, pedro_escolar` · página `/docs` (Assistants, Threads, Thread Runs) · `stream → nó …` · `success`
+**Rubrica:** R18
 
-**Tem que aparecer:** `/.well-known/agent.json` · `assistant`, `thread`, `run` · `run 2 PAUSADO` → `run 3 (resume)` · `reject → HTTP 409` · `interrupted, … success`
-**Rubrica:** R12, R15, R16, R18
+## Cena 5b · 6:40–7:25 · API, A2A e HITL pelo servidor
+**Rodar:** aba 1 `uv run python scripts/cliente_deploy.py`
+**Falar:**
+> "O Agent Card A2A mostra o que o corretor sabe fazer.
+> Pela API, a execução pausa no interrupt e retoma com a edição da C1, igual na interface."
+**Tem que aparecer:** `/.well-known/agent.json` · `run 2 PAUSADO` → `run 3 (resume)`
+**Rubrica:** R12, R15, R18
+
+## Cena 5c · 7:25–7:55 · Double texting (R16, 30 s)
+**Rodar:** `uv run python scripts/double_texting_real.py --video` e, enquanto roda, mostrar `POLITICA_DOUBLE_TEXTING` em `aula_viva/double_texting.py`
+**Falar:**
+> "A estratégia de double texting é explícita, por caso de uso: reject no corretor, enqueue no assistente, interrupt e rollback onde o pedido antigo ficou obsoleto.
+> Dois pedidos na mesma thread: o reject devolve 409, o enqueue roda os dois, o interrupt para o primeiro e o rollback o apaga. Sem Gemini: o nó lento é configurável."
+**Plano B:** aba 🔎 Bastidores → tabela "Double texting" com a última evidência (5 s).
+**Tem que aparecer:** `reject → 2º pedido: HTTP 409` · `enqueue … run2=success` · `run1=interrupted` · `run1=apagado` · `2 runs criados`
+**Rubrica:** R16
 
 ## Cena 6 · 7:55–8:40 · Testes
 **Rodar:** `uv run pytest -q`
 **Falar:**
 > "Os testes cobrem o fluxo completo, inclusive o caminho BNCC, Copiloto e Pedro com alerta na aprovação."
-**Tem que aparecer:** `53 passed, 1 skipped`
+**Tem que aparecer:** `60 passed, 1 skipped`
 **Rubrica:** R1, R21
 
 ## Cena 7 · 8:40–9:20 · Erro real no LangSmith e avaliação (corte se faltar tempo)
@@ -83,7 +95,7 @@
 
 ### Cola rápida (decorar)
 - Frase-chave: **"O professor planeja pela BNCC, o Pedro compra o que a BNCC pede, e a coordenação aprova."**
-- Antes de gravar: **rm sqlite → `demo.py --cena 1 --auto` → ui-start → servidor parado (sobe na cena 5)**
-- Ordem das cenas: **Abertura → Interface → Corretor → Guardrails → Persistência → Deploy + double-texting → Testes → LangSmith/Avaliação**
+- Antes de gravar: **rm sqlite → `demo.py --cena 1 --auto` → ui-start → servidor parado (sobe na cena 5a com `./project.sh start-demo`)**
+- Ordem das cenas: **Abertura → Interface → Corretor → Guardrails → Persistência → Platform (5a) → API/A2A (5b) → Double texting (5c) → Testes → LangSmith/Avaliação**
 - Mnemônico: **"A Interface Corrige, Guarda, Persiste, Publica, Testa e Avalia."**
 - Depois de gravar: **subir o vídeo no Google Drive Infnet → Compartilhar → "Qualquer pessoa com o link" → copiar o link → colar no comentário da entrega no Moodle** (junto com o GitHub e o YouTube não listado).

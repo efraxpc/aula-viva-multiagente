@@ -1,0 +1,34 @@
+{
+  "servidor": "http://127.0.0.1:2024",
+  "assistants": [
+    "aula_viva",
+    "copiloto",
+    "corretor",
+    "pedro_escolar"
+  ],
+  "thread": "01a29583-b31b-70c4-92fb-ad30ababe64a",
+  "nos_stream": [
+    "higienizar",
+    "guardrail_entrada",
+    "roteador",
+    "copiloto",
+    "responder"
+  ],
+  "trajetoria": [
+    "higienizar",
+    "guardrail_entrada",
+    "roteador",
+    "copiloto.planejador",
+    "copiloto.buscador_agente",
+    "copiloto.buscador_agente",
+    "copiloto.coletar_habilidades",
+    "copiloto.replanejar",
+    "copiloto.finalizar",
+    "responder"
+  ],
+  "resposta": "Habilidades encontradas: EF06MA07: Compreender, comparar e ordenar frações associadas às ideias de partes de inteiros e resultado de divisão, identificando fraç",
+  "runs": [
+    "success"
+  ],
+  "duracao_s": 2.9
+}

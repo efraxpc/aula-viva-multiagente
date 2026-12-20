@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Aula Viva — comandos do dia a dia (mesmo padrão do projeto Pedro).
-# Uso: ./project.sh {setup|start|status|stop|restart|ui|ui-start|ui-stop|demo|retomar|test|avaliar|avaliar-pedro|help}
+# Uso: ./project.sh {setup|start|start-demo|status|stop|restart|ui|ui-start|ui-stop|demo|retomar|test|avaliar|avaliar-pedro|help}
 set -euo pipefail
 
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -49,7 +49,7 @@ start() {
     ensure_setup
     if pid="$(running_pid)"; then echo "Já está ativo (pid $pid) em http://127.0.0.1:$PORT"; return; fi
     echo "→ Subindo o servidor LangGraph na porta $PORT..."
-    nohup uv run langgraph dev --no-browser --no-reload --port "$PORT" >"$LOG_FILE" 2>&1 &
+    nohup uv run langgraph dev --config "${LG_CONFIG:-langgraph.json}" --no-browser --no-reload --port "$PORT" >"$LOG_FILE" 2>&1 &
     echo $! >"$PID_FILE"
     for _ in $(seq 1 60); do
         if port_up; then
@@ -118,6 +118,7 @@ ui_stop() {
 case "${1:-help}" in
     setup)   setup ;;
     start)   start ;;
+    start-demo) LG_CONFIG=langgraph.demo.json start ;;   # modo dummy + nó lento 2,5 s (R16 ao vivo, sem Gemini)
     stop)    stop ;;
     restart) stop; start ;;
     status)  status; if pid="$(ui_pid)" && ui_up; then echo "Interface ativa (pid $pid) em http://localhost:$UI_PORT"; fi ;;

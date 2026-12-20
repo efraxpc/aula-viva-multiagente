@@ -15,12 +15,73 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import os
 import time
+from dataclasses import dataclass
 from typing import Awaitable, Callable, Literal
 
 from .dados import normalizar
 
 Estrategia = Literal["reject", "enqueue", "interrupt", "aula_viva"]
+EstrategiaPlataforma = Literal["reject", "enqueue", "interrupt", "rollback"]   # valores de `multitask_strategy`
+
+
+# ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+# R16 — ESTRATÉGIA EXPLÍCITA DE DOUBLE TEXTING POR CASO DE USO (configuração documentada, fonte única)
+# Usada em TODA chamada ao servidor LangGraph Platform (`multitask_strategy=...`, ver `kwargs_run`) e pela
+# política da aplicação (`ControladorMultitarefa`, estratégia "aula_viva").
+# ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+@dataclass(frozen=True)
+class PoliticaDoubleTexting:
+    caso: str
+    plataforma: EstrategiaPlataforma      # enviado como multitask_strategy ao LangGraph Platform
+    aplicacao: Estrategia                 # regra aplicada antes da API (ControladorMultitarefa)
+    justificativa: str
+
+
+POLITICA_DOUBLE_TEXTING: dict[str, PoliticaDoubleTexting] = {
+    "corretor_hitl": PoliticaDoubleTexting(
+        "Corretor ENEM (thread com HITL / nota em revisão)", "reject", "aula_viva",
+        "Uma correção em curso ou pausada no interrupt do professor não pode ser atropelada: o 2º envio recebe "
+        "HTTP 409 e a mesma redação reenviada devolve a correção existente (idempotência por hash)."),
+    "assistente": PoliticaDoubleTexting(
+        "Assistente / Copiloto (conversa do professor)", "enqueue", "enqueue",
+        "Pedidos diferentes do professor não se perdem: entram na fila da thread e rodam em ordem, sem "
+        "corromper o estado do pedido anterior."),
+    "copiloto_correcao_rapida": PoliticaDoubleTexting(
+        "Copiloto — professor corrige o próprio pedido (\"não, era 7º ano\")", "interrupt", "interrupt",
+        "O pedido antigo ficou obsoleto: interrompe o run ativo (fica `interrupted` no histórico) e roda o novo."),
+    "pedro_cotacao": PoliticaDoubleTexting(
+        "Pedro Escolar — nova cotação antes de aprovar a compra", "rollback", "interrupt",
+        "Uma cotação substituída não pode deixar rastro que confunda a aprovação da coordenação: o run antigo "
+        "é cancelado E apagado da thread; só a cotação nova fica para aprovar."),
+}
+
+
+def estrategia_para(caso: str) -> EstrategiaPlataforma:
+    """Estratégia da plataforma para um caso de uso (KeyError se o caso não foi declarado = falha explícita)."""
+    return POLITICA_DOUBLE_TEXTING[caso].plataforma
+
+
+def kwargs_run(caso: str) -> dict:
+    """Argumentos extras de TODA criação de run via langgraph_sdk: `client.runs.create(..., **kwargs_run(caso))`."""
+    return {"multitask_strategy": estrategia_para(caso)}
+
+
+def tabela_politica() -> list[dict]:
+    return [{"caso_id": k, "caso": p.caso, "multitask_strategy": p.plataforma, "politica_app": p.aplicacao,
+             "justificativa": p.justificativa} for k, p in POLITICA_DOUBLE_TEXTING.items()]
+
+
+def atraso_demo() -> float:
+    """Nó lento configurável (AULA_VIVA_ATRASO_S): permite ver o double texting ao vivo em modo dummy, sem Gemini."""
+    try:
+        seg = float(os.getenv("AULA_VIVA_ATRASO_S", "0") or 0)
+    except ValueError:
+        seg = 0.0
+    if seg > 0:
+        time.sleep(seg)
+    return seg
 
 
 def hash_redacao(texto: str) -> str:

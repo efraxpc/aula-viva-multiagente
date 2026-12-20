@@ -27,6 +27,8 @@ from langchain_core.messages import AIMessage, HumanMessage, RemoveMessage, trim
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 
+from aula_viva.double_texting import atraso_demo
+
 from .copiloto import construir_copiloto
 from .corretor import construir_corretor
 from .estado import AulaVivaState
@@ -45,6 +47,7 @@ def contar_tokens(msgs) -> int:
 def higienizar(state: AulaVivaState) -> dict:
     """R3: trimming por tokens + RemoveMessage. Mantém só as mensagens mais recentes que cabem na janela
     (começando por HumanMessage) e REMOVE de fato as antigas do checkpoint (não só do prompt)."""
+    atraso_demo()   # R16: no lento opcional (AULA_VIVA_ATRASO_S) para demonstrar double texting sem Gemini
     msgs = state.get("messages") or []
     mantidas = trim_messages(msgs, max_tokens=MAX_TOKENS_HISTORICO, token_counter=contar_tokens,
                              strategy="last", start_on="human", include_system=True, allow_partial=False)

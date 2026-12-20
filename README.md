@@ -65,7 +65,7 @@ Só o Pedro Escolar (compra de 8 kits de robótica + plano de robótica → cota
 ./project.sh test
 ```
 
-A resposta esperada é `53 passed, 1 skipped` (offline, sem chave; o teste pulado é o de integração com o Supabase, opt-in).
+A resposta esperada é `60 passed, 1 skipped` (offline, sem chave; o teste pulado é o de integração com o Supabase, opt-in).
 
 ## Interface gráfica
 
@@ -112,7 +112,8 @@ Telas em `docs/evidencias/ui_*_v2*.png` (geradas com `uv run --with playwright p
 | Reiniciar (depois de mudar o código ou o `.env`) | `./project.sh restart` |
 | Parar | `./project.sh stop` |
 | Usar outra porta | `AULA_VIVA_PORT=8124 ./project.sh start` |
-| Testar o servidor ponta a ponta (com ele ativo) | `uv run python scripts/cliente_deploy.py` |
+| Subir o servidor em modo demo, sem Gemini (dummy + nó lento) | `./project.sh start-demo` |
+| Testar o servidor ponta a ponta (com ele ativo) | `uv run python scripts/cliente_deploy.py` · SDK: `uv run python scripts/cliente_sdk.py` |
 | Double-texting no servidor real: reject/enqueue/interrupt/rollback + política própria (com ele ativo) | `uv run python scripts/double_texting_real.py` |
 | Interface gráfica | `./project.sh ui` |
 | Rodar os testes | `./project.sh test` |
@@ -121,6 +122,32 @@ Telas em `docs/evidencias/ui_*_v2*.png` (geradas com `uv run --with playwright p
 | Avaliação do Pedro Escolar (5 pedidos) | `./project.sh avaliar-pedro` (`--langsmith --evidencia`) |
 
 Outros experimentos: `scripts/reproduzir_erro_producao.py` + `scripts/langsmith_erro_evidencia.py` (erro de produção antes/depois no LangSmith), `scripts/benchmark_double_texting.py`, `scripts/experimento_agenttool.py`, `scripts/demo_a2a.py`, `frameworks/adk_avaliador_c1.py` (Google ADK), `scripts/gerar_graficos.py` — todos com `uv run python <arquivo>`.
+
+## Deploy (LangGraph Platform)
+
+O Aula Viva é servido pela **LangGraph Platform** (R18). Tudo abaixo funciona sem chave do Gemini.
+
+| Peça | Onde |
+|---|---|
+| Configuração do deploy: 4 grafos (`aula_viva`, `copiloto`, `corretor`, `pedro_escolar`) + rotas A2A | `langgraph.json` → `aula_viva/servidor.py` |
+| Servidor local da Platform (API + `/docs` OpenAPI) | `./project.sh start` → http://127.0.0.1:2024/docs |
+| Mesmo servidor em modo demo (dummy + nó lento 2,5 s) | `./project.sh start-demo` (`langgraph.demo.json`) |
+| Cliente oficial `langgraph_sdk` (assistants, threads, runs com stream) | `uv run python scripts/cliente_sdk.py` |
+| HITL e Agent Card A2A pela API | `uv run python scripts/cliente_deploy.py` |
+| Produção (imagem da LangGraph Platform: API + Postgres + Redis) | `Dockerfile` gerado com `uv run langgraph dockerfile Dockerfile`; ou `uv run langgraph build -t aula-viva-api` / `langgraph up` |
+
+### Double texting (R16)
+
+A estratégia está declarada por caso de uso em `aula_viva/double_texting.py::POLITICA_DOUBLE_TEXTING` e é enviada em todo run do SDK (`**kwargs_run(caso)` → `multitask_strategy`):
+
+| Caso de uso | `multitask_strategy` | Por quê |
+|---|---|---|
+| Corretor ENEM (thread com HITL) | `reject` | correção em curso/pausada não pode ser atropelada; mesma redação = correção existente (hash) |
+| Assistente / Copiloto | `enqueue` | pedido do professor não se perde |
+| Professor corrige o próprio pedido | `interrupt` | pedido antigo obsoleto |
+| Pedro Escolar, nova cotação | `rollback` | cotação substituída some da thread antes da aprovação |
+
+Demo ao vivo: `./project.sh start-demo` e `uv run python scripts/double_texting_real.py --video` (409 / 2 runs / interrupted / apagado; evidência em `docs/evidencias/double_texting_dummy.json`). A aba 🔎 Bastidores da interface mostra a tabela e roda a demo.
 
 ## Documentos
 - LangSmith (links públicos, sem login): [experimento do Corretor](https://aws.smith.langchain.com/public/deb2b116-fcaf-4b6c-ab8d-d50b5c6c00cb/d) · [experimentos do Pedro Escolar](https://aws.smith.langchain.com/public/889c1b92-8fac-4332-9b31-3715e462c7de/d) · [trace do Pedro Escolar](https://aws.smith.langchain.com/public/1f1547d3-9175-4db6-8035-cad5178c20fc/r) · erro de produção [antes](https://aws.smith.langchain.com/public/6512d5ce-9738-4bf8-a0a5-0f17a453d5fe/r) / [depois](https://aws.smith.langchain.com/public/1d0c5a0e-aacd-4366-943b-ecd545127664/r)

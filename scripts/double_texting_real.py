@@ -18,9 +18,10 @@ A prova é a lista de runs da thread lida do próprio servidor.
     terminal 2:  uv run python scripts/double_texting_real.py
 Saída: docs/evidencias/double_texting_real.json
 
-Versão curta para o vídeo (~20 s, não grava evidência): `uv run python scripts/double_texting_real.py --video`
-→ pedido 1 (plano) · pedido 2 com reject → HTTP 409 · pedido 3 (consulta BNCC) com interrupt → o 1º fica
-`interrupted` e o 3º conclui.
+Versão do vídeo, SEM Gemini (~25 s): `./project.sh start-demo` + `uv run python scripts/double_texting_real.py --video`
+→ via langgraph_sdk, uma thread por caso de uso de `POLITICA_DOUBLE_TEXTING`: reject → HTTP 409 · enqueue → 2 runs
+success · interrupt → run1 interrupted · rollback → run1 apagado; depois a política do app (mesma redação = 0 run
+novo). Grava docs/evidencias/double_texting_dummy.json.
 """
 import asyncio
 import json
@@ -116,31 +117,67 @@ async def politica_aula_viva(c: httpx.AsyncClient, aid: str) -> dict:
            "runs_criados_no_servidor": len(criados),
            "runs_na_thread": [{"id": r["run_id"][-12:], "status": r["status"]} for r in runs],
            "log": ctl.log}
-    print("\n[aula_viva]\n  " + "\n  ".join(ctl.log) + f"\n  runs no servidor: {out['runs_na_thread']}")
+    if "--video" not in sys.argv:
+        print("\n[aula_viva]\n  " + "\n  ".join(ctl.log) + f"\n  runs no servidor: {out['runs_na_thread']}")
     return out
 
 
+CASOS_VIDEO = [   # (estratégia da plataforma, caso de uso declarado em POLITICA_DOUBLE_TEXTING)
+    ("reject", "corretor_hitl"), ("enqueue", "assistente"),
+    ("interrupt", "copiloto_correcao_rapida"), ("rollback", "pedro_cotacao")]
+
+
 async def video():
-    """Batida curta do vídeo: reject (409) e interrupt no grafo real, na mesma thread."""
+    """Demo ao vivo do R16 via langgraph_sdk (threads/runs), funciona SEM Gemini.
+
+    Servidor: `./project.sh start-demo` (= AULA_VIVA_LLM=dummy + AULA_VIVA_ATRASO_S=2.5 → o 1º run fica ~2,5 s
+    rodando, então o 2º pedido chega com a thread ocupada). Cada estratégia vem da política declarada.
+    Grava docs/evidencias/double_texting_dummy.json.
+    """
+    from langgraph_sdk import get_client
+    from aula_viva.double_texting import POLITICA_DOUBLE_TEXTING, kwargs_run
+
+    client = get_client(url=URL)
+    aid = (await client.assistants.search(graph_id="aula_viva"))[0]["assistant_id"]
+    print(f"langgraph_sdk → {URL} · assistant aula_viva {aid[-12:]}")
+    saida = {"descricao": "R16 ao vivo em modo dummy (AULA_VIVA_ATRASO_S) via langgraph_sdk", "servidor": URL,
+             "casos": []}
+    for esperado, caso in CASOS_VIDEO:
+        kw = kwargs_run(caso)
+        assert kw["multitask_strategy"] == esperado
+        th = (await client.threads.create(metadata={"r16": caso}))["thread_id"]
+        r1 = await client.runs.create(th, aid, input=inp(PEDIDO_1), **kw)
+        await asyncio.sleep(0.7)
+        try:
+            r2 = await client.runs.create(th, aid, input=inp(PEDIDO_2), **kw)
+            http2 = 200
+        except Exception as e:   # reject → httpx.HTTPStatusError 409
+            r2, http2 = None, getattr(getattr(e, "response", None), "status_code", str(e))
+        for r in (r2, r1):
+            if r:
+                try:
+                    await client.runs.join(th, r["run_id"])
+                except Exception:
+                    pass
+        runs = await client.runs.list(th)
+        st = {r["run_id"]: r["status"] for r in runs}
+        s1 = st.get(r1["run_id"], "apagado")
+        s2 = st.get(r2["run_id"]) if r2 else f"HTTP {http2}"
+        print(f"{ts()} [{caso:<24}] multitask_strategy={esperado:<9} → 2º pedido: "
+              f"{'HTTP ' + str(http2) if not r2 else 'aceito'} · run1={s1} · run2={s2} · runs na thread={len(runs)}")
+        saida["casos"].append({"caso": caso, "multitask_strategy": esperado,
+                               "justificativa": POLITICA_DOUBLE_TEXTING[caso].justificativa, "thread": th,
+                               "http_pedido2": http2, "run1": s1, "run2": s2, "runs_na_thread": len(runs)})
+    # política da aplicação: mesma redação na mesma thread → não cria 2º run
     async with httpx.AsyncClient(base_url=URL, timeout=600) as c:
-        aid = (await c.post("/assistants/search", json={"graph_id": "aula_viva"})).json()[0]["assistant_id"]
-        th = (await c.post("/threads", json={"metadata": {"r16": "video"}})).json()["thread_id"]
-        print(f"servidor {URL} · thread {th[-12:]}")
-        r1 = (await c.post(f"/threads/{th}/runs", json={"assistant_id": aid, "input": inp(PEDIDO_1)})).json()
-        print(f"{ts()} pedido 1 (plano de frações) → run {r1['run_id'][-12:]} {r1['status']}")
-        await asyncio.sleep(1.0)
-        r2 = await c.post(f"/threads/{th}/runs", json={"assistant_id": aid, "input": inp(PEDIDO_2),
-                                                       "multitask_strategy": "reject"})
-        print(f"{ts()} pedido 2 multitask_strategy=reject → HTTP {r2.status_code} {r2.text[:70]}")
-        consulta = "Quais habilidades da BNCC trabalham frações equivalentes no 6º ano de matemática?"
-        r3 = (await c.post(f"/threads/{th}/runs", json={"assistant_id": aid, "input": inp(consulta),
-                                                        "multitask_strategy": "interrupt"})).json()
-        print(f"{ts()} pedido 3 multitask_strategy=interrupt → run {r3['run_id'][-12:]}")
-        await c.get(f"/threads/{th}/runs/{r3['run_id']}/join")
-        runs = (await c.get(f"/threads/{th}/runs")).json()
-        print(f"{ts()} runs na thread: " + ", ".join(f"{r['run_id'][-12:]} {r['status']}" for r in reversed(runs)))
-        print("política do Aula Viva: mesma redação = devolve a correção existente; outro pedido = enqueue "
-              "(detalhes: docs/evidencias/double_texting_real.json)")
+        pol = await politica_aula_viva(c, aid)
+    saida["politica_aula_viva"] = {"runs_criados_no_servidor": pol["runs_criados_no_servidor"],
+                                   "resultados": pol["resultados"]}
+    print(f"{ts()} política do app: 3 envios (2× mesma redação + 1 plano) → {pol['runs_criados_no_servidor']} runs criados")
+    saida["duracao_total_s"] = round(time.time() - T0, 1)
+    dest = pathlib.Path(__file__).resolve().parent.parent / "docs/evidencias/double_texting_dummy.json"
+    dest.write_text(json.dumps(saida, indent=2, ensure_ascii=False), encoding="utf-8")
+    print("gravado:", dest.name)
 
 
 async def main():

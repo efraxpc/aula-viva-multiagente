@@ -1,8 +1,13 @@
 {
   "$schema": "https://langgra.ph/schema.json",
-  "dependencies": ["."],
+  "dependencies": [
+    "."
+  ],
   "graphs": {
-    "aula_viva": "./aula_viva/servidor.py:grafo"
+    "aula_viva": "./aula_viva/servidor.py:grafo",
+    "copiloto": "./aula_viva/servidor.py:copiloto",
+    "corretor": "./aula_viva/servidor.py:corretor",
+    "pedro_escolar": "./aula_viva/servidor.py:pedro_escolar"
   },
   "http": {
     "app": "./aula_viva/webapp.py:app"
