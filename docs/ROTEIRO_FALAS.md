@@ -5,10 +5,12 @@
 
 ---
 
-## Cena 0 · 0:00–0:40 · Apresentação + abertura (diagrama nível 1)
+## Cena 0 · 0:00–0:55 · Apresentação + abertura (diagrama nível 1)
 **Mostrar:** webcam em destaque nos primeiros 5 s → `docs/diagramas/nivel1_visao_geral_branco.png`
 **Falar:**
 > "Olá, sou o Efrain Guerrero, engenheiro de IA generativa, e este é o meu projeto final da disciplina Arquiteturas Multiagentes com LangGraph, do Infnet.
+> A BNCC, Base Nacional Comum Curricular, é o documento oficial que define o que todo aluno do Brasil deve aprender em cada ano. Foi homologada em 2017 para o ensino fundamental e em 2018 para o ensino médio, e é obrigatória em escolas públicas e privadas.
+> Por isso planejar pela BNCC é exigência, não opção. Cada habilidade tem um código, como EF06MA07: ensino fundamental, sexto ano, matemática, habilidade sete.
 > O problema: o professor perde horas planejando aulas pela BNCC e corrigindo redações, e a escola compra material sem ligação com o que é ensinado.
 > O Aula Viva resolve isso com um sistema multiagente: o professor planeja pela BNCC, o Pedro compra o que a BNCC pede, e a coordenação aprova.
 > O Pedro é o mesmo agente de compras do bloco anterior, agora reescrito como StateGraph. Vou mostrar a interface, o corretor ENEM, os guardrails, a persistência, o deploy e os testes."
