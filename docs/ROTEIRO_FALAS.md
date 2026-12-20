@@ -84,9 +84,12 @@
 **Rubrica:** R1, R21
 
 ## Cena 7 · 8:40–9:20 · Erro real no LangSmith e avaliação (corte se faltar tempo)
-**Mostrar:** `docs/evidencias/langsmith_erro_antes.png` (≤ 15 s) e depois `docs/figuras/f3_granularidades.png` (10 s)
+**Mostrar:** `docs/evidencias/langsmith_erro_antes.png` (5 s) → clicar no link verde DEPOIS e abrir a árvore `avaliador × 10` (10 s) → depois `docs/figuras/f3_granularidades.png` (10 s)
 **Falar:**
-> "Este é um erro real, visto no LangSmith: antes da correção os dez avaliadores sumiam do trace; depois aparecem todos.
+> "Agora um erro real que encontrei no LangSmith, na correção da redação R07.
+> Antes, os dez avaliadores rodavam numa thread separada do watchdog e sumiam do trace: zero de dez visíveis, só quatro chamadas.
+> O erro não era na nota, era de observabilidade. Com copy_context, cada avaliador aparece dentro do seu nó: dez de dez, catorze chamadas.
+> Este é o trace público, depois da correção.
 > E a avaliação foi feita em três níveis: resposta final, trajetória e cada passo. Os detalhes estão no relatório. Obrigado!"
 **Tem que aparecer:** `ANTES … 0/10` × `DEPOIS … 10/10` · gráfico de granularidades
 **Rubrica:** R19, R22, R23
