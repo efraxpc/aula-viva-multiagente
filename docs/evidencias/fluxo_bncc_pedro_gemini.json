@@ -1,0 +1,127 @@
+{
+ "modo_llm": "gemini",
+ "pedido": "Crie um plano de aula de matemática para o 6º ano sobre frações equivalentes, 50 minutos, e cote os materiais necessários para 30 alunos, CEP 01310-100",
+ "quando": "2026-12-20 00:28:49",
+ "segundos": 26.3,
+ "plano": {
+  "titulo": "Desvendando as Frações Equivalentes",
+  "ano": "6º ano",
+  "componente": "Matemática",
+  "habilidades": [
+   "EF06MA07",
+   "EF06MA09",
+   "EF06MA10",
+   "EF06MA08"
+  ]
+ },
+ "pedido_compra": {
+  "itens": [
+   {
+    "item_id": "ESC-MAT-04",
+    "descricao": "Kit de frações em círculos (EVA, 51 peças)",
+    "quantidade": 15,
+    "habilidades_bncc": [
+     "EF06MA07",
+     "EF06MA09"
+    ]
+   }
+  ],
+  "habilidades_plano": [
+   "EF06MA07",
+   "EF06MA09",
+   "EF06MA10",
+   "EF06MA08"
+  ],
+  "alunos": 30,
+  "prazo_max_dias": 21,
+  "cep": "01310100"
+ },
+ "trajetoria": [
+  "higienizar",
+  "guardrail_entrada",
+  "roteador",
+  "copiloto.planejador",
+  "copiloto.buscador_agente",
+  "copiloto.buscador_agente",
+  "copiloto.buscador_agente",
+  "copiloto.coletar_habilidades",
+  "copiloto.replanejar",
+  "copiloto.gerador",
+  "copiloto.replanejar",
+  "copiloto.revisor",
+  "copiloto.replanejar",
+  "copiloto.finalizar",
+  "materiais_do_plano",
+  "pedro_escolar.interpretar",
+  "pedro_escolar.validar_pedido",
+  "pedro_escolar.buscador_agente",
+  "pedro_escolar.coletar_itens",
+  "pedro_escolar.consultar_cep",
+  "pedro_escolar.comparar_ofertas",
+  "pedro_escolar.validar_bncc",
+  "pedro_escolar.consultar_politicas",
+  "pedro_escolar.verificar",
+  "pedro_escolar.explicar",
+  "pedro_escolar.finalizar",
+  "responder"
+ ],
+ "compra": {
+  "status": "dentro_do_limite",
+  "total_brl": "R$ 468,40",
+  "habilidades_plano": [
+   "EF06MA07",
+   "EF06MA09",
+   "EF06MA10",
+   "EF06MA08"
+  ],
+  "itens": [
+   {
+    "item_id": "ESC-MAT-04",
+    "nome": "Kit de frações em círculos (EVA, 51 peças)",
+    "quantidade": 15,
+    "habilidades_bncc": [
+     "EF06MA07",
+     "EF06MA09"
+    ],
+    "vinculo_bncc": true,
+    "vencedora": {
+     "oferta_id": "O-MAT-04-L02",
+     "loja": "EduMarket Marketplace (fictício)",
+     "total_centavos": 46840,
+     "total_brl": "R$ 468,40",
+     "prazo_dias": 5
+    }
+   }
+  ],
+  "alertas_bncc": [],
+  "politicas": [
+   {
+    "fonte_id": "ESC-ORC-01#orcamento-por-turma",
+    "secao": "Orçamento por turma",
+    "backend": "local-tfidf"
+   },
+   {
+    "fonte_id": "ESC-ORC-01#aprovacao-da-coordenacao",
+    "secao": "Aprovação da coordenação",
+    "backend": "local-tfidf"
+   },
+   {
+    "fonte_id": "ESC-BNCC-01#vinculo-com-habilidade-bncc-do-plano",
+    "secao": "Vínculo com habilidade BNCC do plano",
+    "backend": "local-tfidf"
+   },
+   {
+    "fonte_id": "ESC-BNCC-01#pedido-direto-sem-plano-de-aula",
+    "secao": "Pedido direto sem plano de aula",
+    "backend": "local-tfidf"
+   },
+   {
+    "fonte_id": "ESC-ORC-01#prazo-para-materiais-de-aula",
+    "secao": "Prazo para materiais de aula",
+    "backend": "local-tfidf"
+   }
+  ],
+  "explicacao": "Olá, professor! O EduMarket Marketplace venceu o item com o total de R$ 468,40 (prazo 5 dias; preço unitário R$ 29,90) e nenhuma outra loja foi cotada, dispensando descartes. O item atende às habilidades BNCC EF06MA07, EF06MA09 conforme a política [ESC-BNCC-01#vinculo-com-habilidade-bncc-do-plano]. Como o total geral de R$ 468,40 está abaixo do limite de R$ 2.000,00, segue direto conforme [ESC-ORC-01#aprovacao-da-coordenacao].",
+  "fonte_explicacao": "llm verificado"
+ }
+}

@@ -24,22 +24,37 @@ for i, l in enumerate(linhas):
 html = markdown.markdown("\n".join(out), extensions=["tables", "fenced_code", "sane_lists"])
 html = html.replace('src="figuras/', f'src="{(DOCS / "figuras").as_uri()}/')
 html = html.replace('src="evidencias/', f'src="{(DOCS / "evidencias").as_uri()}/')
+html = html.replace('src="diagramas/', f'src="{(DOCS / "diagramas").as_uri()}/')
+# capa no formato do relatório anterior: seções 1–4 na 1ª página; seção 5 e evidências começam em página nova
+html = html.replace('<p><em>Figura', '<p class="legenda"><em>Figura')
+html = re.sub(r'<h2>(5|9)\. ', lambda m: f'<h2 class="quebra">{m.group(1)}. ', html)
 css = """
-@page { size: A4; margin: 16mm 14mm; }
-body { font-family: 'Segoe UI', Inter, Arial, sans-serif; font-size: 10pt; line-height: 1.42; color: #1d2330; }
-h1 { color: #1f4e79; font-size: 20pt; border-bottom: 3px solid #e07b39; padding-bottom: 4px; }
-h2 { color: #1f4e79; font-size: 14pt; margin-top: 18px; border-bottom: 1px solid #d6dde8; page-break-after: avoid; }
-h3 { color: #2b5d8a; font-size: 11.5pt; page-break-after: avoid; }
-table { border-collapse: collapse; width: 100%; font-size: 8.6pt; margin: 6px 0 10px; page-break-inside: avoid; }
-th { background: #e8eef6; } th, td { border: 1px solid #c9d3e0; padding: 3px 5px; vertical-align: top; }
-img { max-width: 100%; max-height: 225mm; width: auto; height: auto; display: block; margin: 8px auto 2px; page-break-inside: avoid; }
-p:has(> img) { page-break-inside: avoid; }
+/* mesmo visual do relatório do bloco LangChain (ReportLab): Liberation Sans/Arial, preto, texto justificado */
+@page { size: A4; margin: 22mm 22mm 20mm 22mm; }
+body { font-family: 'Liberation Sans', Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.75; color: #000; }
+h1 { font-size: 20pt; font-weight: normal; text-align: center; margin: 2mm 0 8mm; }
+h2 + p strong:only-child { font-style: italic; }
+h2 + p:not(.legenda) { }
+h2 { font-size: 16pt; font-weight: normal; margin: 9mm 0 3mm; page-break-after: avoid; }
+h2.quebra { page-break-before: always; margin-top: 0; }
+h3 { font-size: 11.5pt; font-weight: bold; margin: 6mm 0 2mm; page-break-after: avoid; }
+h4 { font-size: 10.5pt; font-weight: bold; margin: 4mm 0 1mm 6mm; page-break-after: avoid; }
+p { text-align: justify; text-indent: 8mm; margin: 0 0 2.2mm; }
+h2 + p { text-indent: 8mm; }
+ol, ul { margin: 1mm 0 3mm 6mm; } li { text-align: justify; margin-bottom: 1mm; }
+table { border-collapse: collapse; width: 100%; font-size: 8.8pt; line-height: 1.3; margin: 3mm 0 4mm; }
+tr { page-break-inside: avoid; } thead { display: table-header-group; }
+th { background: #e6e6e6; font-weight: bold; text-align: left; }
+th, td { border: 0.6pt solid #b0b0b0; padding: 3px 5px; vertical-align: top; }
+img { max-width: 100%; max-height: 215mm; width: auto; height: auto; display: block; margin: 4mm auto 1mm; page-break-inside: avoid; }
+p:has(> img) { page-break-inside: avoid; text-indent: 0; }
 img[src*="f4_router"] { max-width: 55%; }   /* figura estreita: sem isso ocupa meia página */
-p:has(> em:first-child) { font-size: 9pt; color: #33404a; margin-top: 2px; }
-code { background: #f2f4f7; padding: 0 2px; font-size: 8.6pt; }
-pre { background: #f2f4f7; padding: 6px 8px; font-size: 8pt; white-space: pre-wrap; page-break-inside: avoid; }
-strong { color: #13243a; }
-hr { border: 0; border-top: 1px solid #d6dde8; }
+p.legenda { font-size: 9pt; text-indent: 0; text-align: left; margin: 0 4mm 5mm; }
+code { font-family: 'Liberation Mono', Consolas, monospace; font-size: 8.8pt; }
+td, th { overflow-wrap: anywhere; } td code { word-break: break-word; }
+html, body { max-width: 100%; overflow-wrap: anywhere; }
+pre { font-family: 'Liberation Mono', Consolas, monospace; font-size: 7.8pt; line-height: 1.35; white-space: pre-wrap; margin: 2mm 0 4mm; page-break-inside: avoid; }
+pre code { font-size: 7.8pt; }
 """
 pagina = f"<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><style>{css}</style></head><body>{html}</body></html>"
 tmp = DOCS / "_relatorio.html"
