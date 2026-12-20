@@ -152,7 +152,7 @@ def coletar_habilidades(state: CopilotoState) -> dict:
 # ------------------------------------------------------------------ gerador / DUA / revisor (Reflexion)
 def _exercicios_dummy(pedido: str, cods: list[str]) -> list[Exercicio]:
     """Exercícios determinísticos (modo sem chave): 1 múltipla escolha, 1 aberta, 1 prática."""
-    tema = re.sub(r"(?is).*\bsobre\s+", "", pedido).split(",")[0].strip() or "o tema da aula"
+    tema = re.split(r"(?i)\s+e\s+cot", re.sub(r"(?is).*\bsobre\s+", "", pedido).split(",")[0])[0].strip() or "o tema da aula"
     if "fra" in tema.lower():
         mc = ("Qual fração é equivalente a 1/2?", ["1/3", "2/4", "3/5", "2/3"], "B) 2/4 — multiplicando numerador e denominador por 2.",
               "Pinte metade da barra. Qual fração também é metade? (1/3, 2/4, 3/5 ou 2/3)", "Barras de fração lado a lado")
@@ -203,7 +203,7 @@ def _plano_dummy(state, it: Intencao) -> PlanoDeAula:
     cods = [h["codigo"] for h in habs] or ["EF69LP07"]
     comp = COMPONENTES.get((it.componente or cods[0][4:6]), "Língua Portuguesa")
     ex = _exercicios_dummy(state["pedido"], (cods * 3)[:3])
-    tema = re.sub(r"(?is).*\bsobre\s+", "", state["pedido"]).split(",")[0].strip()
+    tema = re.split(r"(?i)\s+e\s+cot", re.sub(r"(?is).*\bsobre\s+", "", state["pedido"]).split(",")[0])[0].strip()
     titulo = f"Aula: {tema[:1].upper() + tema[1:]}" if tema and tema != state["pedido"] else f"Aula: {state['pedido'][:60]}"
     return PlanoDeAula(titulo=titulo, ano=it.ano or cods[0][2:4], componente=comp,
                        habilidades=cods, objetivos=[f"Desenvolver {c}: {bncc_por_codigo()[c]['texto'][:90]}..." for c in cods if c in bncc_por_codigo()],

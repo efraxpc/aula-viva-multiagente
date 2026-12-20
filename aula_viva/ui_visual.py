@@ -289,8 +289,8 @@ def grafico_lojas(linhas: list[dict], orcamento_centavos: int | None, compacto: 
         camadas += [alt.Chart(alt.Data(values=o)).mark_rule(color=COR["alerta"], strokeDash=[6, 4], strokeWidth=2).encode(x="x:Q"),
                     alt.Chart(alt.Data(values=o)).mark_text(color=COR["alerta"], align="right", dx=-4, dy=-8, fontSize=11,
                                                             fontWeight="bold").encode(x="x:Q", y=alt.value(0), text="t:N")]
-    # compacto (chat): passo fixo por loja, senão o Vega encolhe as faixas e as barras se sobrepõem
-    return tema_altair(alt.layer(*camadas).properties(height=alt.Step(28) if compacto else 46 * len(linhas) + 30))
+    # passo fixo por loja (chat e aba): com altura total em pixels o Vega encolhe as faixas e as barras se sobrepõem
+    return tema_altair(alt.layer(*camadas).properties(height=alt.Step(28 if compacto else 40)))
 
 
 # ------------------------------------------------------------------ 5) linha do tempo / medições
@@ -303,7 +303,7 @@ CAMADA_DO_NO = {
     "compor": "agentes", "validar_pedido": "agentes", "interpretar": "agentes", "verificar": "agentes", "explicar": "agentes",
     "buscador_agente": "ferramentas", "ferramentas": "ferramentas", "coletar_habilidades": "ferramentas",
     "coletar_itens": "ferramentas", "consultar_cep": "ferramentas", "comparar_ofertas": "ferramentas",
-    "consultar_politicas": "ferramentas",
+    "consultar_politicas": "ferramentas", "validar_bncc": "agentes",
     "hitl": "humano", "aprovacao_coordenacao": "humano",
 }
 
@@ -448,13 +448,25 @@ def html_resumo_exercicios(exercicios: list[dict], limite: int = 140) -> str:
     return f'<ul class="av-exs">{"".join(lis)}</ul>'
 
 
-def html_oferta(item: dict) -> str:
-    """Cartão da melhor oferta de um item (a vencedora do Pedro Escolar) + quanto economiza contra a 2ª que atende."""
+def html_chips_bncc(codigos: list[str] | None, com_plano: bool = True) -> str:
+    """Linha de chips com as habilidades BNCC do plano que justificam o item (política ESC-BNCC-01).
+    Sem código: aviso âmbar (sem vínculo com o plano, ou pedido direto sem plano = não verificado)."""
+    if codigos:
+        chips = "".join(f'<span class="av-bncc">{_esc(c)}</span>' for c in codigos)
+        return f'<div class="av-of-bncc"><span class="av-of-bncc-rot">Habilidade do plano</span>{chips}</div>'
+    txt = "Sem vínculo com a BNCC do plano" if com_plano else "Vínculo BNCC não verificado (pedido sem plano)"
+    return f'<div class="av-of-bncc"><span class="av-bncc-alerta">⚠ {txt}</span></div>'
+
+
+def html_oferta(item: dict, com_plano: bool | None = None) -> str:
+    """Cartão da melhor oferta de um item (a vencedora do Pedro Escolar) + quanto economiza contra a 2ª que atende.
+    `com_plano` (True/False) acrescenta os chips BNCC do item; None = sem a linha BNCC."""
     v = item.get("vencedora")
     tit = f'{_esc(item.get("quantidade"))} × {_esc(item.get("nome"))}'
+    bncc = "" if com_plano is None else html_chips_bncc(item.get("habilidades_bncc"), com_plano)
     if not v:
         return (f'<div class="av-oferta av-oferta-nada"><div class="av-of-item">{tit}</div>'
-                '<div class="av-of-loja">Nenhuma loja atende às regras do pedido</div></div>')
+                f'<div class="av-of-loja">Nenhuma loja atende às regras do pedido</div>{bncc}</div>')
     linhas = dados_lojas(item)
     atendem = [l for l in linhas if l["estado"] in ("Escolhida", "Atende")]
     seg = next((l for l in atendem if l["oferta_id"] != v.get("oferta_id")), None)
@@ -467,4 +479,4 @@ def html_oferta(item: dict) -> str:
             f'<div class="av-of-linha"><span class="av-of-loja">{_esc(v.get("loja"))}</span>'
             f'<span class="av-of-total">{_esc(v.get("total_brl"))}</span></div>'
             f'<div class="av-of-meta"><span>🚚 {_esc(v.get("prazo_dias"))} dias</span>'
-            f'<span>{len(linhas)} lojas comparadas · {desc} descartada(s)</span>{econ}</div></div>')
+            f'<span>{len(linhas)} lojas comparadas · {desc} descartada(s)</span>{econ}</div>{bncc}</div>')

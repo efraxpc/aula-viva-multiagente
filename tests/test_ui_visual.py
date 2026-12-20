@@ -74,3 +74,15 @@ def test_resultado_estruturado_por_rota():
     assert r["agente"] == "corretor" and r["correcao"]["total"] == 200 and "IA" in r["aviso"]
     assert resultado_estruturado({"destino": "bloqueado", "resposta": "não"})["agente"] == "bloqueado"
     assert resultado_estruturado({"destino": "corretor", "correcao": {}, "resposta": "t"})["agente"] == "outro"
+
+
+def test_chips_bncc_na_oferta_do_pedro():
+    item = {"quantidade": 15, "nome": "Kit de frações", "habilidades_bncc": ["EF06MA07"],
+            "vencedora": {"oferta_id": "O1", "loja": "Loja A", "total_brl": "R$ 468,40", "prazo_dias": 5},
+            "alternativas": [{"oferta_id": "O1", "loja": "Loja A", "total_centavos": 46840, "total_brl": "R$ 468,40",
+                              "atende": True, "motivos": []}]}
+    assert 'class="av-bncc">EF06MA07' in vis.html_oferta(item, com_plano=True)
+    assert "av-of-bncc" not in vis.html_oferta(item)                                   # sem plano informado: sem linha
+    sem = vis.html_oferta({**item, "habilidades_bncc": []}, com_plano=True)
+    assert "av-bncc-alerta" in sem and "Sem vínculo" in sem
+    assert "não verificado" in vis.html_chips_bncc([], com_plano=False)

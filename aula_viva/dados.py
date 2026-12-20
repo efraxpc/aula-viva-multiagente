@@ -116,6 +116,13 @@ class SupabasePGVectorStore:
         self.emb = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001", output_dimensionality=768)
 
     def buscar(self, consulta: str, k: int = 4, ano: str | None = None, componente: str | None = None) -> list[dict]:
+        try:
+            return self._buscar_pg(consulta, k, ano, componente)
+        except Exception as e:  # embeddings/rede/cota fora em tempo de execução → fallback explícito por consulta
+            print(f"[rag] Supabase falhou na consulta ({type(e).__name__}); usando fallback local.")
+            return _store_local().buscar(consulta, k, ano, componente)
+
+    def _buscar_pg(self, consulta: str, k: int, ano: str | None, componente: str | None) -> list[dict]:
         import psycopg
         v = self.emb.embed_query(consulta)
         a = int(ano) if ano else None
@@ -131,6 +138,11 @@ class SupabasePGVectorStore:
 
 
 @lru_cache
+@lru_cache
+def _store_local() -> LocalTfidfStore:
+    return LocalTfidfStore(bncc())
+
+
 def obter_store():
     dsn = os.getenv("SUPABASE_DB_URL")
     if dsn:

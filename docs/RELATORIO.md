@@ -1,4 +1,4 @@
-# Aula Viva — sistema multiagente educacional com LangGraph
+# Aula Viva — sistema multiagente de compras escolares guiado pela BNCC (LangGraph)
 
 **Disciplina:** Arquiteturas Multiagentes com LangGraph (Infnet, 26E4_3) · **Aluno:** Efrain Antônio Colmenares Guerrero · **Entrega:** 21/12/2026
 **Repositório:** `aula-viva-multiagente` (código, dados, evidências e scripts que reproduzem cada número deste relatório)
@@ -8,7 +8,9 @@
 
 ## 1. Domínio e decomposição multiagente
 
-**Problema.** Professores da educação básica gastam horas (a) planejando aulas alinhadas às habilidades da BNCC, com adaptações para estudantes com TEA/TDAH/dislexia, (b) corrigindo redações no modelo ENEM e (c) cotando os materiais que essas aulas exigem (kits de robótica, materiais didáticos, livros paradidáticos, projetor, Chromebooks) dentro do orçamento da turma. A correção é lenta e varia entre corretores — por isso o próprio INEP usa **duas avaliações independentes** e um terceiro avaliador quando há discrepância (Cartilha do Participante 2025, p. 7).
+**Em uma frase:** *o professor planeja pela BNCC, o Pedro compra o que a BNCC pede, e a coordenação aprova.*
+
+**Problema.** O domínio é o mesmo do agente anterior — **compras assistidas** —, agora aplicado à escola e guiado pela BNCC. Professores da educação básica gastam horas (a) planejando aulas alinhadas às habilidades da BNCC, com adaptações para estudantes com TEA/TDAH/dislexia, (b) cotando os materiais que essas aulas exigem (kits de robótica, materiais didáticos, livros paradidáticos, projetor, Chromebooks) dentro do orçamento da turma, sem saber se cada compra se justifica pedagogicamente, e (c) corrigindo redações no modelo ENEM. No Aula Viva, o Copiloto planeja a aula pela BNCC e deriva a lista de materiais por habilidade; o **Pedro Escolar** (o Pedro reescrito como StateGraph) cota, compara e encaminha a compra com os códigos BNCC que a justificam; a coordenação aprova (HITL). O Corretor ENEM é o terceiro especialista. A correção é lenta e varia entre corretores — por isso o próprio INEP usa **duas avaliações independentes** e um terceiro avaliador quando há discrepância (Cartilha do Participante 2025, p. 7).
 
 **Por que multiagente (e não um agente só).** A tarefa se decompõe em papéis genuinamente distintos e se beneficia de checagem cruzada:
 
@@ -18,12 +20,14 @@
 | Copiloto do professor (subgrafo) | planejar → buscar habilidades (ReAct+RAG) → gerar → adaptar (DUA) → revisar: pipeline com estado próprio |
 | 5 avaliadores C1–C5 × 2 passadas | cada competência tem grade própria; avaliadores independentes não veem a nota dos outros (como no INEP) |
 | Consenso ponderado + auditor | resolvem divergência e checam fidelidade à grade — só fazem sentido com ≥2 avaliadores |
-| Pedro Escolar (subgrafo) | compras escolares: interpretar → localizar itens (ReAct) → comparar ofertas em código → políticas (RAG) → verificar → explicar; é o agente do bloco anterior portado para o grafo (§1.1) |
+| Pedro Escolar (subgrafo) | compras escolares guiadas pela BNCC: interpretar → localizar itens (ReAct) → comparar ofertas em código → políticas (RAG) → verificar → explicar; é o agente do bloco anterior portado para o grafo (§1.1) |
 | Professor / coordenação (HITL) | terceiro avaliador humano na regra oficial de discrepância; a coordenação aprova compras acima do limite |
 
 ### 1.1 Continuidade: o agente Pedro virou o subgrafo Pedro Escolar (R1)
 
-O enunciado pede um StateGraph cujos nós e arestas **reproduzam os passos de raciocínio já existentes no agente anterior**. O agente do bloco LangChain era o **Pedro** (repositório público `efraxpc/pedro_asistente_de_compras`): um assistente de compras que interpreta o pedido, localiza o item com ferramentas (ReAct no `AgentExecutor`), compara ofertas **em código** (centavos exatos, um único frete, estoque, pedido mínimo, prazo, orçamento), recupera políticas por RAG, verifica a resposta e só então deixa o LLM redigir um conselho conferido. Esse raciocínio foi portado **1:1** para o subgrafo `pedro_escolar` (`aula_viva/pedro_escolar.py`), agora como assistente de **compras escolares** sobre um catálogo **fictício** (`data/catalogo_escolar.json`: 10 itens, 4 lojas, 31 ofertas) e políticas fictícias de compras da escola (`data/politicas_compras_escolares/`: orçamento por turma e aprovação da coordenação; PNLD e Lei 14.133/2021 só como conceitos públicos; LGPD em equipamentos). O catálogo original do Pedro foi trocado por compras escolares para **manter o sistema coeso** — um único produto educacional, em que o plano de aula do Copiloto pode virar uma cotação — e evitar domínios ligados a clientes sob confidencialidade. O professor também aceitou explicitamente o direcionamento educacional (aula 30/11, 01:59:03).
+**Continuidade de domínio.** O enunciado diz: "Você não escolhe um domínio novo: continua o mesmo domínio de Criação de Agentes Cognitivos com LangChain" e "ele será reescrito como grafo antes de ser composto com outros agentes" (`PROJETO_enunciado_pt.txt`, l. 94 e 96). O domínio do Pedro era **compras assistidas** (interpretar o pedido, localizar o item, comparar ofertas em código, consultar políticas, verificar e explicar) e continua sendo o domínio aqui: o Pedro foi **reescrito como StateGraph** com os mesmos passos de raciocínio (tabela abaixo) e virou o núcleo do sistema. O que mudou foi o catálogo: no lugar do catálogo original entrou um **catálogo fictício de materiais escolares** (`data/catalogo_escolar.json`), para não usar dados de terceiros e manter o repositório público reprodutível. A BNCC é a ponte entre os agentes: cada item do catálogo traz `habilidades_bncc` (códigos reais de `data/bncc_habilidades.json`), o Copiloto passa ao Pedro os códigos do plano, o Pedro prefere os itens vinculados a eles e o nó `validar_bncc` aplica a política fictícia ESC-BNCC-01 ("toda compra deve estar vinculada a uma habilidade BNCC do plano"): item sem vínculo não é descartado, mas chega sinalizado à coordenação.
+
+O enunciado pede um StateGraph cujos nós e arestas **reproduzam os passos de raciocínio já existentes no agente anterior**. O agente do bloco LangChain era o **Pedro** (repositório público `efraxpc/pedro_asistente_de_compras`): um assistente de compras que interpreta o pedido, localiza o item com ferramentas (ReAct no `AgentExecutor`), compara ofertas **em código** (centavos exatos, um único frete, estoque, pedido mínimo, prazo, orçamento), recupera políticas por RAG, verifica a resposta e só então deixa o LLM redigir um conselho conferido. Esse raciocínio foi portado **1:1** para o subgrafo `pedro_escolar` (`aula_viva/pedro_escolar.py`), agora como assistente de **compras escolares** sobre um catálogo **fictício** (`data/catalogo_escolar.json`: 10 itens, 4 lojas, 31 ofertas) e políticas fictícias de compras da escola (`data/politicas_compras_escolares/`: orçamento por turma e aprovação da coordenação; PNLD e Lei 14.133/2021 só como conceitos públicos; LGPD em equipamentos). O catálogo original do Pedro foi trocado por compras escolares para **manter o sistema coeso** — um único produto educacional, em que o plano de aula do Copiloto pode virar uma cotação — e para não usar dados de terceiros. O professor também aceitou explicitamente o direcionamento educacional (aula 30/11, 01:59:03).
 
 | # | Passo do Pedro (LangChain) | Onde está no Pedro | Nó do grafo (Aula Viva) | O que mudou |
 |---|---|---|---|---|
@@ -40,7 +44,8 @@ O enunciado pede um StateGraph cujos nós e arestas **reproduzam os passos de ra
 | 11 | LLM redige o conselho; publica só se os números conferem | `precos.py::aconselhar`, `verificar_conselho` | `explicar` | número fora dos fatos → texto de modelo fixo |
 | 12 | Preferência só se o usuário pedir explicitamente | `memory.py::salvar_preferencia`, `business.py::origem_preferida` | `validar_pedido` grava `preferencias_compra`; `comparar_ofertas` aplica | vira memória **compartilhada** da thread (checkpointer) |
 | 13 | Renderizar a resposta com fontes | `agent.py::renderizar` | `finalizar` + `responder` (`renderizar_compra`) | só o resultado consolidado (`compra`) volta ao pai |
-| novo | — | — | `aprovacao_coordenacao` (`interrupt`) e `materiais_do_plano` (pai) | HITL da coordenação acima de R$ 2.000; fluxo Copiloto → Pedro Escolar |
+| novo | — | — | `aprovacao_coordenacao` (`interrupt`) e `materiais_do_plano` (pai) | HITL da coordenação acima de R$ 2.000; fluxo Copiloto → Pedro Escolar com os códigos BNCC do plano |
+| novo | — | — | `validar_bncc` (entre `comparar_ofertas` e `consultar_politicas`) | vínculo item × habilidade BNCC do plano calculado em código (ESC-BNCC-01); alertas vão para a aprovação da coordenação; `verificar` rejeita código BNCC que não consta do catálogo |
 
 **O que o grafo explicita que o `AgentExecutor` escondia.** No Pedro, a ordem "buscar → comparar → políticas" dependia do modelo decidir chamar as tools; no grafo ela é uma sequência de arestas fixas, e o LLM só aparece em quatro pontos: roteador, `interpretar`, o loop ReAct do `buscador_agente` e `explicar`. O trace real no LangSmith confirma: comparar, verificar, CEP e políticas têm **zero** chamadas de chat (figura abaixo, à direita). O primeiro teste do subgrafo (`tests/test_pedro_escolar.py::test_limites_empate_e_frete_unico`) repete o primeiro teste de regra do Pedro (`tests/test_core.py`): empate decidido pela loja, frete cobrado uma única vez e motivos de descarte exatos.
 
@@ -154,7 +159,7 @@ Diagramas didáticos complementares (macro→micro): [visão geral](diagramas/ni
 *Figura 6 — Experimento do Corretor no LangSmith.* **O que significa:** o mesmo dataset vira um experimento comparável entre versões: uma linha por redação, uma coluna por métrica automática.
 
 **Leitura detalhada:** cada linha é uma redação do dataset e cada coluna um avaliador (passo, resposta, trajetória); as colunas vermelhas são o erro absoluto da nota total, a métrica que mais varia entre execuções (aqui 84 contra 72 na rodada local relatada em §3.6 — o LLM não é determinístico). Os números das figuras do relatório continuam sendo os da rodada local de referência.
-- **Vector store (R20) — Supabase + pgvector em produção** (também guarda as 10 seções das políticas fictícias de compras na tabela `politicas_compras_escolares`; a consulta "chromebook contas dados de alunos" traz `ESC-LGPD-01#chromebooks…` com score 0,808): `infra/supabase_pgvector.sql` (tabelas `bncc_habilidades`/`inep_grade`, `vector(768)`, índice HNSW, RLS), `scripts/indexar_supabase.py` e `SupabasePGVectorStore` (ativado por `SUPABASE_DB_URL`, Session pooler IPv4). O índice real tem **1.303 habilidades BNCC com embedding `gemini-embedding-001` (768d) e 30 descritores INEP**; a busca filtra por componente e por ano com a mesma regra de faixas do fallback (`ano_compativel`). Ex.: "frações equivalentes", 6º ano, MA → EF06MA07 (0,738), EF06MA10, EF06MA09, EF06MA08 (`docs/evidencias/supabase_pgvector.txt`). Sem `SUPABASE_DB_URL` (testes offline, quem roda sem chave) o sistema usa o fallback local TF-IDF com a mesma interface — explícito e logado, nunca silencioso.
+- **Vector store (R20) — Supabase + pgvector em produção** (também guarda as 10 seções das políticas fictícias de compras na tabela `politicas_compras_escolares`; a consulta "chromebook contas dados de alunos" traz `ESC-LGPD-01#chromebooks…` com score 0,808. As 3 seções da política nova ESC-BNCC-01 entram com `scripts/indexar_supabase.py --politicas`, que só faz *upsert* dessa tabela; enquanto o índice não cobre todas as seções locais, `PoliticasSupabase` o trata como desatualizado e usa o índice local): `infra/supabase_pgvector.sql` (tabelas `bncc_habilidades`/`inep_grade`, `vector(768)`, índice HNSW, RLS), `scripts/indexar_supabase.py` e `SupabasePGVectorStore` (ativado por `SUPABASE_DB_URL`, Session pooler IPv4). O índice real tem **1.303 habilidades BNCC com embedding `gemini-embedding-001` (768d) e 30 descritores INEP**; a busca filtra por componente e por ano com a mesma regra de faixas do fallback (`ano_compativel`). Ex.: "frações equivalentes", 6º ano, MA → EF06MA07 (0,738), EF06MA10, EF06MA09, EF06MA08 (`docs/evidencias/supabase_pgvector.txt`). Sem `SUPABASE_DB_URL` (testes offline, quem roda sem chave) o sistema usa o fallback local TF-IDF com a mesma interface — explícito e logado, nunca silencioso.
 - **Dataset e avaliadores (R21) e granularidades (R22):** 3 datasets (10 redações, 20 pedidos de roteamento, 10 pedidos de plano) e avaliadores heurísticos + LLM-as-judge, com assinatura compatível com `langsmith.evaluate`.
 
 ![Granularidades](figuras/f3_granularidades.png)
@@ -244,7 +249,7 @@ Diagramas didáticos complementares (macro→micro): [visão geral](diagramas/ni
 
 | Medida | Resultado | Fonte |
 |---|---|---|
-| Testes offline (dummy) | 30 verdes + 1 opt-in (Supabase) | `uv run pytest -q` |
+| Testes offline (dummy) | 52 verdes + 1 opt-in (Supabase) | `uv run pytest -q` |
 | Roteamento (20 pedidos) | v1 65% → v2 100% | `avaliacao_gemini.json → rota` |
 | Correção: erro abs. médio nota total | 112 (v1 consenso) → **72** (v2, rodada local); **84** no experimento LangSmith `aula-viva-corretor-784880b6` (variação entre execuções) | `avaliacao_gemini_v1_debate_livre.json`, `avaliacao_gemini.json`, `langsmith.txt` |
 | Competências a ±40 / ±80 | 98% / 100% | idem |
@@ -254,7 +259,8 @@ Diagramas didáticos complementares (macro→micro): [visão geral](diagramas/ni
 | AgentTool (latência / resiliência) | 9,3 s / 0 de 5 × **5,2 s / 4 de 5** | `agenttool.json` |
 | C1 LangGraph × ADK (MAE) | 24 × 20 | `frameworks_c1.json` |
 | Pedro Escolar: oferta / total / HITL corretos (5 pedidos, Gemini) | 0,8 → **1,0** (regra "um/uma" = 1); LangSmith 1,0 | `pedro_escolar_avaliacao_gemini*.json` |
-| Pedro Escolar: passos do Pedro mapeados em nós | 13 (+2 novos: HITL coordenação, handoff do Copiloto) | §1.1 |
+| Pedro Escolar: passos do Pedro mapeados em nós | 13 (+3 novos: HITL coordenação, handoff do Copiloto, `validar_bncc`) | §1.1 |
+| Fluxo BNCC → compra (6º ano, frações) | plano EF06MA07… → 15 × kit de frações vinculado a EF06MA07, R$ 468,40, 0 alertas | `fluxo_bncc_pedro_dummy.json` |
 
 ## 5. Limitações e melhorias
 - **Notas de referência sintéticas** escritas pelo próprio autor (sem dupla anotação) e só 10 redações: os números servem para comparar versões, não para afirmar acurácia de produção. Próximo passo: Essay-BR (licença MIT do repositório original) ou redações-modelo comentadas do INEP, com ≥100 textos.
@@ -263,10 +269,27 @@ Diagramas didáticos complementares (macro→micro): [visão geral](diagramas/ni
 - **LangSmith no plano gratuito:** traces e experimentos reais já estão no projeto `aula-viva`, mas sem alertas/monitoramento contínuo configurados; a conta exige `LANGSMITH_ENDPOINT` da região aws.
 - **Deploy local** (`langgraph dev`); a LangGraph Platform gerenciada exigiria chave LangSmith/licença.
 - **Não determinismo:** o mesmo texto pode ou não cair no HITL entre execuções (o debate e a regra de discrepância dependem das saídas do LLM) — mitigado pela política de double-texting (mesma redação não é recorrigida) e por `exigir_revisao`.
-- **Pedro Escolar:** catálogo e políticas são fictícios e pequenos (10 itens, 31 ofertas, 5 casos de avaliação); o frete é fixo por oferta (o ViaCEP só confirma a UF); compras públicas reais exigem o processo da Lei 14.133/2021, que o assistente não substitui.
+- **Pedro Escolar:** catálogo e políticas são fictícios e pequenos (10 itens, 31 ofertas, 5 casos de avaliação); o vínculo item → habilidade BNCC é ilustrativo (definido pelo autor) e o caderno, de uso geral, fica sem vínculo de propósito; o frete é fixo por oferta (o ViaCEP só confirma a UF); compras públicas reais exigem o processo da Lei 14.133/2021, que o assistente não substitui.
 - Melhorias: modelo forte nos avaliadores de C1/C5 (onde o monolito acertou mais), cache por hash entre threads, OCR de redação manuscrita, painel do professor (Streamlit).
 
-## 6. Evidências de execução
+## 6. Interface gráfica
+
+A interface Streamlit (`app.py`, `./project.sh ui`) usa o mesmo grafo compilado e o mesmo stream do terminal; cada resposta do Assistente é desenhada a partir do resultado **estruturado** do subgrafo que atendeu (`grafo.resultado_estruturado`), não do texto. Telas abaixo em modo local (sem chave).
+
+![Assistente: plano BNCC + compra do Pedro](evidencias/ui_assistente_v3_bncc.png)
+
+*Figura 14 — Assistente: um pedido, três agentes.* **O que significa:** a trilha no topo mostra o caminho real (guardrail → roteador → Copiloto → materiais do plano → Pedro Escolar → resposta); o plano traz os códigos BNCC e o cartão da oferta mostra a habilidade do plano (EF06MA07) que justifica a compra.
+
+![Pedro Escolar com vínculo BNCC](evidencias/ui_pedro_bncc_v3_recorte.png)
+
+*Figura 15 — Aba Pedro Escolar depois do "Cotar materiais com Pedro Escolar" do Copiloto (recorte de `ui_pedro_bncc_v3.png`).* **O que significa:** os chips azuis são as habilidades do plano; cada item mostra a habilidade que atende, as barras comparam o total por loja e a tabela dá o motivo de cada descarte. Item sem vínculo apareceria com aviso âmbar.
+
+![Corretor no Assistente](evidencias/ui_assistente_v3_dummy_corretor.png)
+
+*Figura 16 — Corretor ENEM no Assistente.* **O que significa:** nota total com faixa, cartões C1–C5, checklist do auditor e selo de revisão humana; a devolutiva abre na competência com menor nota.
+
+## 7. Evidências de execução
+- `docs/evidencias/fluxo_bncc_pedro_dummy.json` — fluxo Copiloto (6º ano, frações) → `materiais_do_plano` → Pedro Escolar com os códigos BNCC do plano em cada item (`scripts/fluxo_bncc_pedro.py`; com chave Gemini grava `fluxo_bncc_pedro_gemini.json`). Em 19/12 a cota pré-paga do Gemini esgotou (`402 RESOURCE_EXHAUSTED`) e a busca no Supabase quebrava em tempo de execução, porque o embedding da consulta falhava; agora `SupabasePGVectorStore` e `PoliticasSupabase` caem no índice local **por consulta**, com log (teste `test_rag_politicas_supabase_cai_no_local_quando_embedding_falha`), e um índice de políticas desatualizado (seção nova sem embedding) também cai no local.
 - `docs/evidencias/demo_real_auto.txt` — demo real (Gemini) com streaming, watchdog, consenso, auditor, HITL e guardrails; `demo_real_retomar.txt` — retomada da thread em novo processo.
 - `docs/evidencias/deploy_langgraph_dev.json` — assistants/threads/runs e HITL via API; `a2a_task.json` — Task A2A completa.
 - `docs/evidencias/avaliacao_gemini*.json`, `log_avaliacao_real*.txt` — avaliações em 3 granularidades; `consenso_pesos.json`, `agenttool.json`, `frameworks_c1.json`, `adk_c1.json`, `double_texting.json`.
@@ -282,10 +305,11 @@ Nota proposta: 600/1000  C1=160  C2=120  C3=120  C4=120  C5=80
 Revisado por professor(a): sim
 ```
 
-## 7. Como reproduzir
+## 8. Como reproduzir
 ```bash
 uv sync
-uv run pytest -q                                   # 30 testes offline (+1 opt-in Supabase)
+uv run pytest -q                                   # 52 testes offline (+1 opt-in Supabase)
+uv run python scripts/fluxo_bncc_pedro.py          # Copiloto (BNCC) → Pedro Escolar, evidência JSON
 uv run python demo.py                              # demo real (ou AULA_VIVA_LLM=dummy)
 uv run python demo.py --retomar                    # persistência em novo processo
 uv run python demo.py --pedro --auto               # Pedro Escolar: compra + HITL coordenação + Copiloto → Pedro

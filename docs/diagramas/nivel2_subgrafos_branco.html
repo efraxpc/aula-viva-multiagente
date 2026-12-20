@@ -1,4 +1,8 @@
 <!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>Aula Viva — Nível 2</title><style>
+.frase{margin:6px 0 0;font-size:24px;color:#f8fafc;background:#064e3b;border:2px solid #34d399;border-radius:10px;
+ padding:8px 16px;display:inline-block}
+.ponte{font-size:17px;color:#a7f3d0;background:#064e3baa;border:2px dashed #34d399;border-radius:10px;padding:6px 10px}
+
 *{box-sizing:border-box;margin:0;padding:0}
 body{width:1920px;background:#ffffff;color:#1e293b;font-family:'JetBrains Mono',Consolas,monospace;
  background-image:linear-gradient(#e2e8f033 1px,transparent 1px),linear-gradient(90deg,#e2e8f033 1px,transparent 1px);
@@ -25,7 +29,9 @@ h1{font-size:40px;color:#0f172a}h1 small{font-size:22px;color:#475569;font-weigh
  font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
 .tag{display:inline-block;font-size:14px;border-radius:6px;padding:1px 7px;margin:2px 3px 0 0;background:#f8fafc;border:1px solid #94a3b8;color:#1e293b}
 .priv{border-left:4px solid #db2777}.shared{border-left:4px solid #0284c7}
-.letter{color:#fff!important}.O{background:#f8fafc!important}</style></head><body>
+.letter{color:#fff!important}.O{background:#f8fafc!important}.frase{color:#0f172a!important;background:#ecfdf5!important;border-color:#059669!important}
+.ponte{color:#065f46!important;background:#ecfdf5!important;border-color:#059669!important}
+</style></head><body>
 <h1>Nível 2 — Por dentro de cada subgrafo <small>micro: os nós reais do código</small></h1>
 <div class="mn">Mnemônico: <b>Copiloto P-B-G-D-R</b> (Planeja, Busca, Gera, DUA, Revisa) ·
 <b>Corretor P-D-C-A-H-D</b> ("PDCA + Humano + Devolutiva") · <b>Pedro I-V-B-C-C-P-E</b> (Interpreta, Valida, Busca, CEP, Compara, Políticas, Explica)</div>
@@ -34,8 +40,8 @@ h1{font-size:40px;color:#0f172a}h1 small{font-size:22px;color:#475569;font-weigh
    <p class="code" style="margin-top:8px">Padrão: Plan-and-Execute + ReAct + Reflexion</p></div></div>
  <div style="flex:1"><div class="box A" style="padding:14px"><h3 style="font-size:26px">📝 corretor <span class="code">corretor.py</span></h3><div class='col' style='gap:4px'><div class='box A'><h3>1 · preparar</h3><p>usa a redação já mascarada</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box A'><h3>2 · distribuir → avaliador ×10</h3><p><b>Send</b> fan-out: C1..C5 × (analítica, holística) em paralelo<br>⏱ watchdog: timeout + retry backoff</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box A'><h3>3 · consenso</h3><p>média ponderada (0,565 / 0,435); |A−B|&gt;40 → fator de ajuste</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box R'><h3>4 · auditor</h3><p>regra INEP: &gt;80 numa comp. ou &gt;100 no total = discrepância</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box H'><h3>5 · hitl ✋</h3><p><b>interrupt()</b> → professor decide → resume</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box A'><h3>6 · devolutiva 🔁 → compor</h3><p>feedback com crítica (Reflexion); sai <b>correcao</b></p></div></div>
    <p class="code" style="margin-top:8px">Padrão: chain fixa + paralelismo (Send) + auditor + HITL</p></div></div>
- <div style="flex:1"><div class="box A" style="padding:14px"><h3 style="font-size:26px">🛒 pedro_escolar <span class="code">pedro_escolar.py</span></h3><div class='col' style='gap:4px'><div class='box A'><h3>1 · interpretar</h3><p>LLM extrai itens, orçamento, prazo, CEP</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box G'><h3>2 · validar_pedido</h3><p>código confere números · falta algo → <b>esclarecer</b></p></div><div class='arr' style='font-size:26px'>↓</div><div class='box T'><h3>3 · buscador_agente ⇄ ferramentas</h3><p>ReAct: buscar_itens_catalogo · ver_ofertas → <b>coletar_itens</b></p></div><div class='arr' style='font-size:26px'>↓</div><div class='box T'><h3>4 · consultar_cep</h3><p>ViaCEP (frete/região)</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box A'><h3>5 · comparar_ofertas</h3><p>EM CÓDIGO, centavos (não é LLM)</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box T'><h3>6 · consultar_politicas → verificar</h3><p>RAG políticas (pgvector) + checagem</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box A'><h3>7 · explicar → aprovacao_coordenacao ✋ → finalizar</h3><p>&gt; R$ 2.000 → interrupt; sai <b>compra</b></p></div></div>
-   <p class="code" style="margin-top:8px">13 nós do Pedro em 7 fases · LLM interpreta/explica, código calcula</p></div></div>
+ <div style="flex:1"><div class="box A" style="padding:14px"><h3 style="font-size:26px">🛒 pedro_escolar <span class="code">pedro_escolar.py</span></h3><div class='col' style='gap:4px'><div class='box A'><h3>1 · interpretar</h3><p>LLM extrai itens, orçamento, prazo, CEP</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box G'><h3>2 · validar_pedido</h3><p>código confere números · falta algo → <b>esclarecer</b></p></div><div class='arr' style='font-size:26px'>↓</div><div class='box T'><h3>3 · buscador_agente ⇄ ferramentas</h3><p>ReAct: buscar_itens_catalogo · ver_ofertas → <b>coletar_itens</b></p></div><div class='arr' style='font-size:26px'>↓</div><div class='box T'><h3>4 · consultar_cep</h3><p>ViaCEP (frete/região)</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box A'><h3>5 · comparar_ofertas → validar_bncc</h3><p>EM CÓDIGO, centavos (não é LLM) · item × habilidade BNCC do plano (ESC-BNCC-01)</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box T'><h3>6 · consultar_politicas → verificar</h3><p>RAG políticas (pgvector) + checagem</p></div><div class='arr' style='font-size:26px'>↓</div><div class='box A'><h3>7 · explicar → aprovacao_coordenacao ✋ → finalizar</h3><p>&gt; R$ 2.000 → interrupt; sai <b>compra</b></p></div></div>
+   <p class="code" style="margin-top:8px">14 nós do Pedro em 7 fases · LLM interpreta/explica, código calcula e confere a BNCC</p></div></div>
 </div>
 <div class="row" style="margin-top:22px;gap:22px">
  <div class="box O shared" style="flex:1"><h3 style="color:#0284c7">🔵 Memória COMPARTILHADA (AulaVivaState, no checkpointer)</h3>
@@ -44,7 +50,7 @@ h1{font-size:40px;color:#0f172a}h1 small{font-size:22px;color:#475569;font-weigh
  <div class="box O priv" style="flex:1"><h3 style="color:#db2777">🔒 Memória PRIVADA (só no schema do subgrafo — não volta ao pai)</h3>
   <p>Copiloto: <span class="tag">msgs_react</span><span class="tag">habilidades</span><span class="tag">rascunho</span><span class="tag">criticas</span>
   · Corretor: <span class="tag">avaliacoes</span><span class="tag">consenso</span><span class="tag">discrepancia</span>
-  · Pedro: <span class="tag">solicitacao</span><span class="tag">comparacoes</span><span class="tag">politicas</span></p></div>
+  · Pedro: <span class="tag">solicitacao</span><span class="tag">comparacoes</span><span class="tag">politicas</span><span class="tag">alertas_bncc</span></p></div>
 </div>
 <div class="legend">
 <span><i style="border-color:#e11d48;background:#fff1f2"></i>entrada / guardrails</span>
@@ -52,5 +58,5 @@ h1{font-size:40px;color:#0f172a}h1 small{font-size:22px;color:#475569;font-weigh
 <span><i style="border-color:#7c3aed;background:#f5f3ff"></i>subgrafos / agentes</span>
 <span><i style="border-color:#059669;background:#ecfdf5"></i>ferramentas / RAG</span>
 <span><i style="border-color:#0891b2;background:#ecfeff"></i>humano (HITL)</span>
-<span><i style="border-color:#475569;background:#fef3c7"></i>produção / observabilidade</span></div>
+<span><i style="border-color:#475569;background:#f8fafc"></i>produção / observabilidade</span></div>
 </body></html>

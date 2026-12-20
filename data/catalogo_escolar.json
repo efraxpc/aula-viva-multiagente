@@ -64,6 +64,11 @@
     "motores",
     "circuito",
     "circuitos"
+   ],
+   "habilidades_bncc": [
+    "EF08CI02",
+    "EF06MA04",
+    "EF06MA23"
    ]
   },
   {
@@ -82,6 +87,11 @@
     "led",
     "protoboard",
     "robotica"
+   ],
+   "habilidades_bncc": [
+    "EF08CI02",
+    "EF08CI03",
+    "EF08CI05"
    ]
   },
   {
@@ -97,6 +107,11 @@
     "decimal",
     "sistema",
     "contagem"
+   ],
+   "habilidades_bncc": [
+    "EF03MA02",
+    "EF04MA02",
+    "EF06MA02"
    ]
   },
   {
@@ -111,6 +126,14 @@
     "fracoes",
     "equivalentes",
     "matematica"
+   ],
+   "habilidades_bncc": [
+    "EF04MA09",
+    "EF05MA03",
+    "EF05MA04",
+    "EF06MA07",
+    "EF06MA09",
+    "EF07MA08"
    ]
   },
   {
@@ -126,6 +149,10 @@
     "celulas",
     "biologia",
     "laboratorio"
+   ],
+   "habilidades_bncc": [
+    "EF06CI05",
+    "EF05CI13"
    ]
   },
   {
@@ -141,6 +168,11 @@
     "literatura",
     "lingua",
     "portuguesa"
+   ],
+   "habilidades_bncc": [
+    "EF15LP15",
+    "EF35LP21",
+    "EF69LP49"
    ]
   },
   {
@@ -155,6 +187,10 @@
     "datashow",
     "sala",
     "equipamento"
+   ],
+   "habilidades_bncc": [
+    "EF09CI04",
+    "EF09LI04"
    ]
   },
   {
@@ -170,6 +206,11 @@
     "computador",
     "informatica",
     "laptop"
+   ],
+   "habilidades_bncc": [
+    "EF15LP08",
+    "EF06MA04",
+    "EF06MA33"
    ]
   },
   {
@@ -186,6 +227,10 @@
     "colorir",
     "arte",
     "papelaria"
+   ],
+   "habilidades_bncc": [
+    "EF15AR02",
+    "EF69AR05"
    ]
   },
   {
@@ -199,7 +244,8 @@
     "brochura",
     "folhas",
     "papelaria"
-   ]
+   ],
+   "habilidades_bncc": []
   }
  ],
  "ofertas": [
@@ -525,5 +571,6 @@
    "prazo_dias": 5,
    "pedido_minimo": 1
   }
- ]
+ ],
+ "versao_bncc": "habilidades_bncc: códigos reais de data/bncc_habilidades.json (vínculo ilustrativo item → habilidade; caderno = uso geral, sem vínculo)"
 }

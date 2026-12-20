@@ -52,7 +52,7 @@ def test_faltante_nao_e_zero_e_numero_inventado_descartado():
 def test_r1_passos_do_pedro_sao_nos_explicitos():
     nos = set(P.construir_pedro_escolar().get_graph().nodes)
     for n in ("interpretar", "validar_pedido", "buscador_agente", "ferramentas", "coletar_itens", "consultar_cep",
-              "comparar_ofertas", "consultar_politicas", "verificar", "explicar", "aprovacao_coordenacao", "finalizar",
+              "comparar_ofertas", "validar_bncc", "consultar_politicas", "verificar", "explicar", "aprovacao_coordenacao", "finalizar",
               "esclarecer"):
         assert n in nos
 
@@ -156,3 +156,63 @@ def test_ordem_fixa_pii_antes_de_qualquer_llm(monkeypatch):
         assert out["trajetoria"][:3] == ["higienizar", "guardrail_entrada", "roteador"]
     assert vistos and not any("123.456.789-09" in v or "prof@escola.com" in v for v in vistos)
     assert any("[CPF]" in v for v in vistos) and any("[EMAIL]" in v for v in vistos)
+
+
+# ------------------------------------------------------------------ continuidade de domínio: compras guiadas pela BNCC
+def test_catalogo_vinculado_a_codigos_bncc_reais():
+    from aula_viva.dados import bncc_por_codigo
+    base = bncc_por_codigo()
+    itens = P.catalogo()["itens"]
+    assert all("habilidades_bncc" in i for i in itens)
+    assert all(c in base for i in itens for c in i["habilidades_bncc"])          # nenhum código inventado
+    assert "EF06MA07" in P.itens_por_id()["ESC-MAT-04"]["habilidades_bncc"]       # frações 6º ano → kit de frações
+    assert P.itens_por_id()["ESC-PAP-10"]["habilidades_bncc"] == []              # caderno = uso geral, sem vínculo
+
+
+def test_handoff_copiloto_leva_codigos_bncc_e_busca_prefere_vinculo():
+    plano = {"titulo": "Frações", "habilidades": ["EF06MA07", "EF06MA08"], "etapas": [], "exercicios": []}
+    h = P.materiais_para_plano("plano de matemática do 6º ano sobre frações, cote os materiais para 30 alunos", plano)
+    assert h["habilidades_plano"] == ["EF06MA07", "EF06MA08"]
+    assert {i["item_id"]: i["habilidades_bncc"] for i in h["itens"]} == {"ESC-MAT-04": ["EF06MA07"]}
+    assert P.buscar_itens("kit")[0]["id"] == "ESC-MAT-04"                                    # sem plano: ordem por ID
+    assert P.buscar_itens("kit", habilidades=["EF08CI03"])[0]["id"] == "ESC-STE-02"          # com plano: vínculo primeiro
+
+
+def test_validar_bncc_sinaliza_item_sem_vinculo_e_verificador_barra_codigo_inventado():
+    comp = {"item_id": "ESC-PAP-10", "nome": "Caderno", "quantidade": 30, "alternativas": [], "vencedora": None}
+    upd = P.validar_bncc({"solicitacao": {"habilidades_plano": ["EF06MA07"]}, "comparacoes": [comp]})
+    assert upd["comparacoes"][0]["vinculo_bncc"] is False and "ESC-PAP-10" in upd["alertas_bncc"][0]
+    upd = P.validar_bncc({"solicitacao": {}, "comparacoes": [comp]})
+    assert "não verificado" in upd["alertas_bncc"][0]                                       # pedido direto sem plano
+    inventado = {**comp, "item_id": "ESC-MAT-04", "habilidades_bncc": ["EF09MA99"]}
+    assert any("BNCC" in e for e in P.verificar_compra([inventado], {}))
+
+
+def test_fluxo_bncc_fracoes_copiloto_pedro_com_alerta_na_aprovacao():
+    g = construir_grafo(MemorySaver())
+    cfg = {"configurable": {"thread_id": "bncc-fracoes"}}
+    out = g.invoke(entrada("Crie um plano de aula de matemática do 6º ano sobre frações e cote os materiais "
+                           "necessários para 30 alunos, CEP 01310-100"), cfg)
+    habs = out["plano"]["habilidades"]
+    assert out["pedido_compra"]["habilidades_plano"] == habs
+    c = out["compra"]
+    assert c["habilidades_plano"] == habs and c["itens"][0]["item_id"] == "ESC-MAT-04"
+    assert c["itens"][0]["habilidades_bncc"] and set(c["itens"][0]["habilidades_bncc"]) <= set(habs)
+    assert any(p["fonte_id"].startswith("ESC-BNCC-01") for p in c["politicas"]) and "BNCC" in out["resposta"]
+    # pedido direto acima do limite: o alerta BNCC chega à coordenação junto com o interrupt
+    cfg = {"configurable": {"thread_id": "bncc-direto"}}
+    g.invoke(entrada(PEDIDO_ROBOTICA), cfg)
+    intr = [i.value for t in g.get_state(cfg).tasks for i in t.interrupts][0]
+    assert intr["alertas_bncc"] and "BNCC" in intr["mensagem"]
+
+
+def test_rag_politicas_supabase_cai_no_local_quando_embedding_falha(capsys):
+    """Erro real de 19/12: cota do Gemini esgotada (402) quebrava a busca no Supabase em tempo de execução."""
+    store = object.__new__(P.PoliticasSupabase)
+
+    def falha(*a, **k):
+        raise RuntimeError("402 RESOURCE_EXHAUSTED")
+    store._buscar_pg = falha
+    res = store.buscar("vínculo da compra com habilidade BNCC do plano", k=2)
+    assert res and res[0]["fonte_id"].startswith("ESC-BNCC-01") and res[0]["backend"].startswith("local")
+    assert "usando índice local" in capsys.readouterr().out

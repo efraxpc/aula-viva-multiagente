@@ -12,10 +12,12 @@ dela saírem dos fatos calculados (regra de src/pedro/precos.py::verificar_conse
                                    └─► buscador_agente ⇄ ferramentas (ToolNode, tools_condition)│
                                           └─► coletar_itens ─┬─► esclarecer                     │
                                                              └─► consultar_cep ─► comparar_ofertas
-          ─► consultar_politicas (RAG) ─► verificar ─► explicar ─┬─► aprovacao_coordenacao (interrupt) ─┐
+          ─► validar_bncc ─► consultar_politicas (RAG) ─► verificar ─► explicar ─┬─► aprovacao_coordenacao (interrupt) ─┐
                                                                  └──────────────────────────────────────┴─► finalizar ─► END
 
-Domínio: compras ESCOLARES (materiais didáticos, kits STEM/robótica, livros paradidáticos, equipamentos de
+Domínio: o mesmo do Pedro, COMPRAS ASSISTIDAS, agora guiadas pela BNCC: o Copiloto planeja a aula pela BNCC, o
+handoff leva os códigos das habilidades e o `validar_bncc` sinaliza itens sem vínculo (política ESC-BNCC-01).
+Compras ESCOLARES (materiais didáticos, kits STEM/robótica, livros paradidáticos, equipamentos de
 sala) sobre um catálogo FICTÍCIO (data/catalogo_escolar.json) e políticas fictícias (data/politicas_compras_escolares).
 """
 from __future__ import annotations
@@ -47,6 +49,7 @@ POLITICAS = RAIZ / "data" / "politicas_compras_escolares"
 LIMITE_APROVACAO_CENTAVOS = 200_000      # ESC-ORC-01 §Aprovação da coordenação (R$ 2.000,00)
 PRAZO_MATERIAIS_AULA = 21                # ESC-ORC-01 §Prazo para materiais de aula
 ALUNOS_PADRAO = 30
+COD_BNCC = re.compile(r"\bEF\d{2}[A-Z]{2}\d{2}\b")
 Motivo = Literal["estoque", "pedido_minimo", "prazo", "orcamento", "entrega"]
 
 
@@ -133,8 +136,15 @@ def _radicais(texto: str) -> set[str]:
     return {t[:5] for t in tokens(texto)}
 
 
-def buscar_itens(consulta: str, limite: int = 3) -> list[dict]:
-    """Busca por ID ou por sobreposição de radicais (nome + tags), determinística (catalog.buscar do Pedro)."""
+def vinculo_bncc(item: dict, habilidades: list[str] | set[str] | None) -> list[str]:
+    """Códigos BNCC do item (catálogo) que também estão no plano — base da política ESC-BNCC-01."""
+    hab = set(habilidades or [])
+    return [h for h in item.get("habilidades_bncc", []) if h in hab]
+
+
+def buscar_itens(consulta: str, limite: int = 3, habilidades: list[str] | None = None) -> list[dict]:
+    """Busca por ID ou por sobreposição de radicais (nome + tags), determinística (catalog.buscar do Pedro).
+    Com `habilidades` (códigos BNCC do plano), itens vinculados a elas vêm primeiro (ESC-BNCC-01)."""
     ids = re.findall(r"ESC-[A-Z]{3}-\d{2}", consulta.upper())
     if ids:
         return [itens_por_id()[i] for i in ids if i in itens_por_id()]
@@ -144,9 +154,9 @@ def buscar_itens(consulta: str, limite: int = 3) -> list[dict]:
         r = _radicais(it["nome"] + " " + " ".join(it["tags"]))
         s = len(q & r)
         if s:
-            pont.append((s, it))
-    pont.sort(key=lambda x: (-x[0], x[1]["id"]))
-    return [it for _, it in pont[:limite]]
+            pont.append((s, bool(vinculo_bncc(it, habilidades)), it))
+    pont.sort(key=lambda x: (not x[1], -x[0], x[2]["id"]))
+    return [it for _, _, it in pont[:limite]]
 
 
 # =========================================================== regra de negócio (porte de src/pedro/business.py)
@@ -289,11 +299,20 @@ class PoliticasSupabase:
         from aula_viva import llm as _llm  # noqa: F401  garante .env carregado e GOOGLE_API_KEY definido antes dos embeddings
         self.dsn = dsn
         self.emb = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001", output_dimensionality=768)
-        with psycopg.connect(dsn) as con:   # tabela precisa existir e ter linhas; senão cai no local
-            if not con.execute("select count(*) from politicas_compras_escolares").fetchone()[0]:
-                raise RuntimeError("tabela politicas_compras_escolares vazia")
+        with psycopg.connect(dsn) as con:   # tabela precisa existir e cobrir TODAS as seções locais; senão cai no local
+            ids = {r[0] for r in con.execute("select fonte_id from politicas_compras_escolares").fetchall()}
+        faltam = {t["fonte_id"] for t in trechos_politicas()} - ids
+        if not ids or faltam:   # índice desatualizado (ex.: política nova ainda não reindexada) → local
+            raise RuntimeError(f"índice de políticas desatualizado ({len(faltam)} seção(ões) sem embedding)")
 
     def buscar(self, consulta: str, k: int = 3) -> list[dict]:
+        try:
+            return self._buscar_pg(consulta, k)
+        except Exception as e:  # embeddings/cota/rede fora em tempo de execução → índice local nesta consulta
+            print(f"[rag-politicas] Supabase falhou na consulta ({type(e).__name__}); usando índice local.")
+            return [{**t, "backend": "local-tfidf (fallback)"} for t in PoliticasLocal().buscar(consulta, k)]
+
+    def _buscar_pg(self, consulta: str, k: int) -> list[dict]:
         import psycopg
         v = self.emb.embed_query(consulta)
         with psycopg.connect(self.dsn) as con:
@@ -316,11 +335,12 @@ def obter_politicas():
 
 # =========================================================== tools do ReAct (porte de agent.ferramentas)
 @tool
-def buscar_itens_catalogo(consulta: str) -> str:
+def buscar_itens_catalogo(consulta: str, habilidades: Optional[list[str]] = None) -> str:
     """Busca itens no catálogo escolar FICTÍCIO por nome, uso ou ID (ex.: 'kit de robótica', 'projetor',
-    'ESC-EQP-07'). Devolve JSON com id, nome, categoria e uso (por aluno, por grupo de 4, por turma)."""
-    return json.dumps([{k: i[k] for k in ("id", "nome", "categoria", "uso")} for i in buscar_itens(consulta)],
-                      ensure_ascii=False)
+    'ESC-EQP-07'). `habilidades`: códigos BNCC do plano (ex.: ['EF06MA07']); itens vinculados a eles vêm primeiro.
+    Devolve JSON com id, nome, categoria, uso (por aluno, por grupo de 4, por turma) e habilidades_bncc."""
+    return json.dumps([{k: i.get(k) for k in ("id", "nome", "categoria", "uso", "habilidades_bncc")}
+                       for i in buscar_itens(consulta, habilidades=habilidades)], ensure_ascii=False)
 
 
 @tool
@@ -336,7 +356,8 @@ TOOLS = [buscar_itens_catalogo, ver_ofertas]
 
 PROMPT_BUSCADOR = (
     "Você é o buscador do Pedro Escolar (compras escolares, catálogo fictício). Para CADA item do pedido, chame "
-    "buscar_itens_catalogo com a descrição do item (pode chamar várias vezes em paralelo). Use ver_ofertas só se "
+    "buscar_itens_catalogo com a descrição do item (pode chamar várias vezes em paralelo); se o pedido trouxer "
+    "habilidades BNCC do plano, passe-as no argumento `habilidades`. Use ver_ofertas só se "
     "precisar confirmar que o item tem ofertas. Nunca invente IDs nem preços. Quando todos os itens tiverem um ID, "
     "responda em uma linha por item: 'descrição → ID', sem chamar ferramentas."
 )
@@ -392,7 +413,7 @@ def interpretar(state: PedroEscolarState) -> dict:
     if h.get("itens"):
         sol = {"itens": [dict(i) for i in h["itens"]], "orcamento_centavos": h.get("orcamento_centavos"),
                "prazo_max_dias": h.get("prazo_max_dias"), "cep": h.get("cep"), "origem": "copiloto",
-               "preferencia_origem": None}
+               "preferencia_origem": None, "habilidades_plano": list(h.get("habilidades_plano") or [])}
         return {"solicitacao": sol, "trajetoria": ["pedro_escolar.interpretar"]}
     pedido = state.get("pedido", "")
     p = estruturado(PedidoCompraLLM, [SystemMessage(content=PROMPT_INTERPRETAR), HumanMessage(content=pedido)],
@@ -401,7 +422,9 @@ def interpretar(state: PedroEscolarState) -> dict:
            "orcamento_centavos": round(p.orcamento_reais * 100) if p.orcamento_reais else None,
            "prazo_max_dias": p.prazo_max_dias, "cep": re.sub(r"\D", "", p.cep) if p.cep else None,
            "preferencia_origem": p.preferencia_origem, "origem": "professor",
-           "_orcamento_reais": p.orcamento_reais}
+           "_orcamento_reais": p.orcamento_reais,
+           # códigos BNCC citados pelo professor no próprio pedido (ESC-BNCC-01); nunca inventados pelo LLM
+           "habilidades_plano": list(dict.fromkeys(COD_BNCC.findall(pedido.upper())))}
     return {"solicitacao": sol, "trajetoria": ["pedro_escolar.interpretar"]}
 
 
@@ -463,14 +486,18 @@ def buscador_agente(state: PedroEscolarState) -> dict:
     novo: list = []
     if not msgs:
         lista = "\n".join(f"- {i.get('quantidade')} × {i['descricao']}" for i in pendentes) or "(todos com ID)"
-        novo.append(HumanMessage(content=f"Itens a localizar no catálogo:\n{lista}"))
+        habs = sol.get("habilidades_plano") or []
+        novo.append(HumanMessage(content=f"Itens a localizar no catálogo:\n{lista}"
+                                 + (f"\nHabilidades BNCC do plano: {', '.join(habs)}" if habs else "")))
         msgs = novo
     llm = obter_llm(rapido=True)
     if not pendentes:
         resp = AIMessage(content="Todos os itens já vieram com ID do catálogo.")
     elif llm is None:  # dummy: 1ª volta chama a tool para cada item; 2ª encerra
         if not any(isinstance(m, ToolMessage) for m in msgs):
-            resp = AIMessage(content="", tool_calls=[{"name": "buscar_itens_catalogo", "args": {"consulta": i["descricao"]},
+            args = lambda i: {"consulta": i["descricao"], **({"habilidades": sol["habilidades_plano"]}
+                                                              if sol.get("habilidades_plano") else {})}
+            resp = AIMessage(content="", tool_calls=[{"name": "buscar_itens_catalogo", "args": args(i),
                                                       "id": f"call_{uuid.uuid4().hex[:8]}"} for i in pendentes])
         else:
             resp = AIMessage(content="Itens localizados no catálogo.")
@@ -495,15 +522,17 @@ def coletar_itens(state: PedroEscolarState) -> dict:
                 if isinstance(d, dict) and d.get("id") in base:
                     candidatos[d["id"]] = base[d["id"]]
     resolvidos, falt = [], []
+    habs = sol.get("habilidades_plano") or []
     for it in sol.get("itens", []):
         iid = it.get("item_id")
-        if not iid:
+        if not iid:   # empate de sobreposição → prefere o item vinculado às habilidades BNCC do plano
             q = _radicais(it["descricao"])
-            pont = sorted(((len(q & _radicais(c["nome"] + " " + " ".join(c["tags"]))), c["id"]) for c in candidatos.values()),
-                          key=lambda x: (-x[0], x[1]))
-            iid = pont[0][1] if pont and pont[0][0] > 0 else None
+            pont = sorted(((len(q & _radicais(c["nome"] + " " + " ".join(c["tags"]))), bool(vinculo_bncc(c, habs)), c["id"])
+                           for c in candidatos.values()), key=lambda x: (-x[0], not x[1], x[2]))
+            iid = pont[0][2] if pont and pont[0][0] > 0 else None
         if iid in base:
-            resolvidos.append({**it, "item_id": iid, "nome": base[iid]["nome"], "categoria": base[iid]["categoria"]})
+            resolvidos.append({**it, "item_id": iid, "nome": base[iid]["nome"], "categoria": base[iid]["categoria"],
+                               "habilidades_bncc": vinculo_bncc(base[iid], habs)})
         else:
             falt.append(f"item do catálogo para '{it.get('descricao')}'")
     limpar = [RemoveMessage(id=m.id) for m in state.get("msgs_react") or [] if m.id]
@@ -546,11 +575,31 @@ def comparar_ofertas(state: PedroEscolarState) -> dict:
     return {"comparacoes": comps, "trajetoria": ["pedro_escolar.comparar_ofertas"]}
 
 
+def validar_bncc(state: PedroEscolarState) -> dict:
+    """NOVO no grafo (política ESC-BNCC-01): confere EM CÓDIGO se cada item cotado está vinculado a uma habilidade
+    BNCC do plano (catálogo `habilidades_bncc` ∩ códigos do plano). Não descarta oferta: gera alertas que vão
+    para a aprovação da coordenação e para o resultado da compra."""
+    sol = state.get("solicitacao") or {}
+    plano = list(dict.fromkeys(sol.get("habilidades_plano") or []))
+    base = itens_por_id()
+    comps, alertas = [], []
+    for c in state.get("comparacoes") or []:
+        vinc = vinculo_bncc(base.get(c["item_id"], {}), plano)
+        comps.append({**c, "habilidades_bncc": vinc, "vinculo_bncc": bool(vinc)})
+        if plano and not vinc:
+            alertas.append(f"{c['nome']} ({c['item_id']}) sem vínculo com as habilidades BNCC do plano "
+                           f"({', '.join(plano)}) [ESC-BNCC-01]")
+    if comps and not plano:
+        alertas.append("Pedido sem plano de aula: vínculo BNCC não verificado [ESC-BNCC-01]")
+    return {"comparacoes": comps, "alertas_bncc": alertas, "trajetoria": ["pedro_escolar.validar_bncc"]}
+
+
 def consultar_politicas(state: PedroEscolarState) -> dict:
     """Tool consultar_politicas do Pedro (rag.consultar) como nó: consulta montada a partir das categorias."""
     comps = state.get("comparacoes") or []
     cats = {c["categoria"] for c in comps}
-    consultas = ["aprovação da coordenação orçamento por turma total do pedido"]
+    consultas = ["aprovação da coordenação orçamento por turma total do pedido",
+                 "vínculo da compra com habilidade BNCC do plano de aula"]
     if "equipamento_sala" in cats:
         consultas.append("chromebook contas gerenciadas dados de alunos LGPD entrega")
     if cats & {"livro_paradidatico"}:
@@ -563,7 +612,7 @@ def consultar_politicas(state: PedroEscolarState) -> dict:
         for t in store.buscar(q, k=2):
             if t["fonte_id"] not in vistos:
                 vistos.add(t["fonte_id"])
-                trechos.append({k: t[k] for k in ("fonte_id", "secao", "texto")} | {"backend": store.backend})
+                trechos.append({k: t[k] for k in ("fonte_id", "secao", "texto")} | {"backend": t.get("backend", store.backend)})
     return {"politicas": trechos, "trajetoria": ["pedro_escolar.consultar_politicas"]}
 
 
@@ -585,6 +634,9 @@ def verificar_compra(comps: list[dict], sol: dict) -> list[str]:
                 continue
             if a["total_centavos"] != c["quantidade"] * o["preco_unitario_centavos"] + o["frete_centavos"]:
                 erros.append(f"total divergente em {o['id']}")
+        cat = itens_por_id().get(c["item_id"], {}).get("habilidades_bncc", [])
+        if any(h not in cat for h in c.get("habilidades_bncc", [])):   # código BNCC fora do catálogo = inventado
+            erros.append(f"vínculo BNCC de {c['item_id']} não consta do catálogo")
         v = c["vencedora"]
         if v is None:
             continue
@@ -621,6 +673,9 @@ def fatos(state: PedroEscolarState) -> list[str]:
             fs.append(f"Sem a preferência por lojas nacionais, a mais barata seria {b['oferta']['loja_nome']} por {brl(b['total_centavos'])}.")
         if v and (sp := sinal_preco(Oferta(**v["oferta"]))):
             fs.append(sp)
+        if c.get("habilidades_bncc"):
+            fs.append(f"{c['nome']} atende às habilidades BNCC do plano: {', '.join(c['habilidades_bncc'])} [ESC-BNCC-01].")
+    fs += [f"Alerta: {a}." for a in state.get("alertas_bncc") or []]
     tg = total_geral(comps)
     if tg is not None:
         fs.append(f"Total geral do pedido: {brl(tg)}.")
@@ -649,13 +704,14 @@ def explicar(state: PedroEscolarState) -> dict:
         vencs = [f for f in fs if ": vence " in f or "nenhuma oferta atende" in f]
         tot = [f for f in fs if f.startswith("Total geral")]
         aprov = " Pedido acima do limite: precisa da aprovação da coordenação [ESC-ORC-01]." if precisa_aprovacao(state) else ""
-        return " ".join(vencs + tot) + aprov
+        bncc = [f for f in fs if "habilidades BNCC do plano:" in f or f.startswith("Alerta:")]
+        return " ".join(vencs + tot) + aprov + ("" if not bncc else " " + " ".join(bncc))
     if state.get("verificacao"):
         return {"explicacao": "Não publico recomendação: a verificação encontrou divergências.", "trajetoria": ["pedro_escolar.explicar"]}
     txt = gerar_texto([SystemMessage(content=(
         "Você é o Pedro Escolar. Em 2 a 4 frases em português do Brasil, explique ao professor qual loja venceu "
-        "cada item e por que as outras foram descartadas, e cite a política aplicável pelo identificador entre "
-        "colchetes. Use SOMENTE números que aparecem nos FATOS (copie-os exatamente); não calcule nada novo.")),
+        "cada item e por que as outras foram descartadas, diga a habilidade BNCC que cada item atende (ou o alerta "
+        "de falta de vínculo) e cite a política aplicável pelo identificador entre colchetes. Use SOMENTE números que aparecem nos FATOS (copie-os exatamente); não calcule nada novo.")),
         HumanMessage(content="FATOS:\n" + "\n".join(fs) + "\n\nPOLÍTICAS:\n" + pol)], _modelo, rapido=True).strip()
     erros = verificar_explicacao(txt, fs)
     fonte = "llm verificado"
@@ -682,13 +738,18 @@ def aprovacao_coordenacao(state: PedroEscolarState) -> dict:
     comps = state.get("comparacoes") or []
     tg = total_geral(comps)
     orc = (state.get("solicitacao") or {}).get("orcamento_centavos")
+    alertas = state.get("alertas_bncc") or []
     decisao = interrupt({
         "tipo": "aprovacao_compra",
         "mensagem": f"Pedido de {brl(tg)} acima do limite de {brl(LIMITE_APROVACAO_CENTAVOS)} (ESC-ORC-01): a coordenação "
-                    "aprova ou rejeita?" + (f" Orçamento informado: {brl(orc)}." if orc else ""),
+                    "aprova ou rejeita?" + (f" Orçamento informado: {brl(orc)}." if orc else "")
+                    + (f" Atenção: {len(alertas)} alerta(s) de vínculo BNCC (ESC-BNCC-01)." if alertas else ""),
         "total_centavos": tg, "limite_centavos": LIMITE_APROVACAO_CENTAVOS,
         "itens": [{"item": c["nome"], "quantidade": c["quantidade"], "loja": c["vencedora"]["oferta"]["loja_nome"],
-                   "total": brl(c["vencedora"]["total_centavos"])} for c in comps if c["vencedora"]],
+                   "total": brl(c["vencedora"]["total_centavos"]), "habilidades_bncc": c.get("habilidades_bncc", [])}
+                  for c in comps if c["vencedora"]],
+        "habilidades_plano": (state.get("solicitacao") or {}).get("habilidades_plano") or [],
+        "alertas_bncc": alertas,
     })
     if not isinstance(decisao, dict):
         decisao = {"acao": str(decisao)}
@@ -714,6 +775,7 @@ def finalizar(state: PedroEscolarState) -> dict:
         "orcamento_centavos": (state.get("solicitacao") or {}).get("orcamento_centavos"),
         "limite_aprovacao_centavos": LIMITE_APROVACAO_CENTAVOS,
         "itens": [{"item_id": c["item_id"], "nome": c["nome"], "quantidade": c["quantidade"],
+                   "habilidades_bncc": c.get("habilidades_bncc", []), "vinculo_bncc": c.get("vinculo_bncc", False),
                    "vencedora": ({"oferta_id": c["vencedora"]["oferta"]["id"], "loja": c["vencedora"]["oferta"]["loja_nome"],
                                   "total_centavos": c["vencedora"]["total_centavos"], "total_brl": brl(c["vencedora"]["total_centavos"]),
                                   "prazo_dias": c["vencedora"]["oferta"]["prazo_dias"]} if c["vencedora"] else None),
@@ -731,6 +793,8 @@ def finalizar(state: PedroEscolarState) -> dict:
         "fonte_explicacao": dec.get("fonte_explicacao"),
         "coordenacao": {k: v for k, v in dec.items() if k != "fonte_explicacao"},
         "origem_pedido": (state.get("solicitacao") or {}).get("origem"),
+        "habilidades_plano": (state.get("solicitacao") or {}).get("habilidades_plano") or [],
+        "alertas_bncc": state.get("alertas_bncc") or [],
         "avisos": (state.get("solicitacao") or {}).get("avisos", []),
         "aviso_ficticio": "Catálogo e políticas FICTÍCIOS (demonstração).",
     }
@@ -741,7 +805,7 @@ def construir_pedro_escolar():
     g = StateGraph(PedroEscolarState)
     for nome, fn in [("interpretar", interpretar), ("validar_pedido", validar_pedido), ("esclarecer", esclarecer),
                      ("buscador_agente", buscador_agente), ("coletar_itens", coletar_itens),
-                     ("consultar_cep", consultar_cep), ("comparar_ofertas", comparar_ofertas),
+                     ("consultar_cep", consultar_cep), ("comparar_ofertas", comparar_ofertas), ("validar_bncc", validar_bncc),
                      ("consultar_politicas", consultar_politicas), ("verificar", verificar), ("explicar", explicar),
                      ("aprovacao_coordenacao", aprovacao_coordenacao), ("finalizar", finalizar)]:
         g.add_node(nome, fn)
@@ -754,7 +818,8 @@ def construir_pedro_escolar():
     g.add_edge("ferramentas", "buscador_agente")
     g.add_conditional_edges("coletar_itens", apos_coletar, {"esclarecer": "esclarecer", "consultar_cep": "consultar_cep"})
     g.add_edge("consultar_cep", "comparar_ofertas")
-    g.add_edge("comparar_ofertas", "consultar_politicas")
+    g.add_edge("comparar_ofertas", "validar_bncc")
+    g.add_edge("validar_bncc", "consultar_politicas")
     g.add_edge("consultar_politicas", "verificar")
     g.add_edge("verificar", "explicar")
     g.add_conditional_edges("explicar", apos_explicar, {"aprovacao_coordenacao": "aprovacao_coordenacao", "finalizar": "finalizar"})
@@ -771,24 +836,32 @@ FATOR_USO = {"por_aluno": 1, "por_grupo_2": 2, "por_grupo_4": 4, "por_turma": No
 
 
 def materiais_para_plano(pedido: str, plano: dict) -> dict:
-    """Deriva, em código, a lista de materiais de um plano de aula (tags do catálogo × texto do plano) e as
-    quantidades pelo nº de alunos (uso por aluno/dupla/grupo/turma). Prazo padrão ESC-ORC-01 (21 dias)."""
+    """Deriva, em código, a lista de materiais de um plano de aula e as quantidades pelo nº de alunos (uso por
+    aluno/dupla/grupo/turma). Prazo padrão ESC-ORC-01 (21 dias). Dois caminhos, BNCC primeiro:
+    (1) item cujo `habilidades_bncc` coincide com as habilidades do plano (o que a BNCC pede);
+    (2) item citado no pedido do professor (tags) — entra mesmo sem vínculo e é sinalizado pelo `validar_bncc`.
+    Cada item leva os códigos BNCC que o justificam; o pedido leva `habilidades_plano` para o Pedro Escolar."""
     m = re.search(r"(\d+)\s*alunos", pedido)
     alunos = int(m.group(1)) if m else ALUNOS_PADRAO
     texto = " ".join([pedido, plano.get("titulo", ""), " ".join(plano.get("etapas", [])),
                       " ".join(e.get("enunciado", "") for e in plano.get("exercicios", []))])
     q = _radicais(normalizar(pedido)) - {t[:5] for t in _TAGS_GENERICAS}
+    habs = [h for h in plano.get("habilidades", []) if COD_BNCC.fullmatch(str(h))]
     itens = []
     for it in catalogo()["itens"]:
-        if it["categoria"] not in ("STEM", "material_didatico"):
+        if it["categoria"] not in ("STEM", "material_didatico", "livro_paradidatico"):
             continue
+        vinc = vinculo_bncc(it, habs)
         tags = {t[:5] for t in it["tags"] if t not in _TAGS_GENERICAS}
-        if tags & q:   # o pedido do professor manda; o plano só confirma o contexto
+        pedido_cita = it["categoria"] != "livro_paradidatico" and bool(tags & q)
+        if vinc or pedido_cita:
             f = FATOR_USO[it["uso"]]
-            itens.append({"item_id": it["id"], "descricao": it["nome"], "quantidade": 1 if f is None else math.ceil(alunos / f)})
+            itens.append({"item_id": it["id"], "descricao": it["nome"], "quantidade": 1 if f is None else math.ceil(alunos / f),
+                          "habilidades_bncc": vinc})
+    itens.sort(key=lambda i: not i["habilidades_bncc"])   # vinculados à BNCC do plano primeiro
     cep = re.search(r"\b(\d{5})-?(\d{3})\b", pedido)
     return {"itens": itens, "prazo_max_dias": PRAZO_MATERIAIS_AULA, "cep": cep.group(1) + cep.group(2) if cep else None,
-            "orcamento_centavos": None, "alunos": alunos, "contexto_plano": texto[:200]}
+            "orcamento_centavos": None, "alunos": alunos, "contexto_plano": texto[:200], "habilidades_plano": habs}
 
 
 def renderizar_compra(c: dict) -> str:
@@ -798,7 +871,8 @@ def renderizar_compra(c: dict) -> str:
     for it in c.get("itens", []):
         v = it["vencedora"]
         linhas.append(f"• {it['quantidade']} × {it['nome']} → " + (f"{v['loja']}: {v['total_brl']} (prazo {v['prazo_dias']} dias) [{v['oferta_id']}]"
-                                                                  if v else "nenhuma oferta atende"))
+                                                                  if v else "nenhuma oferta atende")
+                      + (f"  · BNCC {', '.join(it['habilidades_bncc'])}" if it.get("habilidades_bncc") else ""))
         for a in it["alternativas"]:
             if not a["atende"]:
                 linhas.append(f"    - {a['loja']}: {a['total_brl']} — descartada por {', '.join(ROTULOS[m] for m in a['motivos'])}")
@@ -808,6 +882,8 @@ def renderizar_compra(c: dict) -> str:
     if c.get("total_brl"):
         linhas.append(f"Total geral: {c['total_brl']}  ·  status: {c['status']}"
                       + (f" (coordenação: {c['coordenacao'].get('coordenador', '-')})" if c.get("coordenacao", {}).get("acao") else ""))
+    for a in c.get("alertas_bncc") or []:
+        linhas.append(f"⚠ {a}")
     if c.get("explicacao"):
         linhas.append(f"Pedro Escolar: {c['explicacao']}")
     if c.get("politicas"):

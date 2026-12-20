@@ -16,7 +16,7 @@ Tres niveles, de lo macro a lo micro. Para cada uno: la historia (para decir en 
 1. El profesor o la coordinación escribe un pedido en la interfaz: Streamlit o la API de `langgraph dev`.
 2. Antes de cualquier LLM, `higienizar` recorta el historial y `guardrail_entrada` enmascara los datos personales.
 3. El `roteador` (Agent Router) extrae la intención con Pydantic y la busca en la whitelist `CAPABILITY_GRAPH`.
-4. Según la intención va a uno de 3 subgrafos: `copiloto`, `corretor` o `pedro_escolar`. Si no está en la whitelist, va a `bloqueado`.
+4. Según la intención va a uno de 3 subgrafos: `copiloto`, `corretor` o `pedro_escolar`. Si no está en la whitelist, va a `bloqueado`. Si el profesor pide plan + materiales, el `copiloto` termina en `materiais_do_plano`, que le pasa al `pedro_escolar` los ítems con los códigos BNCC del plan (la BNCC es el puente: "el profesor planifica por la BNCC, Pedro compra lo que la BNCC pide y la coordinación aprueba").
 5. Cuando hay una decisión importante (una nota discrepante o una compra > R$ 2.000), un humano aprueba vía `interrupt`.
 6. `responder` arma la respuesta y aplica `guardrail_saida`; la UI la muestra en streaming.
 7. Todo queda guardado en el checkpointer SQLite por `thread_id`, el conocimiento viene de Supabase pgvector y cada paso queda trazado en LangSmith.
@@ -115,11 +115,11 @@ Tres niveles, de lo macro a lo micro. Para cada uno: la historia (para decir en 
 
 ## Pitch de 60 segundos (pt-BR, para el video)
 
-> O Aula Viva é um sistema multiagente em LangGraph que ajuda professores da educação básica. A arquitetura cabe numa sigla: **E-G-R-A-H-M-O**.
+> O Aula Viva é um sistema multiagente de compras escolares guiado pela BNCC, em LangGraph: **o professor planeja pela BNCC, o Pedro compra o que a BNCC pede, e a coordenação aprova.** É o mesmo domínio do meu agente anterior, compras assistidas: o Pedro foi reescrito como StateGraph. A arquitetura cabe numa sigla: **E-G-R-A-H-M-O**.
 > **Entrada**: o professor fala pela interface Streamlit ou pela API do langgraph dev.
 > **Guardrails**: antes de qualquer LLM, uma ordem fixa mascara dados pessoais dos alunos.
 > **Roteador**: um Agent Router extrai a intenção com Pydantic e só deixa passar o que está na whitelist.
-> **Agentes**: três subgrafos. O Copiloto planeja aulas com a BNCC (Plan-and-Execute, ReAct e Reflexion). O Corretor ENEM avalia as cinco competências em paralelo, faz consenso ponderado e passa por um auditor com a regra do INEP. E o Pedro Escolar, porte do meu agente anterior, cota materiais com os cálculos feitos em código.
+> **Agentes**: três subgrafos. O Copiloto planeja a aula pela BNCC (Plan-and-Execute, ReAct e Reflexion) e deriva os materiais por habilidade. O Pedro Escolar recebe os códigos BNCC do plano, cota e compara as lojas em código e sinaliza item sem vínculo com o plano. O Corretor ENEM, terceiro agente, avalia as cinco competências em paralelo, faz consenso ponderado e passa por um auditor com a regra do INEP.
 > **Humano**: quando há discrepância na nota ou compra acima de dois mil reais, o grafo pausa com interrupt e o professor ou a coordenação decide.
 > **Memória**: checkpointer SQLite por thread e conhecimento no Supabase pgvector.
 > **Observação**: cada passo vira um trace no LangSmith.

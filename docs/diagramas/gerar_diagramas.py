@@ -1,5 +1,9 @@
-"""Gera os 3 diagramas de memorização (HTML) do Aula Viva. Nomes de nós = nomes reais do código.
-Uso: python docs/diagramas/gerar_diagramas.py  (depois PNG via Edge headless)."""
+"""Gera os 3 diagramas de memorização do Aula Viva, em versão escura e fundo branco (`*_branco`, para impressão
+e relatório), HTML + PNG (Edge headless). Nomes de nós = nomes reais do código.
+Uso: python docs/diagramas/gerar_diagramas.py [--sem-png]"""
+import re
+import subprocess
+import sys
 from pathlib import Path
 
 D = Path(__file__).parent
@@ -33,6 +37,50 @@ h1{font-size:40px;color:#f8fafc}h1 small{font-size:22px;color:#94a3b8;font-weigh
 .priv{border-left:4px solid #f472b6}.shared{border-left:4px solid #38bdf8}
 """
 
+CSS_BRANCO = """
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;background:#ffffff;color:#1e293b;font-family:'JetBrains Mono',Consolas,monospace;
+ background-image:linear-gradient(#e2e8f033 1px,transparent 1px),linear-gradient(90deg,#e2e8f033 1px,transparent 1px);
+ background-size:40px 40px;padding:36px 48px}
+h1{font-size:40px;color:#0f172a}h1 small{font-size:22px;color:#475569;font-weight:400;margin-left:14px}
+.mn{margin:14px 0 22px;font-size:24px;color:#92400e;background:#fef3c7;border:1px dashed #d97706;border-radius:10px;padding:10px 18px;display:inline-block}
+.mn b{color:#0f172a;font-size:28px}
+.box{border:2.5px solid;border-radius:12px;padding:12px 16px;background:#ffffff;position:relative}
+.box h3{font-size:22px;margin-bottom:4px}.box p{font-size:17px;color:#334155;line-height:1.35}
+.code{font-size:15px;color:#475569}
+.G{border-color:#e11d48;background:#fff1f2}.G h3{color:#e11d48}
+.R{border-color:#d97706;background:#fffbeb}.R h3{color:#d97706}
+.A{border-color:#7c3aed;background:#f5f3ff}.A h3{color:#6d28d9}
+.T{border-color:#059669;background:#ecfdf5}.T h3{color:#059669}
+.H{border-color:#0891b2;background:#ecfeff}.H h3{color:#0891b2}
+.O{border-color:#475569;background:#f8fafc}.O h3{color:#334155}
+.U{border-color:#0f172a;background:#e2e8f0}.U h3{color:#0f172a}
+.arr{font-size:34px;color:#64748b;align-self:center;text-align:center;line-height:1}
+.row{display:flex;gap:14px;align-items:stretch}
+.col{display:flex;flex-direction:column;gap:12px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:17px}
+.legend span{display:flex;align-items:center;gap:8px}.legend i{width:22px;height:22px;border-radius:5px;border:2.5px solid;display:inline-block}
+.letter{position:absolute;top:-16px;left:-14px;width:34px;height:34px;border-radius:50%;background:#d97706;color:#ffffff;
+ font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
+.tag{display:inline-block;font-size:14px;border-radius:6px;padding:1px 7px;margin:2px 3px 0 0;background:#f8fafc;border:1px solid #94a3b8;color:#1e293b}
+.priv{border-left:4px solid #db2777}.shared{border-left:4px solid #0284c7}
+.letter{color:#fff!important}.O{background:#f8fafc!important}.frase{color:#0f172a!important;background:#ecfdf5!important;border-color:#059669!important}
+.ponte{color:#065f46!important;background:#ecfdf5!important;border-color:#059669!important}
+"""
+EXTRA = """
+.frase{margin:6px 0 0;font-size:24px;color:#f8fafc;background:#064e3b;border:2px solid #34d399;border-radius:10px;
+ padding:8px 16px;display:inline-block}
+.ponte{font-size:17px;color:#a7f3d0;background:#064e3baa;border:2px dashed #34d399;border-radius:10px;padding:6px 10px}
+"""
+CSS += EXTRA
+CSS_BRANCO = EXTRA + CSS_BRANCO   # mesma geometria; as cores do branco vêm depois (com !important)
+# cores escritas inline no corpo (legenda, notas) → equivalentes para fundo branco
+MAPA_BRANCO = {"#064e3b": "#ecfdf5", "#083344": "#ecfeff", "#1e293b": "#f8fafc", "#22d3ee": "#0891b2",
+               "#2e1065": "#f5f3ff", "#34d399": "#059669", "#38bdf8": "#0284c7", "#451a03": "#fffbeb",
+               "#4c0519": "#fff1f2", "#94a3b8": "#475569", "#a78bfa": "#7c3aed", "#f472b6": "#db2777",
+               "#fb7185": "#e11d48", "#fbbf24": "#d97706", "#fde68a": "#92400e"}
+ALTURAS = {"nivel1_visao_geral": 1130, "nivel2_subgrafos": 1400, "nivel3_fluxo_requisicao": 1150}
+
 LEGEND = """<div class="legend">
 <span><i style="border-color:#fb7185;background:#4c0519"></i>entrada / guardrails</span>
 <span><i style="border-color:#fbbf24;background:#451a03"></i>supervisor / roteador</span>
@@ -42,8 +90,11 @@ LEGEND = """<div class="legend">
 <span><i style="border-color:#94a3b8;background:#1e293b"></i>produção / observabilidade</span></div>"""
 
 
-def page(title, body):
-    return f"<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>{title}</title><style>{CSS}</style></head><body>{body}</body></html>"
+def page(title, body, branco=False):
+    if branco:
+        body = re.sub(r"#[0-9a-fA-F]{6}\b", lambda m: MAPA_BRANCO.get(m.group(0).lower(), m.group(0)), body)
+    css = CSS_BRANCO if branco else CSS
+    return f"<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>{title}</title><style>{css}</style></head><body>{body}</body></html>"
 
 
 def b(cls, h, p="", code="", letter=""):
@@ -54,7 +105,8 @@ def b(cls, h, p="", code="", letter=""):
 
 # ------------------------------------------------------------------ NÍVEL 1
 n1 = f"""
-<h1>Nível 1 — Visão geral do Aula Viva <small>macro: quem fala com quem</small></h1>
+<h1>Nível 1 — Visão geral do Aula Viva <small>compras escolares guiadas pela BNCC · macro: quem fala com quem</small></h1>
+<p class="frase">O professor planeja pela BNCC, o Pedro compra o que a BNCC pede, e a coordenação aprova.</p><br>
 <div class="mn">Mnemônico <b>E-G-R-A-H-M-O</b> — "<b>E</b>la <b>G</b>uarda <b>R</b>espostas <b>A</b>ntes de <b>H</b>umanos <b>M</b>andarem <b>O</b>k":
 Entrada · Guardrails · Roteador · Agentes · Humano · Memória · Observação</div>
 <div class="row" style="gap:10px">
@@ -66,10 +118,10 @@ Entrada · Guardrails · Roteador · Agentes · Humano · Memória · Observaç�
  <div class="col" style="width:270px">{b('R','Supervisor = Agent Router','<b>roteador</b>: LLM extrai Intencao (Pydantic) → CAPABILITY_GRAPH (whitelist) · fora dela → <b>bloqueado</b>','router.py','R')}</div>
  <div class="arr">➜</div>
  <div class="col" style="width:330px">
-   {b('A','copiloto','Plano de aula BNCC (P&amp;E + ReAct + Reflexion)','copiloto.py','A')}
-   {b('A','corretor','Redação ENEM: C1..C5 em paralelo + consenso + auditor','corretor.py')}
-   {b('A','pedro_escolar','Compras escolares (porte do Pedro)','pedro_escolar.py')}
-   <p class="code">copiloto ─materiais_do_plano─► pedro_escolar</p></div>
+   {b('A','copiloto','Plano de aula BNCC → materiais por habilidade (P&amp;E + ReAct + Reflexion)','copiloto.py','A')}
+   <div class="ponte">⬇ <b>materiais_do_plano</b>: itens + códigos BNCC (EF06MA07…) ⬇</div>
+   {b('A','pedro_escolar','Compras assistidas guiadas pela BNCC: o Pedro reescrito como StateGraph · vínculo ESC-BNCC-01','pedro_escolar.py')}
+   {b('A','corretor','Redação ENEM: C1..C5 em paralelo + consenso + auditor (3º agente)','corretor.py')}</div>
  <div class="arr">➜</div>
  <div class="col" style="width:250px">{b('G','responder','Compõe a resposta + <b>guardrail_saida</b> (PII residual + aviso de IA)','grafo.py')}
    {b('U','✅ Resposta','streaming ao vivo na UI (updates + custom)')}</div>
@@ -115,7 +167,7 @@ ped = chain([
     b('G', '2 · validar_pedido', 'código confere números · falta algo → <b>esclarecer</b>'),
     b('T', '3 · buscador_agente ⇄ ferramentas', 'ReAct: buscar_itens_catalogo · ver_ofertas → <b>coletar_itens</b>'),
     b('T', '4 · consultar_cep', 'ViaCEP (frete/região)'),
-    b('A', '5 · comparar_ofertas', 'EM CÓDIGO, centavos (não é LLM)'),
+    b('A', '5 · comparar_ofertas → validar_bncc', 'EM CÓDIGO, centavos (não é LLM) · item × habilidade BNCC do plano (ESC-BNCC-01)'),
     b('T', '6 · consultar_politicas → verificar', 'RAG políticas (pgvector) + checagem'),
     b('A', '7 · explicar → aprovacao_coordenacao ✋ → finalizar', '&gt; R$ 2.000 → interrupt; sai <b>compra</b>'),
 ])
@@ -130,7 +182,7 @@ n2 = f"""
  <div style="flex:1"><div class="box A" style="padding:14px"><h3 style="font-size:26px">📝 corretor <span class="code">corretor.py</span></h3>{cor}
    <p class="code" style="margin-top:8px">Padrão: chain fixa + paralelismo (Send) + auditor + HITL</p></div></div>
  <div style="flex:1"><div class="box A" style="padding:14px"><h3 style="font-size:26px">🛒 pedro_escolar <span class="code">pedro_escolar.py</span></h3>{ped}
-   <p class="code" style="margin-top:8px">13 nós do Pedro em 7 fases · LLM interpreta/explica, código calcula</p></div></div>
+   <p class="code" style="margin-top:8px">14 nós do Pedro em 7 fases · LLM interpreta/explica, código calcula e confere a BNCC</p></div></div>
 </div>
 <div class="row" style="margin-top:22px;gap:22px">
  <div class="box O shared" style="flex:1"><h3 style="color:#38bdf8">🔵 Memória COMPARTILHADA (AulaVivaState, no checkpointer)</h3>
@@ -139,7 +191,7 @@ n2 = f"""
  <div class="box O priv" style="flex:1"><h3 style="color:#f472b6">🔒 Memória PRIVADA (só no schema do subgrafo — não volta ao pai)</h3>
   <p>Copiloto: <span class="tag">msgs_react</span><span class="tag">habilidades</span><span class="tag">rascunho</span><span class="tag">criticas</span>
   · Corretor: <span class="tag">avaliacoes</span><span class="tag">consenso</span><span class="tag">discrepancia</span>
-  · Pedro: <span class="tag">solicitacao</span><span class="tag">comparacoes</span><span class="tag">politicas</span></p></div>
+  · Pedro: <span class="tag">solicitacao</span><span class="tag">comparacoes</span><span class="tag">politicas</span><span class="tag">alertas_bncc</span></p></div>
 </div>
 {LEGEND}
 """
@@ -185,7 +237,15 @@ A4 A2A/HITL/streaming · A5 guardrails · A6 produção/LangSmith · A7 padrões
 {LEGEND}
 """
 
+EDGE = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"]
+edge = next((p for p in EDGE if Path(p).exists()), None)
 for nome, html, t in [("nivel1_visao_geral", n1, "Nível 1"), ("nivel2_subgrafos", n2, "Nível 2"),
                       ("nivel3_fluxo_requisicao", n3, "Nível 3")]:
-    (D / f"{nome}.html").write_text(page(f"Aula Viva — {t}", html), encoding="utf-8")
-    print("ok", nome)
+    for suf, branco in (("", False), ("_branco", True)):
+        arq = D / f"{nome}{suf}.html"
+        arq.write_text(page(f"Aula Viva — {t}", html, branco), encoding="utf-8")
+        if edge and "--sem-png" not in sys.argv:
+            subprocess.run([edge, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--window-size=1920,{ALTURAS[nome]}",
+                            f"--screenshot={D / f'{nome}{suf}.png'}", arq.resolve().as_uri()], check=True, timeout=120,
+                           capture_output=True)
+        print("ok", arq.name)

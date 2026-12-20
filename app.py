@@ -324,6 +324,10 @@ div[class*="st-key-ex-"] { background: #FFFFFF; border-radius: 12px; box-shadow:
 .av-of-total { font-family: 'Caveat', cursive; font-size: 2.2rem; color: #23423A; margin-left: auto; line-height: 1; }
 .av-of-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .82rem; color: #55645B; }
 .av-of-econ { color: #2F855A; font-weight: 700; }
+.av-of-bncc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: .82rem; }
+.av-of-bncc-rot { color: #55645B; font-weight: 600; }
+.av-bncc-alerta { background: #FDF1E1; color: #8A4B08; border: 1px solid #F0C88A; border-radius: 6px; padding: 1px 8px;
+  font-weight: 600; }
 @media (max-width: 760px) { .av-exs li { flex-wrap: wrap; } }
 @media (max-width: 760px) { .av-vt li { grid-template-columns: 26px 1fr 60px; } .av-vt-barra { display: none; }
   .av-g-seg em { display: none; } }
@@ -353,8 +357,8 @@ with st.sidebar:
     st.caption("Redações, catálogo e lojas são fictícios (demonstração).")
 
 st.markdown("""<div class="av-quadro"><h1>Aula Viva</h1>
-<p>Planeje aulas alinhadas à BNCC, corrija redações no padrão ENEM com revisão humana e cote materiais
-da escola — cada pedido é encaminhado ao especialista certo.</p><div class="av-giz"></div></div>""",
+<p>Planeje a aula pela BNCC, compre só o que a BNCC do plano pede (com aprovação da coordenação) e corrija
+redações no padrão ENEM com revisão humana — cada pedido vai ao especialista certo.</p><div class="av-giz"></div></div>""",
             unsafe_allow_html=True)
 st.write("")
 
@@ -464,9 +468,17 @@ def mostrar_compra(c: dict) -> None:
     if orc and c.get("total_centavos"):
         st.progress(min(1.0, c["total_centavos"] / orc), text="Uso do orçamento")
     itens = c.get("itens", [])
+    com_plano = bool(c.get("habilidades_plano"))
+    if com_plano:
+        st.markdown(vis.html_chips_bncc(c["habilidades_plano"]).replace("Habilidade do plano", "BNCC do plano"),
+                    unsafe_allow_html=True)
+        st.write("")
+    for a in c.get("alertas_bncc") or []:
+        st.warning(a, icon=":material/link_off:")
     for it in itens:
         v = it.get("vencedora")
         st.markdown(f"**{it['quantidade']} × {it['nome']}**")
+        st.markdown(vis.html_chips_bncc(it.get("habilidades_bncc"), com_plano), unsafe_allow_html=True)
         if v:
             st.success(f"Escolhida: {v['loja']} — {v['total_brl']} em {v['prazo_dias']} dias ({v['oferta_id']})",
                        icon=":material/check_circle:")
@@ -562,14 +574,18 @@ def chat_pedro(c: dict, idx: int, aviso: str | None) -> None:
     if orc and c.get("total_centavos"):
         st.progress(min(1.0, c["total_centavos"] / orc), text=f"{c['total_centavos'] / orc:.0%} do orçamento")
     itens = c.get("itens", [])
+    com_plano = bool(c.get("habilidades_plano"))
+    for a in c.get("alertas_bncc") or []:
+        st.warning(a, icon=":material/link_off:")
     for k, it in enumerate(itens):
-        st.markdown(vis.html_oferta(it), unsafe_allow_html=True)
+        st.markdown(vis.html_oferta(it, com_plano), unsafe_allow_html=True)
         dl = vis.dados_lojas(it)
         if len(dl) > 1:
             st.altair_chart(vis.grafico_lojas(dl, orc if len(itens) == 1 else None, compacto=True), width="stretch",
                             key=f"chat-lojas-{idx}-{k}")
     if itens:
-        nota_sig("o cartão é a oferta escolhida; as barras comparam o total em cada loja (verde-escuro = escolhida, "
+        nota_sig("o cartão é a oferta escolhida e os chips azuis são as habilidades BNCC do plano que justificam o item "
+                 "(âmbar = sem vínculo); as barras comparam o total em cada loja (verde-escuro = escolhida, "
                  "verde-claro = também atende, cinza = descartada). Detalhes por loja na aba Pedro Escolar.")
     if c.get("explicacao"):
         st.caption(c["explicacao"])
@@ -624,7 +640,10 @@ def controles_hitl(chave: str, v: dict) -> dict | None:
                 unsafe_allow_html=True)
     if v.get("tipo") == "aprovacao_compra":
         for it in v.get("itens", []):
-            st.write(f"- {it['quantidade']} × {it['item']} → {it['loja']} ({it['total']})")
+            bncc = f" · BNCC {', '.join(it['habilidades_bncc'])}" if it.get("habilidades_bncc") else ""
+            st.write(f"- {it['quantidade']} × {it['item']} → {it['loja']} ({it['total']}){bncc}")
+        for al in v.get("alertas_bncc") or []:
+            st.warning(al, icon=":material/link_off:")
         a, r, _ = st.columns([1, 1, 3])
         if a.button("Aprovar compra", key=f"{chave}-aprovar", type="primary", icon=":material/thumb_up:"):
             return {"acao": "aprovar", "coordenador": "coordenação (UI)", "quando": agora()}
@@ -667,6 +686,8 @@ aba_chat, aba_corr, aba_cop, aba_pedro, aba_bast = st.tabs(
 # ------------------------------------------------------------------ 1. assistente (supervisor)
 SUGESTOES = {
     "Plano de aula BNCC": "Crie um plano de aula de matemática para o 6º ano sobre frações equivalentes, turma com um aluno com TEA",
+    "Plano + compra BNCC": "Crie um plano de aula de matemática para o 6º ano sobre frações equivalentes e cote os "
+                           "materiais necessários para 30 alunos, CEP 01310-100",
     "Corrigir redação": "Corrija esta redação",
     "Cotar kit de robótica": "Preciso comprar 8 kits de robótica para o 8º ano, orçamento de R$ 3.000, prazo máximo de 15 dias, entrega no CEP 01310-100",
 }
@@ -881,8 +902,8 @@ def guardar_compra(valores: dict) -> None:
 
 
 with aba_pedro:
-    st.caption("Compras da escola comparadas em código (preço, prazo, estoque, pedido mínimo). "
-               "Acima de R$ 2.000 a coordenação aprova antes de fechar.")
+    st.caption("Compras da escola comparadas em código (preço, prazo, estoque, pedido mínimo), cada item ligado à "
+               "habilidade BNCC do plano que o justifica. Acima de R$ 2.000 a coordenação aprova antes de fechar.")
     with st.form("form-compra"):
         ped_compra = st.text_area("Pedido de compra", SUGESTOES["Cotar kit de robótica"], height=80)
         cotar = st.form_submit_button("Cotar", type="primary", icon=":material/request_quote:")

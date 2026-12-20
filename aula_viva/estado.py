@@ -166,6 +166,7 @@ class PedroEscolarState(TypedDict, total=False):
     cep_info: dict
     comparacoes: list[dict]
     politicas: list[dict]
+    alertas_bncc: list[str]                      # itens sem vínculo com habilidade BNCC do plano (ESC-BNCC-01)
     verificacao: list[str]
     explicacao: str
     decisao_coordenacao: dict

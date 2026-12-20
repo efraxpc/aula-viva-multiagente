@@ -1,4 +1,8 @@
 <!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>Aula Viva — Nível 1</title><style>
+.frase{margin:6px 0 0;font-size:24px;color:#f8fafc;background:#064e3b;border:2px solid #34d399;border-radius:10px;
+ padding:8px 16px;display:inline-block}
+.ponte{font-size:17px;color:#a7f3d0;background:#064e3baa;border:2px dashed #34d399;border-radius:10px;padding:6px 10px}
+
 *{box-sizing:border-box;margin:0;padding:0}
 body{width:1920px;background:#ffffff;color:#1e293b;font-family:'JetBrains Mono',Consolas,monospace;
  background-image:linear-gradient(#e2e8f033 1px,transparent 1px),linear-gradient(90deg,#e2e8f033 1px,transparent 1px);
@@ -25,8 +29,11 @@ h1{font-size:40px;color:#0f172a}h1 small{font-size:22px;color:#475569;font-weigh
  font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
 .tag{display:inline-block;font-size:14px;border-radius:6px;padding:1px 7px;margin:2px 3px 0 0;background:#f8fafc;border:1px solid #94a3b8;color:#1e293b}
 .priv{border-left:4px solid #db2777}.shared{border-left:4px solid #0284c7}
-.letter{color:#fff!important}.O{background:#f8fafc!important}</style></head><body>
-<h1>Nível 1 — Visão geral do Aula Viva <small>macro: quem fala com quem</small></h1>
+.letter{color:#fff!important}.O{background:#f8fafc!important}.frase{color:#0f172a!important;background:#ecfdf5!important;border-color:#059669!important}
+.ponte{color:#065f46!important;background:#ecfdf5!important;border-color:#059669!important}
+</style></head><body>
+<h1>Nível 1 — Visão geral do Aula Viva <small>compras escolares guiadas pela BNCC · macro: quem fala com quem</small></h1>
+<p class="frase">O professor planeja pela BNCC, o Pedro compra o que a BNCC pede, e a coordenação aprova.</p><br>
 <div class="mn">Mnemônico <b>E-G-R-A-H-M-O</b> — "<b>E</b>la <b>G</b>uarda <b>R</b>espostas <b>A</b>ntes de <b>H</b>umanos <b>M</b>andarem <b>O</b>k":
 Entrada · Guardrails · Roteador · Agentes · Humano · Memória · Observação</div>
 <div class="row" style="gap:10px">
@@ -38,10 +45,10 @@ Entrada · Guardrails · Roteador · Agentes · Humano · Memória · Observaç�
  <div class="col" style="width:270px"><div class='box R'><div class='letter'>R</div><h3>Supervisor = Agent Router</h3><p><b>roteador</b>: LLM extrai Intencao (Pydantic) → CAPABILITY_GRAPH (whitelist) · fora dela → <b>bloqueado</b></p><div class='code'>router.py</div></div></div>
  <div class="arr">➜</div>
  <div class="col" style="width:330px">
-   <div class='box A'><div class='letter'>A</div><h3>copiloto</h3><p>Plano de aula BNCC (P&amp;E + ReAct + Reflexion)</p><div class='code'>copiloto.py</div></div>
-   <div class='box A'><h3>corretor</h3><p>Redação ENEM: C1..C5 em paralelo + consenso + auditor</p><div class='code'>corretor.py</div></div>
-   <div class='box A'><h3>pedro_escolar</h3><p>Compras escolares (porte do Pedro)</p><div class='code'>pedro_escolar.py</div></div>
-   <p class="code">copiloto ─materiais_do_plano─► pedro_escolar</p></div>
+   <div class='box A'><div class='letter'>A</div><h3>copiloto</h3><p>Plano de aula BNCC → materiais por habilidade (P&amp;E + ReAct + Reflexion)</p><div class='code'>copiloto.py</div></div>
+   <div class="ponte">⬇ <b>materiais_do_plano</b>: itens + códigos BNCC (EF06MA07…) ⬇</div>
+   <div class='box A'><h3>pedro_escolar</h3><p>Compras assistidas guiadas pela BNCC: o Pedro reescrito como StateGraph · vínculo ESC-BNCC-01</p><div class='code'>pedro_escolar.py</div></div>
+   <div class='box A'><h3>corretor</h3><p>Redação ENEM: C1..C5 em paralelo + consenso + auditor (3º agente)</p><div class='code'>corretor.py</div></div></div>
  <div class="arr">➜</div>
  <div class="col" style="width:250px"><div class='box G'><h3>responder</h3><p>Compõe a resposta + <b>guardrail_saida</b> (PII residual + aviso de IA)</p><div class='code'>grafo.py</div></div>
    <div class='box U'><h3>✅ Resposta</h3><p>streaming ao vivo na UI (updates + custom)</p></div></div>
@@ -59,5 +66,5 @@ Entrada · Guardrails · Roteador · Agentes · Humano · Memória · Observaç�
 <span><i style="border-color:#7c3aed;background:#f5f3ff"></i>subgrafos / agentes</span>
 <span><i style="border-color:#059669;background:#ecfdf5"></i>ferramentas / RAG</span>
 <span><i style="border-color:#0891b2;background:#ecfeff"></i>humano (HITL)</span>
-<span><i style="border-color:#475569;background:#fef3c7"></i>produção / observabilidade</span></div>
+<span><i style="border-color:#475569;background:#f8fafc"></i>produção / observabilidade</span></div>
 </body></html>

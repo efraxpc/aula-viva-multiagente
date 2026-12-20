@@ -68,7 +68,8 @@ def main():
             esperar(page)
             foto("assistente")
         if a.so == "chat":  # respostas do Assistente com componentes (uma foto por agente + a conversa inteira)
-            botoes = {"corretor": "Corrigir redação", "copiloto": "Plano de aula BNCC", "pedro": "Cotar kit de robótica"}
+            botoes = {"corretor": "Corrigir redação", "copiloto": "Plano de aula BNCC", "pedro": "Cotar kit de robótica",
+                      "bncc": "Plano + compra BNCC"}
             for etapa in [e for e in a.etapas.split(",") if e]:
                 n_antes = page.locator('[data-testid="stChatMessage"]').count()
                 page.get_by_role("button", name=botoes[etapa], exact=True).click()
@@ -134,6 +135,15 @@ def main():
             esperar(page)
             aba(page, "🛒 Pedro Escolar")
             foto("pedro")
+        if a.so == "pedro_bncc":  # Copiloto (BNCC) → "Cotar materiais com Pedro Escolar" → aba Pedro com chips BNCC
+            aba(page, "📚 Copiloto do professor")
+            page.get_by_role("button", name="Gerar plano de aula").click()
+            esperar(page, 300_000)
+            page.get_by_role("button", name="Cotar materiais com Pedro Escolar").click()
+            page.get_by_text("Cotação pronta na aba Pedro Escolar").wait_for(timeout=300_000)
+            esperar(page, 300_000)
+            aba(page, "🛒 Pedro Escolar")
+            foto("pedro_bncc")
         if a.so == "bastidores":
             aba(page, "🔎 Bastidores")
             foto("bastidores")

@@ -1,5 +1,7 @@
 # Aula Viva — Proposta macro do sistema multiagente
 
+> **Atualização (19/12, versão entregue):** o domínio é o mesmo do agente anterior, **compras assistidas**, agora escolares e guiadas pela BNCC: *o professor planeja pela BNCC, o Pedro compra o que a BNCC pede, e a coordenação aprova.* O Pedro foi reescrito como StateGraph (subgrafo Pedro Escolar), o Copiloto deriva os materiais por habilidade BNCC e o Corretor ENEM é o terceiro especialista. O texto abaixo é a proposta macro original (antes do Pedro Escolar); a versão final está em `docs/RELATORIO.md` §1.
+
 **Disciplina:** Arquiteturas Multiagentes com LangGraph (Infnet) · **Aluno:** Efrain Guerrero · **Versão:** 0.1 (macro, sem código) · 19/12/2026
 **Prazo oficial de entrega:** 21/12/2026 23:59 (enunciado, `enunciado_oficial/PROJETO_mapa_requisitos.md` §1).
 
@@ -25,7 +27,7 @@
 | Supervisor/Agent Router + 2 subgrafos (Copiloto, Corretor) | Integração com AVA/Google Classroom |
 | RAG BNCC + Cartilha INEP em Supabase PGVector (com fallback local dummy) | OCR de redação manuscrita |
 | 5 avaliadores + consenso ponderado + auditor + HITL | Painel da coordenação; analytics por turma |
-| Guardrails (PII, menores, injeção), double-texting, streaming | Cobrança real via ACP; marketplace A2A |
+| Guardrails (PII, menores, injeção), double-texting, streaming | Pagamento real via ACP; marketplace A2A |
 | Avaliação LangSmith com subconjunto do Essay-BR | Fine-tuning/calibração por escola |
 | Deploy local `langgraph dev`; demo CLI/Streamlit | Deploy LangGraph Platform gerenciado |
 
@@ -71,7 +73,7 @@
 | **1 — 16/11** StateGraph | LLM sem memória precisa de *harness*; State/Nodes/Edges; checkpointer + `thread_id`; higiene do histórico (filter → merge → trim); escada de autonomia; arquiteturas Chain e Router (`Arquiteturas_Multiagentes_com_LangGraph_aula-16-11-2026_20-03.txt`; `notebooks_profesor/Aula 1/Aula 1.ipynb`) | Grafo pai com `AulaVivaState`; `SqliteSaver` com thread por professor; `trim_messages` + `RemoveMessage`; classificação: grafo = Router + agentes (nível 2–3) |
 | **2 — 18/11** ReAct e otimização | ReAct com `ToolNode` + `tools_condition`; primeira tool fixa; Tool Retrieval; Reflexion; Plan-and-Execute; quando usar cada um (`…aula-18-11-2026_20-00.txt`; `Aula 2.ipynb`) | Buscador de habilidades = ReAct explícito; Copiloto = Plan-and-Execute; Revisor e Reescritor = Reflexion; comparação ReAct vs P&E em 10 pedidos de plano |
 | **3 — 23/11** Coordenação multiagente | Subgrafos direto vs wrapper; Supervisor; 5 workflows; frameworks e memória em camadas; fan-out/fan-in com árbitro; Test-Driven Generation (`…aula-23-11-2026_20-01.txt`; `Aula 3.ipynb`) | Supervisor + 2 subgrafos wrapper; workflow **Hierárquico/Híbrido**; fan-out C1–C5 → fan-in; memória compartilhada vs privada; tabela LangGraph vs OpenAI Agents SDK |
-| **4 — 25/11** Comunicação e avaliação | MCP vs A2A vs ACP; Agent Card, Task, Discovery; ACP escrow + oráculo; saída estruturada; streaming; HITL authorize/interrupt/resume (`…aula-25-11-2026_20-01.txt`; `Aula 4.ipynb`) | Agent Card do Corretor (`/.well-known/agent.json`) + Task assíncrona; análise ACP "cobrança por correção"; `NotaCompetencia` Pydantic; `stream_mode="updates"/"messages"`; HITL da nota |
+| **4 — 25/11** Comunicação e avaliação | MCP vs A2A vs ACP; Agent Card, Task, Discovery; ACP escrow + oráculo; saída estruturada; streaming; HITL authorize/interrupt/resume (`…aula-25-11-2026_20-01.txt`; `Aula 4.ipynb`) | Agent Card do Corretor (`/.well-known/agent.json`) + Task assíncrona; análise ACP "pagamento por correção"; `NotaCompetencia` Pydantic; `stream_mode="updates"/"messages"`; HITL da nota |
 | **5 — 30/11** Ética | Double-texting (reject, enqueue, interrupt, rollback, fork); saneamento de tool_calls órfãos; guardrails em 4 camadas; red teaming; HITL/HOTL/HOOTL, kill switch, anti-decepção; impacto regulatório (`…aula-30-11-2026_20-03.txt`; `Aula 5.ipynb`) | Mesma redação enviada 2× → **reject** com mensagem (ou dedupe por hash); guardrails para menores/LGPD/ECA Digital; kill switch do professor; seção de autonomia/engano/responsabilização |
 | **6 — produção** (data não confirmada) | **Sem transcrição, vídeo nem notebook local.** Conteúdo inferido apenas da rubrica oficial (Etapa 4): deploy LangServe/LangGraph Platform, LangSmith, Supabase PGVector, datasets e avaliação multigranular, tracing de erro real | `langgraph.json` + `langgraph dev`; tracing LangSmith; RAG em Supabase; dataset Essay-BR; avaliadores de resposta/passo/trajetória; correção de um erro achado em trace |
 | **7 — coordenação MAS** | **Sem transcrição local**; fonte = `notebooks_profesor/Aula 7/Aula 7.ipynb` (+ `aula-pizarra/lessons/aula7.json`): Agent Router com whitelist, Supervisor com parada antecipada, Swarm, Blackboard, Contract-Net, Consenso ponderado, guia de decisão | Supervisor reconstruído como **Agent Router**; **consenso ponderado** entre avaliadores; auditor; rediseño hierárquico com **AgentTool**; tabela mecanismo → padrão; comparação com **Google ADK** |
@@ -96,7 +98,7 @@
 | R10 | Protocolo de cooperação: memória compartilhada vs privada | Estado pai compartilhado; schema privado dos avaliadores (seção 2) | 3 |
 | R11 | Verificação cruzada/routing supervisionado E2E com evidência de mudança | Auditor revisa notas dos avaliadores; caso "antes/depois" em que a nota C5 muda após auditoria | 3 |
 | R12 | ≥1 troca A2A (Agent Card, tarefa assíncrona) | Agent Card do Corretor + cliente A2A "plataforma escolar" enviando Task e consultando status | 4 |
-| R13 | Avaliar por escrito se ACP se aplica | Análise: cobrança por correção com escrow liberado após aceite do professor (oráculo = auditor+HITL); conclusão justificada | 4 |
+| R13 | Avaliar por escrito se ACP se aplica | Análise: pagamento por correção com escrow liberado após aceite do professor (oráculo = auditor+HITL); conclusão justificada | 4 |
 | R14 | Saída estruturada + streaming | `NotaCompetencia`, `PlanoDeAula` (Pydantic); streaming de progresso C1…C5 na UI | 4 |
 | R15 | HITL interrupt/authorize/resume real | Professor confirma/edita nota em divergência (regra INEP 80/100) | 4–5 |
 | R16 | Estratégia de double-texting | Mesma redação 2× na mesma thread → **reject** (hash do texto) e reaproveita resultado; pedido diferente → enqueue | 5 |

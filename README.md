@@ -1,6 +1,8 @@
-# Aula Viva — sistema multiagente (LangGraph)
+# Aula Viva — sistema multiagente de compras escolares guiado pela BNCC (LangGraph)
 
-Projeto final da disciplina *Arquiteturas Multiagentes com LangGraph* (Infnet). Copiloto do professor (planos BNCC + DUA) e Corretor de redação ENEM (avaliadores C1–C5 em paralelo, consenso ponderado, auditor, watchdog e HITL do professor pela regra de discrepância do INEP), e **Pedro Escolar** (compras escolares: o agente Pedro do bloco anterior portado como subgrafo, com comparação de ofertas em código, RAG de políticas e aprovação da coordenação), coordenados por um Agent Router com guardrails para menores/LGPD. **Todas as redações são sintéticas; o catálogo de lojas e as políticas de compras são fictícios.**
+> **O professor planeja pela BNCC, o Pedro compra o que a BNCC pede, e a coordenação aprova.**
+
+Projeto final da disciplina *Arquiteturas Multiagentes com LangGraph* (Infnet). O domínio é o mesmo do agente anterior, **compras assistidas**, agora na escola: o **Pedro** (bloco *Criação de Agentes Cognitivos com LangChain*) foi reescrito como StateGraph, com os mesmos passos de raciocínio, e virou o subgrafo **Pedro Escolar** (comparação de ofertas em código, RAG de políticas, aprovação da coordenação). O **Copiloto do professor** planeja a aula pela BNCC (+ DUA) e deriva os materiais por habilidade; cada item do catálogo traz os códigos BNCC que atende, e o Pedro sinaliza compra sem vínculo com o plano (política ESC-BNCC-01). O **Corretor ENEM** (avaliadores C1–C5 em paralelo, consenso ponderado, auditor, watchdog e HITL do professor pela regra de discrepância do INEP) é o terceiro especialista. Tudo coordenado por um Agent Router com guardrails para menores/LGPD. **Todas as redações são sintéticas; o catálogo de lojas e as políticas de compras são fictícios.**
 
 ## Instalação em 4 passos
 
@@ -61,7 +63,7 @@ Só o Pedro Escolar (compra de 8 kits de robótica + plano de robótica → cota
 ./project.sh test
 ```
 
-A resposta esperada é `34 passed, 1 skipped` (offline, sem chave; o teste pulado é o de integração com o Supabase, opt-in).
+A resposta esperada é `52 passed, 1 skipped` (offline, sem chave; o teste pulado é o de integração com o Supabase, opt-in).
 
 ## Interface gráfica
 
