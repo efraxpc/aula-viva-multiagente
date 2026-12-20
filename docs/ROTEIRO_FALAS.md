@@ -1,16 +1,17 @@
-# Roteiro com falas — vídeo Aula Viva (meta 9:20, máx. 9:45)
+# Roteiro com falas — vídeo Aula Viva (meta 9:30, máx. 9:45)
 
 > Fale pouco e deixe a execução aparecer. Cada fala tem 1 a 3 frases curtas.
 > Antes de gravar (fora do vídeo): `rm -f aula_viva.sqlite` · **`uv run python demo.py --cena 1 --auto`** (cria a thread da professora Ana; sem isso a cena 4 mostra 0 checkpoints) · `./project.sh ui-start` · abrir `docs/evidencias/langsmith_erro_antes.png` numa aba · terminal com fonte grande · tela + webcam.
 
 ---
 
-## Cena 0 · 0:00–0:30 · Abertura (diagrama nível 1)
-**Mostrar:** `docs/diagramas/nivel1_visao_geral_branco.png`
+## Cena 0 · 0:00–0:40 · Apresentação + abertura (diagrama nível 1)
+**Mostrar:** webcam em destaque nos primeiros 5 s → `docs/diagramas/nivel1_visao_geral_branco.png`
 **Falar:**
-> "Olá, sou o Efrain. Este é o Aula Viva, um sistema multiagente de compras escolares guiado pela BNCC.
-> O professor planeja pela BNCC, o Pedro compra o que a BNCC pede, e a coordenação aprova.
-> O Pedro é o mesmo agente de compras do bloco anterior, agora reescrito como StateGraph."
+> "Olá, sou o Efrain Guerrero, engenheiro de IA generativa, e este é o meu projeto final da disciplina Arquiteturas Multiagentes com LangGraph, do Infnet.
+> O problema: o professor perde horas planejando aulas pela BNCC e corrigindo redações, e a escola compra material sem ligação com o que é ensinado.
+> O Aula Viva resolve isso com um sistema multiagente: o professor planeja pela BNCC, o Pedro compra o que a BNCC pede, e a coordenação aprova.
+> O Pedro é o mesmo agente de compras do bloco anterior, agora reescrito como StateGraph. Vou mostrar a interface, o corretor ENEM, os guardrails, a persistência, o deploy e os testes."
 **Rubrica:** R1, R7
 
 ## Cena 1 · 0:30–2:15 · Interface: plano + compra
