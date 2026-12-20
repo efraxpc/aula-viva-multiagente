@@ -107,7 +107,7 @@ Telas em `docs/evidencias/ui_*_v2*.png` (geradas com `uv run --with playwright p
 | Demo completa no terminal | `./project.sh demo` |
 | Demo sem perguntas e sem chave | `AULA_VIVA_LLM=dummy ./project.sh demo --auto` |
 | Retomar a conversa salva (SQLite) | `./project.sh retomar` |
-| Subir o servidor (deploy LangGraph) | `./project.sh start` |
+| Subir o servidor (deploy LangGraph Platform: `langgraph dev` é o servidor local da LangGraph API, lê o `langgraph.json`) | `./project.sh start` |
 | Ver se está ativo | `./project.sh status` |
 | Reiniciar (depois de mudar o código ou o `.env`) | `./project.sh restart` |
 | Parar | `./project.sh stop` |

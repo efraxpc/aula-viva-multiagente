@@ -30,9 +30,10 @@
 > Eles substituíram o corretor de um prompt só, que era um ponto único de falha.
 > Aqui o watchdog pega um timeout no C3 e recupera na segunda tentativa.
 > O consenso ponderado junta as notas, e o auditor encontra uma tentativa de prompt injection.
-> Como houve divergência, o professor revisa: edito a C1 para 120 e o grafo retoma do ponto onde parou."
+> Não houve discrepância entre as avaliações: a tela mostra `discrepância INEP: False`. Quem pausa é o auditor: ele registra a injection e aplica a política da escola, revisão do professor obrigatória.
+> Edito a C1 para 120 e o grafo retoma do ponto onde parou."
 **Digitar no HITL:** `e` → `C1` → `120`
-**Tem que aparecer:** `✓ avaliador Cx` · `⏱ WATCHDOG` → `recuperado` · `⚖ consenso` · `🔎 auditor` · `✋ CHECKPOINT HUMANO` · "Revisado por professor(a): sim"
+**Tem que aparecer:** `✓ avaliador Cx` · `⏱ WATCHDOG` → `recuperado` · `⚖ consenso` · `discrepância INEP: False` · `🔎 auditor: política: revisão do(a) professor(a) obrigatória` · `✋ CHECKPOINT HUMANO` · "Revisado por professor(a): sim"
 **Rubrica:** R11, R14, R15, R17, R26, R27, R28
 
 ## Cena 3 · 4:35–5:25 · Guardrails e PII
@@ -57,6 +58,9 @@
 > Pela API, a execução pausa no interrupt e retoma com a edição da C1, igual na interface."
 > (double-texting) "Agora dois pedidos na mesma thread, quase juntos. Com reject o servidor recusa com 409; com interrupt o primeiro para e o novo roda.
 > Na correção eu uso outra regra: a mesma redação não é corrigida duas vezes, e pedido diferente vai para a fila."
+**Plano B (sem Gemini ou sem o 409 ao vivo):** manter o comando acima como principal; se o `reject → HTTP 409` não aparecer, abrir `docs/evidencias/double_texting_real.json` por ~5 s e falar:
+> "Sem o modelo ao vivo o primeiro run termina antes do segundo chegar. A execução real com o Gemini está salva aqui: o reject devolveu 409, o interrupt parou o primeiro run e o rollback o apagou."
+
 **Tem que aparecer:** `/.well-known/agent.json` · `assistant`, `thread`, `run` · `run 2 PAUSADO` → `run 3 (resume)` · `reject → HTTP 409` · `interrupted, … success`
 **Rubrica:** R12, R15, R16, R18
 
@@ -82,3 +86,4 @@
 - Antes de gravar: **rm sqlite → `demo.py --cena 1 --auto` → ui-start → servidor parado (sobe na cena 5)**
 - Ordem das cenas: **Abertura → Interface → Corretor → Guardrails → Persistência → Deploy + double-texting → Testes → LangSmith/Avaliação**
 - Mnemônico: **"A Interface Corrige, Guarda, Persiste, Publica, Testa e Avalia."**
+- Depois de gravar: **subir o vídeo no Google Drive Infnet → Compartilhar → "Qualquer pessoa com o link" → copiar o link → colar no comentário da entrega no Moodle** (junto com o GitHub e o YouTube não listado).
