@@ -204,6 +204,9 @@ def _plano_dummy(state, it: Intencao) -> PlanoDeAula:
     comp = COMPONENTES.get((it.componente or cods[0][4:6]), "Língua Portuguesa")
     ex = _exercicios_dummy(state["pedido"], (cods * 3)[:3])
     tema = re.split(r"(?i)\s+e\s+cot", re.sub(r"(?is).*\bsobre\s+", "", state["pedido"]).split(",")[0])[0].strip()
+    m = re.search(r"(?i)\bexerc[ií]cios?\s+(?:de|sobre)\s+(.+?)(?:\s+para\b|$)", tema)
+    if m:  # "Agora gere mais 3 exercícios de frações equivalentes para a mesma turma" → "frações equivalentes"
+        tema = m.group(1).strip()
     titulo = f"Aula: {tema[:1].upper() + tema[1:]}" if tema and tema != state["pedido"] else f"Aula: {state['pedido'][:60]}"
     return PlanoDeAula(titulo=titulo, ano=it.ano or cods[0][2:4], componente=comp,
                        habilidades=cods, objetivos=[f"Desenvolver {c}: {bncc_por_codigo()[c]['texto'][:90]}..." for c in cods if c in bncc_por_codigo()],

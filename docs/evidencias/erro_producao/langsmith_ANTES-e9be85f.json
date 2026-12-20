@@ -1,0 +1,20 @@
+{
+  "rotulo": "ANTES-e9be85f",
+  "raiz_codigo": "_wt_aula_viva_e9be85f",
+  "redacao": "R07",
+  "thread": "r23-ANTES-e9be85f-014437",
+  "inicio_epoch": 1797741877.2015781,
+  "fim_epoch": 1797741891.115278,
+  "run_ids": {
+    "invoke": "5cec02d2-87e0-4001-bd20-8fea00e7c641",
+    "resume": "24293b49-56e1-4ed5-94eb-6e8faffb219a"
+  },
+  "projeto": "aula-viva",
+  "notas": {
+    "C1": 160,
+    "C2": 120,
+    "C3": 160,
+    "C4": 120,
+    "C5": 120
+  }
+}

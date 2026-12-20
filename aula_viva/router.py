@@ -40,6 +40,12 @@ def rotear_v1(pedido: str) -> str:
 
 _COMP = {"matematica": "MA", "portugues": "LP", "lingua portuguesa": "LP", "ciencias": "CI", "historia": "HI",
          "geografia": "GE", "arte": "AR", "educacao fisica": "EF", "ingles": "LI", "ensino religioso": "ER"}
+# Sem o nome do componente ("mais 3 exercícios de frações para a mesma turma"), o assunto indica o componente.
+# Sem isto o dummy buscava sem filtro e trazia EF67EF* (Educação Física) para frações.
+_TEMA_COMP = [(r"\b(fra[cç](ao|oes)|equac\w*|geometri\w*|porcentage\w*|decima\w*|multiplica\w*|divisa\w*"
+               r"|numeros? (natura|racion|inteir)\w*|potencia\w*|algebr\w*|angulos?|perimetro|area)\b", "MA"),
+              (r"\b(gramatic\w*|ortografi\w*|leitura|interpretacao de texto|genero textual|pontuacao)\b", "LP"),
+              (r"\b(fotossintes\w*|celula\w*|ecossistem\w*|circuitos? eletric\w*|sistema solar)\b", "CI")]
 
 
 def _intencao_dummy(pedido: str) -> Intencao:
@@ -51,7 +57,8 @@ def _intencao_dummy(pedido: str) -> Intencao:
     m = re.search(r"(\d)\s*[oº°]?\s*ano", p)
     if m:
         ano = f"0{m.group(1)}"
-    comp = next((v for k, v in _COMP.items() if k in p), None)
+    comp = next((v for k, v in _COMP.items() if k in p), None) or next(
+        (v for rx, v in _TEMA_COMP if re.search(rx, p)), None)
     nec = [n for n in ("TEA", "TDAH", "dislexia") if normalizar(n) in p]
     if re.search(r"(corri[gj]|avali).*(redac|texto)|redac.*(corri[gj]|nota)", p):
         return Intencao(acao="corrigir", recurso="redacao")

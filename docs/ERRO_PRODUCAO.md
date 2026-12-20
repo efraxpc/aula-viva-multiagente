@@ -35,10 +35,27 @@ Também filtramos `GraphInterrupt` como "interrupt" (controle de fluxo) e não c
 Mesmo caso, depois da correção: 12 runs LLM, 12.376 tokens, cada avaliador aparece como filho do seu nó
 `avaliador` e os eventos de streaming do watchdog (`get_stream_writer`) passaram a chegar ao `demo.py`.
 
-## Observação sobre o LangSmith
-O diagnóstico original foi feito com o tracer local (`aula_viva/observabilidade.py`), porque a chave do LangSmith
-voltava 403 (o SDK usava o endpoint padrão, e a conta está na região `aws.api.smith.langchain.com`). Com
-`LANGSMITH_ENDPOINT` corrigido, o mesmo caso (R07) foi reexecutado já com a correção: no projeto `aula-viva` cada
-nó `avaliador` aparece com sua chamada `ChatGoogleGenerativeAI` aninhada (14 chamadas de LLM, ~12 mil tokens no
-trace) — ver `docs/evidencias/langsmith_trace.png`. O `copy_context()` é exatamente o que faz essas chamadas
-entrarem na árvore do LangSmith.
+## Onde foi diagnosticado e a reprodução no LangSmith
+O diagnóstico original (19/12) foi feito com o tracer local (`aula_viva/observabilidade.py`), porque a chave do
+LangSmith voltava 403 (o SDK usava o endpoint padrão, e a conta está na região `aws.api.smith.langchain.com`).
+
+Com `LANGSMITH_ENDPOINT` corrigido, o "antes" foi reproduzido no LangSmith com o código que tinha o erro:
+
+```bash
+git worktree add ../_wt_aula_viva_e9be85f e9be85f && cp .env ../_wt_aula_viva_e9be85f/
+uv run python scripts/reproduzir_erro_producao.py --raiz ../_wt_aula_viva_e9be85f --rotulo ANTES-e9be85f
+uv run python scripts/reproduzir_erro_producao.py --raiz . --rotulo DEPOIS-HEAD
+uv run python scripts/langsmith_erro_evidencia.py      # lê as árvores pela API, links públicos e PNG
+```
+
+| Trace no LangSmith (projeto `aula-viva`, R07, Gemini) | LLM na árvore | avaliadores visíveis | tokens | link público |
+|---|---|---|---|---|
+| ANTES (commit `e9be85f`) | 4 (roteador, 2× consenso, devolutiva) | 0/10 | 1.319 | https://aws.smith.langchain.com/public/6512d5ce-9738-4bf8-a0a5-0f17a453d5fe/r |
+| DEPOIS (HEAD) | 14 (roteador, 10 avaliadores, 2× consenso, devolutiva) | 10/10 | 12.770 | https://aws.smith.langchain.com/public/1d0c5a0e-aacd-4366-943b-ecd545127664/r |
+
+Imagem: `docs/evidencias/langsmith_erro_antes.png`; dados: `docs/evidencias/erro_producao/langsmith_antes_depois.json`.
+
+**12 × 14 chamadas.** O mínimo é 12 (roteador + 10 avaliadores + devolutiva). O consenso só chama o LLM quando as
+duas passadas de uma competência divergem mais de 40 pontos (uma chamada por passada). No DEPOIS do tracer local
+nenhuma competência foi a ajuste (12); no DEPOIS do LangSmith uma foi (14). A captura antiga
+`docs/evidencias/langsmith_trace.png` (já com a correção) também tinha 14 pelo mesmo motivo.

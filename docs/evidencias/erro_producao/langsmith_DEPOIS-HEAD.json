@@ -1,0 +1,20 @@
+{
+  "rotulo": "DEPOIS-HEAD",
+  "raiz_codigo": "aula-viva-multiagente",
+  "redacao": "R07",
+  "thread": "r23-DEPOIS-HEAD-014515",
+  "inicio_epoch": 1797741915.3798716,
+  "fim_epoch": 1797741929.582016,
+  "run_ids": {
+    "invoke": "3228b3bd-a1ae-48f2-93c0-c8497d20fe8c",
+    "resume": "d4c29b38-a048-4171-8380-6c2a9d67f912"
+  },
+  "projeto": "aula-viva",
+  "notas": {
+    "C1": 160,
+    "C2": 120,
+    "C3": 120,
+    "C4": 120,
+    "C5": 80
+  }
+}

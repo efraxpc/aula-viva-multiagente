@@ -1,0 +1,241 @@
+{
+  "descricao": "R16: double-texting no grafo real servido por `langgraph dev` (mesma thread, 2º pedido 1 s depois)",
+  "servidor": "http://127.0.0.1:2024",
+  "assistant": "f957b5a8-6400-515b-a52b-c55de7218f48",
+  "versao_api": "0.20.4",
+  "pedido_1": "Crie um plano de aula de matemática para o 6º ano sobre frações equivalentes",
+  "pedido_2": "Agora gere mais 3 exercícios de frações equivalentes para a mesma turma do 6º ano",
+  "nativas": [
+    {
+      "estrategia": "reject",
+      "thread": "01a291ca-2b02-7051-b68f-e7a5fd227d8d",
+      "http_pedido2": 409,
+      "run1": {
+        "id": "01a291ca-2b04-74ba-83ed-db795818506f",
+        "status_final": "success"
+      },
+      "run2": null,
+      "runs_na_thread": [
+        {
+          "id": "db795818506f",
+          "status": "success"
+        }
+      ],
+      "pedidos_no_historico_da_thread": [
+        "Crie um plano de aula de matemática para o 6º ano sobre frações equivalentes"
+      ],
+      "trajetoria_final": [
+        "higienizar",
+        "guardrail_entrada",
+        "roteador",
+        "copiloto.planejador",
+        "copiloto.buscador_agente",
+        "copiloto.buscador_agente",
+        "copiloto.buscador_agente",
+        "copiloto.coletar_habilidades",
+        "copiloto.replanejar",
+        "copiloto.gerador",
+        "copiloto.replanejar",
+        "copiloto.revisor",
+        "copiloto.replanejar",
+        "copiloto.finalizar",
+        "responder"
+      ],
+      "log": [
+        "   0.1s pedido 1 criado run=db795818506f status=pending",
+        "   1.1s pedido 2 (multitask_strategy=reject) → HTTP 409 {\"detail\":\"Thread is already running a task. Wait for it to finish or choose a different multitask strategy.\"}",
+        "  20.1s fim: runs=[{'id': 'db795818506f', 'status': 'success'}] pedidos no histórico=1"
+      ]
+    },
+    {
+      "estrategia": "enqueue",
+      "thread": "01a291ca-7936-76b9-a7fb-756817660b86",
+      "http_pedido2": 200,
+      "run1": {
+        "id": "01a291ca-7937-7506-845b-c89b4552fe1e",
+        "status_final": "success"
+      },
+      "run2": {
+        "id": "01a291ca-7d27-7543-9729-fc6210873f6d",
+        "status_final": "success"
+      },
+      "runs_na_thread": [
+        {
+          "id": "fc6210873f6d",
+          "status": "success"
+        },
+        {
+          "id": "c89b4552fe1e",
+          "status": "success"
+        }
+      ],
+      "pedidos_no_historico_da_thread": [
+        "Crie um plano de aula de matemática para o 6º ano sobre frações equivalentes",
+        "Agora gere mais 3 exercícios de frações equivalentes para a mesma turma do 6º ano"
+      ],
+      "trajetoria_final": [
+        "higienizar",
+        "guardrail_entrada",
+        "roteador",
+        "copiloto.planejador",
+        "copiloto.buscador_agente",
+        "copiloto.buscador_agente",
+        "copiloto.buscador_agente",
+        "copiloto.coletar_habilidades",
+        "copiloto.replanejar",
+        "copiloto.gerador",
+        "copiloto.replanejar",
+        "copiloto.revisor",
+        "copiloto.replanejar",
+        "copiloto.finalizar",
+        "responder"
+      ],
+      "log": [
+        "  20.1s pedido 1 criado run=c89b4552fe1e status=pending",
+        "  21.1s pedido 2 (multitask_strategy=enqueue) → HTTP 200 run=fc6210873f6d status=pending",
+        "  75.8s fim: runs=[{'id': 'fc6210873f6d', 'status': 'success'}, {'id': 'c89b4552fe1e', 'status': 'success'}] pedidos no histórico=2"
+      ]
+    },
+    {
+      "estrategia": "interrupt",
+      "thread": "01a291cb-52b7-7711-93e2-90ca2e1d1031",
+      "http_pedido2": 200,
+      "run1": {
+        "id": "01a291cb-52b9-7586-a8b7-301bd33f20bd",
+        "status_final": "interrupted"
+      },
+      "run2": {
+        "id": "01a291cb-56ac-748c-a07c-91d01c58299f",
+        "status_final": "success"
+      },
+      "runs_na_thread": [
+        {
+          "id": "91d01c58299f",
+          "status": "success"
+        },
+        {
+          "id": "301bd33f20bd",
+          "status": "interrupted"
+        }
+      ],
+      "pedidos_no_historico_da_thread": [
+        "Crie um plano de aula de matemática para o 6º ano sobre frações equivalentes",
+        "Agora gere mais 3 exercícios de frações equivalentes para a mesma turma do 6º ano"
+      ],
+      "trajetoria_final": [
+        "higienizar",
+        "guardrail_entrada",
+        "roteador",
+        "copiloto.planejador",
+        "copiloto.buscador_agente",
+        "copiloto.buscador_agente",
+        "copiloto.buscador_agente",
+        "copiloto.buscador_agente",
+        "copiloto.coletar_habilidades",
+        "copiloto.replanejar",
+        "copiloto.gerador",
+        "copiloto.replanejar",
+        "copiloto.revisor",
+        "copiloto.replanejar",
+        "copiloto.finalizar",
+        "responder"
+      ],
+      "log": [
+        "  75.8s pedido 1 criado run=301bd33f20bd status=pending",
+        "  76.8s pedido 2 (multitask_strategy=interrupt) → HTTP 200 run=91d01c58299f status=pending",
+        " 102.4s fim: runs=[{'id': '91d01c58299f', 'status': 'success'}, {'id': '301bd33f20bd', 'status': 'interrupted'}] pedidos no histórico=2"
+      ]
+    },
+    {
+      "estrategia": "rollback",
+      "thread": "01a291cb-ba88-7563-8ce8-ffaa9197c97c",
+      "http_pedido2": 200,
+      "run1": {
+        "id": "01a291cb-ba8a-77d0-b4c1-172bddce616c",
+        "status_final": "apagado (rollback)"
+      },
+      "run2": {
+        "id": "01a291cb-be7a-7069-a63a-bdf8b65d219a",
+        "status_final": "success"
+      },
+      "runs_na_thread": [
+        {
+          "id": "bdf8b65d219a",
+          "status": "success"
+        }
+      ],
+      "pedidos_no_historico_da_thread": [
+        "Agora gere mais 3 exercícios de frações equivalentes para a mesma turma do 6º ano"
+      ],
+      "trajetoria_final": [
+        "higienizar",
+        "guardrail_entrada",
+        "roteador",
+        "copiloto.planejador",
+        "copiloto.buscador_agente",
+        "copiloto.buscador_agente",
+        "copiloto.buscador_agente",
+        "copiloto.coletar_habilidades",
+        "copiloto.replanejar",
+        "copiloto.gerador",
+        "copiloto.replanejar",
+        "copiloto.revisor",
+        "copiloto.replanejar",
+        "copiloto.finalizar",
+        "responder"
+      ],
+      "log": [
+        " 102.4s pedido 1 criado run=172bddce616c status=pending",
+        " 103.4s pedido 2 (multitask_strategy=rollback) → HTTP 200 run=bdf8b65d219a status=pending",
+        " 136.4s fim: runs=[{'id': 'bdf8b65d219a', 'status': 'success'}] pedidos no histórico=1"
+      ]
+    }
+  ],
+  "politica_aula_viva": {
+    "estrategia": "aula_viva (ControladorMultitarefa + multitask_strategy=enqueue no servidor)",
+    "thread": "01a291cc-3f53-7476-8dee-e74b957b14bf",
+    "hash_redacao": "3898cbcd77bc78bf",
+    "hash_reenvio": "3898cbcd77bc78bf",
+    "resultados": [
+      {
+        "rotulo": "correção R01",
+        "status": "completed",
+        "run_id": "9919e0d36072",
+        "total": 1000,
+        "destino": "corretor"
+      },
+      {
+        "rotulo": "reenvio da mesma redação",
+        "status": "rejected_duplicate",
+        "run_id": "9919e0d36072",
+        "total": 1000,
+        "destino": "corretor"
+      },
+      {
+        "rotulo": "pedido diferente (plano)",
+        "status": "completed",
+        "run_id": "5d473f349f2b",
+        "total": 1000,
+        "destino": "copiloto"
+      }
+    ],
+    "runs_criados_no_servidor": 2,
+    "runs_na_thread": [
+      {
+        "id": "5d473f349f2b",
+        "status": "success"
+      },
+      {
+        "id": "9919e0d36072",
+        "status": "success"
+      }
+    ],
+    "log": [
+      "01:53:32 [reenvio da mesma redação] REJECT idempotente: redação 3898cbcd77bc78bf já corrigida/em correção nesta thread",
+      "01:53:33 [pedido diferente (plano)] ENFILEIRADO atrás da execução em curso",
+      "01:53:41 [correção R01] concluído",
+      "01:54:02 [pedido diferente (plano)] concluído"
+    ]
+  },
+  "duracao_total_s": 167.4
+}

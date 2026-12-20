@@ -2,6 +2,8 @@
 
 > **O professor planeja pela BNCC, o Pedro compra o que a BNCC pede, e a coordenação aprova.**
 
+**Link do vídeo:** (inserir) · **Relatório (PDF):** [`docs/efrain_colmenares_ai-agents_langgraph-multiagent.pdf`](docs/efrain_colmenares_ai-agents_langgraph-multiagent.pdf)
+
 Projeto final da disciplina *Arquiteturas Multiagentes com LangGraph* (Infnet). O domínio é o mesmo do agente anterior, **compras assistidas**, agora na escola: o **Pedro** (bloco *Criação de Agentes Cognitivos com LangChain*) foi reescrito como StateGraph, com os mesmos passos de raciocínio, e virou o subgrafo **Pedro Escolar** (comparação de ofertas em código, RAG de políticas, aprovação da coordenação). O **Copiloto do professor** planeja a aula pela BNCC (+ DUA) e deriva os materiais por habilidade; cada item do catálogo traz os códigos BNCC que atende, e o Pedro sinaliza compra sem vínculo com o plano (política ESC-BNCC-01). O **Corretor ENEM** (avaliadores C1–C5 em paralelo, consenso ponderado, auditor, watchdog e HITL do professor pela regra de discrepância do INEP) é o terceiro especialista. Tudo coordenado por um Agent Router com guardrails para menores/LGPD. **Todas as redações são sintéticas; o catálogo de lojas e as políticas de compras são fictícios.**
 
 ## Instalação em 4 passos
@@ -63,7 +65,7 @@ Só o Pedro Escolar (compra de 8 kits de robótica + plano de robótica → cota
 ./project.sh test
 ```
 
-A resposta esperada é `52 passed, 1 skipped` (offline, sem chave; o teste pulado é o de integração com o Supabase, opt-in).
+A resposta esperada é `53 passed, 1 skipped` (offline, sem chave; o teste pulado é o de integração com o Supabase, opt-in).
 
 ## Interface gráfica
 
@@ -111,17 +113,19 @@ Telas em `docs/evidencias/ui_*_v2*.png` (geradas com `uv run --with playwright p
 | Parar | `./project.sh stop` |
 | Usar outra porta | `AULA_VIVA_PORT=8124 ./project.sh start` |
 | Testar o servidor ponta a ponta (com ele ativo) | `uv run python scripts/cliente_deploy.py` |
+| Double-texting no servidor real: reject/enqueue/interrupt/rollback + política própria (com ele ativo) | `uv run python scripts/double_texting_real.py` |
 | Interface gráfica | `./project.sh ui` |
 | Rodar os testes | `./project.sh test` |
 | Avaliação em 3 granularidades | `./project.sh avaliar` (`--langsmith` para enviar) |
 | Demo só do Pedro Escolar | `./project.sh demo --pedro` |
 | Avaliação do Pedro Escolar (5 pedidos) | `./project.sh avaliar-pedro` (`--langsmith --evidencia`) |
 
-Outros experimentos: `scripts/benchmark_double_texting.py`, `scripts/experimento_agenttool.py`, `scripts/demo_a2a.py`, `frameworks/adk_avaliador_c1.py` (Google ADK), `scripts/gerar_graficos.py` — todos com `uv run python <arquivo>`.
+Outros experimentos: `scripts/reproduzir_erro_producao.py` + `scripts/langsmith_erro_evidencia.py` (erro de produção antes/depois no LangSmith), `scripts/benchmark_double_texting.py`, `scripts/experimento_agenttool.py`, `scripts/demo_a2a.py`, `frameworks/adk_avaliador_c1.py` (Google ADK), `scripts/gerar_graficos.py` — todos com `uv run python <arquivo>`.
 
 ## Documentos
+- LangSmith (links públicos, sem login): [experimento do Corretor](https://aws.smith.langchain.com/public/deb2b116-fcaf-4b6c-ab8d-d50b5c6c00cb/d) · [experimentos do Pedro Escolar](https://aws.smith.langchain.com/public/889c1b92-8fac-4332-9b31-3715e462c7de/d) · [trace do Pedro Escolar](https://aws.smith.langchain.com/public/1f1547d3-9175-4db6-8035-cad5178c20fc/r) · erro de produção [antes](https://aws.smith.langchain.com/public/6512d5ce-9738-4bf8-a0a5-0f17a453d5fe/r) / [depois](https://aws.smith.langchain.com/public/1d0c5a0e-aacd-4366-943b-ecd545127664/r)
 - Relatório: [`docs/RELATORIO.md`](docs/RELATORIO.md) · PDF: `docs/efrain_colmenares_ai-agents_langgraph-multiagent.pdf`
-- Rubrica com evidências: [`docs/RUBRICA.md`](docs/RUBRICA.md) · Roteiro do vídeo: [`docs/ROTEIRO_VIDEO.md`](docs/ROTEIRO_VIDEO.md)
+- Rubrica com evidências: [`docs/RUBRICA.md`](docs/RUBRICA.md) · Roteiro do vídeo: [`docs/ROTEIRO_VIDEO.md`](docs/ROTEIRO_VIDEO.md) · falas: [`docs/ROTEIRO_FALAS.md`](docs/ROTEIRO_FALAS.md)
 - Diagramas de arquitetura (macro→micro): [nível 1](docs/diagramas/nivel1_visao_geral.png) · [nível 2](docs/diagramas/nivel2_subgrafos.png) · [nível 3](docs/diagramas/nivel3_fluxo_requisicao.png)
 - Erro de produção: [`docs/ERRO_PRODUCAO.md`](docs/ERRO_PRODUCAO.md) · Diário: [`docs/DIARIO.md`](docs/DIARIO.md) · Proposta: [`docs/PROPOSTA.md`](docs/PROPOSTA.md)
 

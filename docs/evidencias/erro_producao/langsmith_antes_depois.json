@@ -1,0 +1,90 @@
+{
+  "descricao": "R23: mesmo caso (R07, Gemini real) no LangSmith, código do commit e9be85f (bug) × HEAD (copy_context)",
+  "gerado_em": "2026-12-20T01:59:55",
+  "antes": {
+    "rotulo": "ANTES-e9be85f",
+    "codigo": "_wt_aula_viva_e9be85f",
+    "redacao": "R07",
+    "traces": [
+      {
+        "etapa": "invoke",
+        "run_id": "5cec02d2-87e0-4001-bd20-8fea00e7c641",
+        "nome": "R23 ANTES-e9be85f corrigir R07",
+        "runs_na_arvore": 32,
+        "chamadas_llm": 3,
+        "tokens_llm": 634,
+        "nos_com_llm": [
+          "consenso",
+          "consenso",
+          "roteador"
+        ],
+        "link_publico": "https://aws.smith.langchain.com/public/6512d5ce-9738-4bf8-a0a5-0f17a453d5fe/r"
+      },
+      {
+        "etapa": "resume",
+        "run_id": "24293b49-56e1-4ed5-94eb-6e8faffb219a",
+        "nome": "R23 ANTES-e9be85f resume R07",
+        "runs_na_arvore": 8,
+        "chamadas_llm": 1,
+        "tokens_llm": 685,
+        "nos_com_llm": [
+          "devolutiva"
+        ],
+        "link_publico": "https://aws.smith.langchain.com/public/26b95790-0f63-4025-b543-ad246d8f938c/r"
+      }
+    ],
+    "chamadas_llm_na_arvore": 4,
+    "tokens_llm_na_arvore": 1319,
+    "chamadas_llm_orfas_mesmo_intervalo": 0,
+    "tokens_orfaos": 0,
+    "orfas_ids": []
+  },
+  "depois": {
+    "rotulo": "DEPOIS-HEAD",
+    "codigo": "aula-viva-multiagente",
+    "redacao": "R07",
+    "traces": [
+      {
+        "etapa": "invoke",
+        "run_id": "3228b3bd-a1ae-48f2-93c0-c8497d20fe8c",
+        "nome": "R23 DEPOIS-HEAD corrigir R07",
+        "runs_na_arvore": 62,
+        "chamadas_llm": 13,
+        "tokens_llm": 12165,
+        "nos_com_llm": [
+          "consenso",
+          "consenso",
+          "avaliador",
+          "avaliador",
+          "avaliador",
+          "avaliador",
+          "avaliador",
+          "avaliador",
+          "avaliador",
+          "avaliador",
+          "avaliador",
+          "avaliador",
+          "roteador"
+        ],
+        "link_publico": "https://aws.smith.langchain.com/public/1d0c5a0e-aacd-4366-943b-ecd545127664/r"
+      },
+      {
+        "etapa": "resume",
+        "run_id": "d4c29b38-a048-4171-8380-6c2a9d67f912",
+        "nome": "R23 DEPOIS-HEAD resume R07",
+        "runs_na_arvore": 8,
+        "chamadas_llm": 1,
+        "tokens_llm": 605,
+        "nos_com_llm": [
+          "devolutiva"
+        ],
+        "link_publico": "https://aws.smith.langchain.com/public/1525909f-cb85-4ff1-a8f8-8cab7ff6847f/r"
+      }
+    ],
+    "chamadas_llm_na_arvore": 14,
+    "tokens_llm_na_arvore": 12770,
+    "chamadas_llm_orfas_mesmo_intervalo": 0,
+    "tokens_orfaos": 0,
+    "orfas_ids": []
+  }
+}

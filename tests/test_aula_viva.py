@@ -219,3 +219,16 @@ def test_exercicio_estruturado_schema_e_revisor():
     rasc["exercicios"][1]["gabarito"] = ""
     probs = " | ".join(checar_plano(rasc, [], it))
     assert "4 alternativas" in probs and "sem gabarito" in probs
+
+def test_retomar_dummy_frações_sem_nome_do_componente_usa_matematica():
+    """Turno retomado sem dizer "matemática" (demo --retomar): o dummy não pode trazer Educação Física (EF67EF*)."""
+    from aula_viva.router import _intencao_dummy
+    it = _intencao_dummy("Agora gere mais 3 exercícios de frações equivalentes para a mesma turma do 6º ano")
+    assert (it.acao, it.ano, it.componente) == ("planejar", "06", "MA")
+    g = construir_grafo(MemorySaver())
+    out = g.invoke(entrada("Agora gere mais 3 exercícios de frações equivalentes para a mesma turma do 6º ano"),
+                   {"configurable": {"thread_id": "retomar-dummy"}})
+    cods = out["plano"]["habilidades"]
+    assert cods and all(c.startswith("EF06MA") for c in cods), cods
+    assert "Agora gere" not in out["plano"]["titulo"]
+
