@@ -48,7 +48,7 @@ def test_chat_roteia_para_copiloto():
 
 def test_chat_corretor_componentes_e_nao_texto():
     at = abrir()
-    at.button(key="sug-Corrigir redação").click().run()
+    at.button(key="sug2").click().run()
     assert not at.exception, at.exception
     m = at.session_state.chat[-1]
     assert m["estruturado"]["agente"] == "corretor" and m["estruturado"]["correcao"]["notas"]
@@ -64,7 +64,7 @@ def test_chat_corretor_componentes_e_nao_texto():
 
 def test_chat_pedro_oferta_e_aprovacao():
     at = abrir()
-    at.button(key="sug-Cotar kit de robótica").click().run()
+    at.button(key="sug3").click().run()
     assert not at.exception, at.exception
     at.button(key="chat-aprovar").click().run()                         # > R$ 2.000: coordenação aprova no chat
     assert not at.exception, at.exception

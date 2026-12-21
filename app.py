@@ -705,8 +705,13 @@ with aba_chat:
     st.markdown(vis.html_legenda_camadas(), unsafe_allow_html=True)
     cols = st.columns(len(SUGESTOES))
     sugerida = None
-    for col, (rot, texto) in zip(cols, SUGESTOES.items()):
-        if col.button(rot, key=f"sug-{rot}", width="stretch"):
+    CORES_SUG = ["#7C3AED", "#2563EB", "#E8590C", "#16A34A"]  # copiloto, plano+compra, corretor, pedro
+    st.markdown("<style>" + "".join(
+        f".st-key-sug{n} button{{background:{c};color:#fff;border:0;font-weight:600}}"
+        f".st-key-sug{n} button:hover{{filter:brightness(1.12);color:#fff;border:0}}"
+        for n, c in enumerate(CORES_SUG)) + "</style>", unsafe_allow_html=True)
+    for n, (col, (rot, texto)) in enumerate(zip(cols, SUGESTOES.items())):
+        if col.button(rot, key=f"sug{n}", width="stretch"):
             sugerida = texto
     for i, m in enumerate(st.session_state.chat):
         with st.chat_message(m["role"], avatar="🧑‍🏫" if m["role"] == "user" else "🍎"):
