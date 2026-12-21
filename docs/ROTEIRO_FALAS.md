@@ -17,7 +17,7 @@
 **Rubrica:** R1, R7
 
 ## Cena 1 · 0:30–2:15 · Interface: plano + compra
-**Fazer:** aba 💬 Assistente → botão **"Plano + compra BNCC"** (6º ano, frações). Depois aba 🛒 Pedro Escolar → **Cotar** kit de robótica → **Aprovar compra**.
+**Fazer:** aba 💬 Assistente → botão **"Plano + compra BNCC"** (6º ano, frações). Total ~R$ 468 (dentro do limite, sem aprovação). **Depois MUDE para a aba 🛒 Pedro Escolar** → **Cotar** (pedido do kit de robótica já preenchido) → aparece ✋ aprovação (> R$ 2.000) → **Aprovar compra**.
 **Falar:**
 > "Peço um plano de aula de frações para o 6º ano. A trilha mostra o caminho: guardrail, roteador, copiloto e Pedro.
 > O plano sai com a habilidade EF06MA07, e o Pedro cota só os materiais ligados a ela.
