@@ -8,13 +8,18 @@ Projeto final da disciplina *Arquiteturas Multiagentes com LangGraph* (Infnet). 
 
 ## Instalação em 4 passos
 
-**Você precisa de:** Git, Git Bash (no Windows) e o [uv](https://docs.astral.sh/uv/). O uv instala o Python 3.12 sozinho.
+**Você precisa de:** Git e o [uv](https://docs.astral.sh/uv/) (o uv instala o Python 3.12 sozinho). Os comandos `./project.sh` são de shell (bash), por isso no Windows use o Git Bash ou o WSL.
 
-Se ainda não tem o uv:
+| Sistema | Terminal para os comandos | Instalar o uv |
+|---|---|---|
+| **macOS** | Terminal | `curl -LsSf https://astral.sh/uv/install.sh \| sh` (ou `brew install uv`) |
+| **Linux** | qualquer terminal | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
+| **Windows (opção A, recomendada)** | **Git Bash** (vem com o [Git for Windows](https://git-scm.com/download/win)) | no PowerShell: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 \| iex"` (ou `winget install astral-sh.uv`) e reabra o Git Bash |
+| **Windows (opção B)** | **WSL** (Ubuntu): `wsl --install` no PowerShell como administrador | dentro do Ubuntu: `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
 
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
+Testado no Windows 11 (Git Bash e WSL Ubuntu); os mesmos comandos valem para macOS e Linux.
+
+> **Chave do Gemini:** para ver os agentes com o modelo real é preciso uma chave **própria** da API do Gemini (`GOOGLE_API_KEY`, gratuita para criar em https://aistudio.google.com/apikey; o uso é cobrado na conta de quem cria). **Sem a chave o projeto roda igual em modo demonstração (dummy, offline)**: todos os fluxos, o HITL e os testes funcionam, mas as respostas dos agentes são simuladas.
 
 **1. Baixe o projeto**
 

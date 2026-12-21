@@ -670,14 +670,19 @@ O Gemini e o modelo de embeddings não entram nesta lista: eles são partes do p
 
 ## 15. Instruções para reprodução do projeto
 
-O projeto roda em Linux, macOS, WSL ou Windows com Git Bash, com Git e o uv instalados.
+É preciso ter o Git e o uv (o uv instala o Python 3.12 sozinho). Os comandos `./project.sh` são de shell (bash):
 
-1. Baixar o projeto: `git clone https://github.com/efraxpc/aula-viva-multiagente.git`
-2. Instalar as dependências: `./project.sh setup`
-3. Configurar as chaves: preencher no `.env` a `GEMINI_API_KEY` e, se quiser, `LANGSMITH_API_KEY` e `SUPABASE_DB_URL`
-4. Rodar a demonstração: `./project.sh demo`
+- **macOS:** Terminal; uv com `curl -LsSf https://astral.sh/uv/install.sh | sh` ou `brew install uv`.
+- **Linux:** qualquer terminal; uv com `curl -LsSf https://astral.sh/uv/install.sh | sh`.
+- **Windows, opção A (recomendada):** Git Bash, que vem com o Git for Windows; uv no PowerShell com `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"` ou `winget install astral-sh.uv`, depois reabrir o Git Bash.
+- **Windows, opção B:** WSL com Ubuntu (`wsl --install`); dentro do Ubuntu, igual ao Linux.
 
-Sem chave tudo roda em modo local determinístico (`AULA_VIVA_LLM=dummy`), incluindo os testes.
+1. Baixar o projeto: `git clone https://github.com/efraxpc/aula-viva-multiagente.git` e `cd aula-viva-multiagente`
+2. Instalar as dependências e criar o `.env`: `./project.sh setup`
+3. Configurar as chaves no `.env`: a `GOOGLE_API_KEY` **própria** da API do Gemini (criada em https://aistudio.google.com/apikey; o uso é cobrado na conta de quem cria) e, se quiser, `LANGSMITH_API_KEY` e `SUPABASE_DB_URL`
+4. Rodar a interface: `./project.sh ui` (abre em http://localhost:8501) ou a demonstração no terminal: `./project.sh demo`
+
+O projeto não traz nenhuma chave. Sem a chave do Gemini tudo roda em modo demonstração (`AULA_VIVA_LLM=dummy`, offline): os fluxos, a aprovação humana e os testes funcionam, mas as respostas dos agentes são simuladas. Testado no Windows 11 (Git Bash e WSL Ubuntu).
 
 | Para | Comando |
 |---|---|
