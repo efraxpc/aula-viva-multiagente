@@ -2,7 +2,7 @@
 
 > **O professor planeja pela BNCC, o Pedro compra o que a BNCC pede, e a coordenação aprova.**
 
-**Link do vídeo:** (inserir) · **Relatório (PDF):** [`docs/efrain_colmenares_ai-agents_langgraph-multiagent.pdf`](docs/efrain_colmenares_ai-agents_langgraph-multiagent.pdf)
+**Vídeo:** [YouTube](https://youtu.be/3PnDJbS8j_g) (cópia no [Google Drive Infnet](https://drive.google.com/file/d/17fbfLo0QxoptTuaiAw8PiMUe05JuatLv/view?usp=sharing)) · **Relatório (PDF):** [`docs/efrain_colmenares_ai-agents_langgraph-multiagent.pdf`](docs/efrain_colmenares_ai-agents_langgraph-multiagent.pdf)
 
 Projeto final da disciplina *Arquiteturas Multiagentes com LangGraph* (Infnet). O domínio é o mesmo do agente anterior, **compras assistidas**, agora na escola: o **Pedro** (bloco *Criação de Agentes Cognitivos com LangChain*) foi reescrito como StateGraph, com os mesmos passos de raciocínio, e virou o subgrafo **Pedro Escolar** (comparação de ofertas em código, RAG de políticas, aprovação da coordenação). O **Copiloto do professor** planeja a aula pela BNCC (+ DUA) e deriva os materiais por habilidade; cada item do catálogo traz os códigos BNCC que atende, e o Pedro sinaliza compra sem vínculo com o plano (política ESC-BNCC-01). O **Corretor ENEM** (avaliadores C1–C5 em paralelo, consenso ponderado, auditor, watchdog e HITL do professor pela regra de discrepância do INEP) é o terceiro especialista. Tudo coordenado por um Agent Router com guardrails para menores/LGPD. **Todas as redações são sintéticas; o catálogo de lojas e as políticas de compras são fictícios.**
 

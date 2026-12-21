@@ -12,7 +12,6 @@ Arquiteturas Multiagentes com LangGraph [26E4_3]
 
 **Aula Viva: Sistema Multiagente de Compras Escolares Guiado pela BNCC**
 
-Link do vídeo: **(inserir)** · Repositório: https://github.com/efraxpc/aula-viva-multiagente
 
 ## 4. Definição do problema
 
@@ -700,8 +699,20 @@ Tudo o que a disciplina pede está respondido neste relatório. No repositório 
 
 https://github.com/efraxpc/aula-viva-multiagente
 
-**Link do vídeo**
+**Links públicos no LangSmith (sem login)**
 
-(inserir)
+Experimento do Corretor ENEM: https://aws.smith.langchain.com/public/deb2b116-fcaf-4b6c-ab8d-d50b5c6c00cb/d
+
+Experimentos do Pedro Escolar: https://aws.smith.langchain.com/public/889c1b92-8fac-4332-9b31-3715e462c7de/d
+
+Erro real de produção, antes: https://aws.smith.langchain.com/public/6512d5ce-9738-4bf8-a0a5-0f17a453d5fe/r · depois: https://aws.smith.langchain.com/public/1d0c5a0e-aacd-4366-943b-ecd545127664/r
+
+**Link do vídeo de demonstração**
+
+https://youtu.be/3PnDJbS8j_g
+
+Caso o vídeo não abra no YouTube, ele também está no Google Drive da Infnet:
+
+https://drive.google.com/file/d/17fbfLo0QxoptTuaiAw8PiMUe05JuatLv/view?usp=sharing
 
 **Referências.** BRASIL. MEC. *Base Nacional Comum Curricular*. Brasília, 2018. · INEP. *A redação no Enem 2025: Cartilha do Participante*. Brasília, 2025. · BRASIL. Lei nº 13.709/2018 (LGPD); Lei nº 15.211/2025 (ECA Digital). · União Europeia. Regulamento (UE) 2024/1689 (AI Act), Anexo III. · Materiais da disciplina (prof. Gabriel Caldas) e documentação oficial de LangGraph, LangSmith, Google ADK e A2A.
