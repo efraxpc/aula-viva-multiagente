@@ -20,6 +20,10 @@ OUT = RAIZ / "docs" / "teleprompter" / "img"
 OUT.mkdir(parents=True, exist_ok=True)
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 VERM = (229, 57, 53)
+# uma cor por marca (1 vermelho, 2 azul, 3 verde, 4 laranja, 5 roxo) = mesma cor do trecho da fala (campo hl)
+PAL = [(229, 57, 53), (30, 110, 235), (25, 150, 60), (245, 124, 0), (142, 36, 170)]
+CINZA = (90, 90, 90)
+ROSA = (216, 27, 96)
 FONTE = "C:/Windows/Fonts/arialbd.ttf"
 
 
@@ -28,23 +32,23 @@ def fonte(t):
 
 
 # ------------------------------------------------------------------ desenho
-def seta(d, a, b, w=10):
+def seta(d, a, b, w=10, cor=VERM):
     ang = math.atan2(b[1] - a[1], b[0] - a[0])
     L = 4.2 * w
     base = (b[0] - L * math.cos(ang), b[1] - L * math.sin(ang))
-    d.line([a, base], fill=VERM, width=w)
+    d.line([a, base], fill=cor, width=w)
     p1 = (b[0] - L * math.cos(ang - 0.45), b[1] - L * math.sin(ang - 0.45))
     p2 = (b[0] - L * math.cos(ang + 0.45), b[1] - L * math.sin(ang + 0.45))
-    d.polygon([b, p1, p2], fill=VERM)
+    d.polygon([b, p1, p2], fill=cor)
 
 
-def rotulo(d, xy, txt, t=46, anchor="lm"):
-    d.text(xy, txt, font=fonte(t), fill=VERM, stroke_width=max(4, t // 9), stroke_fill="white", anchor=anchor)
+def rotulo(d, xy, txt, t=46, anchor="lm", cor=VERM):
+    d.text(xy, txt, font=fonte(t), fill=cor, stroke_width=max(4, t // 9), stroke_fill="white", anchor=anchor)
     return d.textbbox(xy, txt, font=fonte(t), stroke_width=max(4, t // 9), anchor=anchor)
 
 
-def selo(d, c, n, r=30):
-    d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=VERM, outline="white", width=4)
+def selo(d, c, n, r=30, cor=VERM):
+    d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=cor, outline="white", width=4)
     d.text(c, str(n), font=fonte(int(r * 1.3)), fill="white", anchor="mm")
 
 
@@ -61,23 +65,25 @@ def ponto_borda(rect, p):
     return cx + dx * s, cy + dy * s
 
 
-def anotar(img, itens, w=None):
+def anotar(img, itens, w=None, inicio=0):
     """itens: dict(rect, label, at=(x,y) posição do rótulo, n=selo, forma='box'|'oval', t=tamanho)."""
     img = img.convert("RGB")
     d = ImageDraw.Draw(img)
     w = w or max(7, img.width // 220)
-    for it in itens:
+    for k, it in enumerate(itens):
+        n = it.get("n") or (k + 1 + inicio)
+        cor = PAL[(n - 1) % len(PAL)]
         x0, y0, x1, y1 = it["rect"]
         pad = it.get("pad", 8)
         r = (x0 - pad, y0 - pad, x1 + pad, y1 + pad)
         if it.get("forma") == "oval":
-            d.ellipse(r, outline=VERM, width=w)
+            d.ellipse(r, outline=cor, width=w)
         else:
-            d.rounded_rectangle(r, radius=12, outline=VERM, width=w)
+            d.rounded_rectangle(r, radius=12, outline=cor, width=w)
         if it.get("label"):
             t = it.get("t", max(40, img.width // 34))
             anc = it.get("anchor", "lm")
-            bb = rotulo(d, it["at"], it["label"], t, anc)
+            bb = rotulo(d, it["at"], it["label"], t, anc, cor)
             # origem da seta: lado do rótulo mais próximo do alvo
             cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
             ox = min(max(cx, bb[0]), bb[2])
@@ -88,11 +94,10 @@ def anotar(img, itens, w=None):
                 ox = bb[2] + 6 if cx > bb[2] else bb[0] - 6
             alvo = ponto_borda(r, (ox, oy))
             if math.dist((ox, oy), alvo) > 30 and not it.get("sem_seta"):
-                seta(d, (ox, oy), alvo, w + 2)
-            if it.get("n"):
-                selo(d, (bb[0] - 40, (bb[1] + bb[3]) / 2), it["n"], int(t * 0.7))
-        elif it.get("n"):
-            selo(d, (r[0] - 10, r[1] - 10), it["n"], 34)
+                seta(d, (ox, oy), alvo, w + 2, cor)
+            selo(d, (bb[0] - int(t * 0.85), (bb[1] + bb[3]) / 2), n, int(t * 0.7), cor)
+        else:
+            selo(d, (r[0] - 10, r[1] - 10), n, 34, cor)
     return img
 
 
@@ -172,9 +177,9 @@ def main():
         d.rectangle((700, 210, 860, 270), fill=(40, 44, 52))
         d.ellipse((690, 300, 910, 520), fill=(90, 100, 115), outline="white", width=10)
         d.ellipse((750, 360, 850, 460), fill=(20, 22, 26))
-        rotulo(d, (800, 680), txt.upper(), 90, "mm")
-        rotulo(d, (800, 790), "nada para apontar na tela — fale olhando a lente", 44, "mm")
-        seta(d, (800, 640), (800, 575), 14)
+        rotulo(d, (800, 680), txt.upper(), 90, "mm", ROSA)
+        rotulo(d, (800, 790), "nada para apontar na tela — fale olhando a lente", 44, "mm", ROSA)
+        seta(d, (800, 640), (800, 575), 14, ROSA)
         salvar(img, n)
 
     # ---------------- diagrama nível 1
@@ -192,9 +197,9 @@ def main():
         dict(rect=HUM, n=4, label="Humano (HITL): coordenação aprova", at=(620, 1190), t=52),
     ])
     d = ImageDraw.Draw(img)
-    seta(d, (305, 300), (985, 300), 9)        # 1 → 2
-    seta(d, (1160, 405), (1160, 478), 9)      # 2 → 3
-    seta(d, (990, 640), (500, 850), 9)        # 3 → 4
+    seta(d, (305, 300), (985, 300), 9, CINZA)        # 1 → 2
+    seta(d, (1160, 405), (1160, 478), 9, CINZA)      # 2 → 3
+    seta(d, (990, 640), (500, 850), 9, CINZA)        # 3 → 4
     salvar(img, 5)
     img = anotar(margem(diag, baixo=110), [dict(rect=PED, label="pedro_escolar = meu agente anterior, agora grafo", at=(960, 1185),
                              t=50, anchor="mm")])
@@ -245,8 +250,8 @@ def main():
     salvar(anotar(img, [dict(rect=R(i1, i9), label="avaliadores", at=(DIR, TOP + LH * i1 - 40))]), 11)
     ia, ib = idx(L, "C1/analitica"), idx(L, "C1/holistica")
     salvar(anotar(img, [dict(rect=R(i1, i9), label="C1..C5", at=(DIR, TOP + LH * (i1 + 2))),
-                        dict(rect=R(ia, ia), label="analítica", at=(DIR, TOP + LH * (i9 + 4)), n=1),
-                        dict(rect=R(ib, ib), label="holística", at=(DIR, TOP + LH * (i9 + 6)), n=2)]), 12)
+                        dict(rect=R(ia, ia), label="analítica", at=(DIR, TOP + LH * (i9 + 4))),
+                        dict(rect=R(ib, ib), label="holística", at=(DIR, TOP + LH * (i9 + 6)))]), 12)
     w = idx(L, "WATCHDOG")
     salvar(anotar(img, [dict(rect=R(w, w + 1), label="WATCHDOG", at=(DIR, TOP + LH * (w - 4))),
                         ]), 13)
@@ -295,7 +300,7 @@ def main():
     a1 = anotar(img, [dict(rect=R(g0, g1 + 1), n=1, label="4 grafos publicados", at=(DIR - 40, TOP + LH * (g0 + 1)), t=42)])
     docs = Image.open(TP / "docs_api.png").convert("RGB")
     docs = anotar(docs, [dict(rect=(350, 150, 820, 190), n=2, label="navegador /docs", at=(900, 470), t=56),
-                         dict(rect=(960, 225, 1520, 260), label="127.0.0.1:2024", at=(1000, 640), t=48)])
+                         dict(rect=(960, 225, 1520, 260), label="127.0.0.1:2024", at=(1000, 640), t=48)], inicio=1)
     docs = docs.resize((1600, 900))
     comp = Image.new("RGB", (1600, a1.height + 900 + 10), "white")
     comp.paste(a1, (0, 0)); comp.paste(docs, (0, a1.height + 10))
@@ -322,7 +327,7 @@ def main():
     ex = src[i0: i0 + 17]
     img, R, L = terminal("dtpy", ex, "aula_viva/double_texting.py (editor)", cols=120)
     itens = [dict(rect=R(0, 0, x1=640), label="POLITICA_DOUBLE_TEXTING", at=(700, TOP - 2), t=40)]
-    for n, palavra in enumerate(['"reject"', '"enqueue"', '"interrupt"', '"rollback"'], 1):
+    for n, palavra in enumerate(['"reject"', '"enqueue"', '"interrupt"', '"rollback"'], 2):
         k = next(j for j, l in enumerate(L) if palavra in l and j > 0)
         x = L[k].index(palavra)
         itens.append(dict(rect=(24 + int(x * 12.7) - 4, TOP + LH * k - 2, 24 + int((x + len(palavra)) * 12.7) + 4,
