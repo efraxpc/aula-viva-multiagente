@@ -6,7 +6,7 @@
 ---
 
 ## Cena 0 · 0:00–0:55 · Apresentação + abertura (diagrama nível 1)
-**Mostrar:** webcam em destaque nos primeiros 5 s → `docs/diagramas/nivel1_visao_geral_branco.png`
+**Mostrar:** webcam em destaque nos primeiros 5 s → atalho **Diagrama passo a passo** (`docs/diagramas/video/APRESENTAR.html`, clique/→ = próximo passo, F = tela cheia). Fala 4 ("O problema") → passo 0 (diagrama inteiro) · fala 5 → passo 1 em "o professor", passos 2–3 em "planeja pela BNCC", passo 4 em "o Pedro compra", passo 5 em "a coordenação aprova" · fala 6 → ← volta ao passo 4 (Pedro).
 **Falar:**
 > "Olá, sou o Efrain Guerrero, engenheiro de IA generativa, e este é o meu projeto final da disciplina Arquiteturas Multiagentes com LangGraph, do Infnet.
 > A BNCC, Base Nacional Comum Curricular, é o documento oficial que define o que todo aluno do Brasil deve aprender em cada ano. Foi homologada em 2017 para o ensino fundamental e em 2018 para o ensino médio, e é obrigatória em escolas públicas e privadas.
